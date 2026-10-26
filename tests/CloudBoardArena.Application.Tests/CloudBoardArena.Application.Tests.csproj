@@ -18,4 +18,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CloudBoardArena.Application\CloudBoardArena.Application.csproj" />
+    <ProjectReference Include="..\..\src\CloudBoardArena.Domain\CloudBoardArena.Domain.csproj" />
+  </ItemGroup>
+
 </Project>
