@@ -1,0 +1,101 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_style = space
+ident_size = 4
+tab_width = 4
+
+# Use normal C# / Allman style:
+#
+# if (...)
+# {
+# }
+
+# public void Method()
+# {
+# }
+
+csharp_new_line_before_open_brace = all
+
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+
+csharp_new_line_before_members_in_object_initializers = true
+csharp_new_line_before_members_in_anonymous_types = true
+csharp_new_line_between_query_expression_clauses = true
+
+# indent
+csharp_indent_block_contents = true
+csharp_indent_braces = false
+csharp_indent_case_contents = true
+csharp_indent_case_contents_when_block = true
+csharp_indent_switch_labels = true
+csharp_indent_labels = one_less_than_current
+
+# spacing
+csharp_space_after_cast = false
+
+csharp_space_after_keywords_in_control_flow_statements = true
+
+csharp_space_between_parentheses = false
+
+csharp_space_before_colon_in_inheritance_clause = true
+csharp_space_after_colon_in_inheritance_clause = true
+
+csharp_space_before_comma = false
+csharp_space_after_comma = true
+
+csharp_space_before_dot = false
+csharp_space_after_dot = false
+
+csharp_space_before_semicolon_in_for_statement = false
+csharp_space_after_semicolon_in_for_statement = true
+
+# using directives
+csharp_using_directive_placement = outside_namespace
+
+# var
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# namespace
+# namespace CloudBoardArena.Domain.Player;
+# 
+# instead of:
+# namespace CloudBoardArena.Domain.Player
+# {
+# }
+csharp_style_namespace_declarations = file_scoped:suggestion
+
+# expression
+csharp_style_expression_bodied_methods = false:suggestion
+csharp_style_expression_bodied_constructors = false:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+
+# modifier
+dotnet_style_require_accessibility_modifiers = always:suggestion
+
+# this.
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+# language keywords
+dotnet_style_predefined_type_for_locals_parameters_members = true:suggestion
+dotnet_style_predefined_type_for_member_access = true:suggestion
+
+# json
+[*.json]
+indent_style = space
+indent_size = 4
+
+
