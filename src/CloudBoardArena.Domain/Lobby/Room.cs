@@ -223,7 +223,7 @@ public sealed class Room
 
     public void SetSpectatorPermission(bool allowSpectators)
     {
-        if(Status == RoomStatus.Closed)
+        if (Status == RoomStatus.Closed)
         {
             throw new InvalidOperationException(
                 "spectator permission cannot be changed for a closed room"

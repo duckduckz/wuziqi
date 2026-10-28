@@ -31,8 +31,8 @@ public sealed class RefreshToken
         string tokenHash,
         DateTimeOffset expiresAt,
         DateTimeOffset createdAt,
-        string deviceInfo = null,
-        string ipAddress = null
+        string? deviceInfo = null,
+        string? ipAddress = null
 
     )
     {
