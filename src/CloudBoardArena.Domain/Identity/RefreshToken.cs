@@ -14,31 +14,31 @@ public sealed class RefreshToken
 
     public DateTimeOffset? RevokedAt { get; private set; }
 
-    public Guid? ReplacedByTokenId { get; private set; }
+    public Guid ReplacedByTokenId { get; private set; }
 
-    public string? DeviceInfo { get; private set; }
+    public string DeviceInfo { get; private set; }
 
-    public string? IpAddress { get; private set; }
+    public string IpAddress { get; private set; }
 
     private RefreshToken()
     {
-        
+
     }
 
-    public RefreshToken (
+    public RefreshToken(
         Guid id,
         Guid userId,
         string tokenHash,
         DateTimeOffset expiresAt,
         DateTimeOffset createdAt,
-        string? deviceInfo = null,
-        string? ipAddress = null
+        string deviceInfo = null,
+        string ipAddress = null
 
     )
     {
         if (id == Guid.Empty)
         {
-            throw new ArgumentException (
+            throw new ArgumentException(
                 "refresh token id cannot be empty",
                 nameof(id)
             );
@@ -57,7 +57,7 @@ public sealed class RefreshToken
                 "token hash cannot be empty",
                 nameof(tokenHash)
             );
-              
+
         }
         if (expiresAt <= createdAt)
         {

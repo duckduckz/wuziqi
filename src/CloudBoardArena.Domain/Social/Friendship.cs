@@ -9,7 +9,7 @@ public sealed class Friendship
 
     private Friendship()
     {
-        
+
     }
 
     public Friendship(Guid id, Guid firstUserId, Guid secondUserId, DateTimeOffset createdAt)
@@ -37,11 +37,11 @@ public sealed class Friendship
 
     public Guid GetOtherUserId(Guid currentUserId)
     {
-        if(UserAId == currentUserId)
+        if (UserAId == currentUserId)
         {
             return UserBId;
         }
-        if(UserBId == currentUserId)
+        if (UserBId == currentUserId)
         {
             return UserAId;
         }

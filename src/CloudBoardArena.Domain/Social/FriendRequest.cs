@@ -13,12 +13,12 @@ public sealed class FriendRequest
 
     private FriendRequest()
     {
-        
+
     }
 
     public FriendRequest(Guid id, Guid senderUserId, Guid receiverUserId, DateTimeOffset createdAt)
     {
-        if(id == Guid.Empty)
+        if (id == Guid.Empty)
         {
             throw new ArgumentException(
                 "friend request id cannot be empty",
@@ -80,7 +80,7 @@ public sealed class FriendRequest
 
     private void EnsurePending()
     {
-        if(Status != FriendRequestStatus.Pending)
+        if (Status != FriendRequestStatus.Pending)
         {
             throw new InvalidOperationException(
                 $"friend request cannot be changed cause its current status is {Status}"

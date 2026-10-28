@@ -6,7 +6,7 @@ public sealed class PlayerProfile
     public const int MaxAvatarUrlLength = 1000;
     public const int MaxBioLength = 500;
 
-    public Guid UserId{ get; private set; }
+    public Guid UserId { get; private set; }
     public string DisplayName { get; private set; }
     public string AvatarUrl { get; private set; }
     public string Bio { get; private set; }
@@ -15,7 +15,7 @@ public sealed class PlayerProfile
 
     private PlayerProfile()
     {
-        
+
     }
 
     public PlayerProfile(Guid userId, string displayName, DateTimeOffset createdAt)
@@ -29,11 +29,11 @@ public sealed class PlayerProfile
         }
 
         ValidateDisplayName(displayName);
-        
+
         UserId = userId;
         CreatedAt = createdAt;
         DisplayName = NormalizeOptionalText(displayName);
-        
+
     }
 
     public void Update(string displayName, string bio, string avatarUrl, DateTimeOffset now)
@@ -57,7 +57,7 @@ public sealed class PlayerProfile
         }
         var normalized = displayName.Trim();
 
-        if(normalized.Length > MaxDisplayNameLength)
+        if (normalized.Length > MaxDisplayNameLength)
         {
             throw new ArgumentException(
                 $"display name cannot exceed {MaxDisplayNameLength} characters",
@@ -83,7 +83,7 @@ public sealed class PlayerProfile
         {
             return;
         }
-        if(bio.Trim().Length > MaxBioLength)
+        if (bio.Trim().Length > MaxBioLength)
         {
             throw new ArgumentException(
                 $"bio cannot exceed {MaxBioLength} characters",

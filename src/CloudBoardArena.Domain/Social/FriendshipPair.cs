@@ -48,11 +48,11 @@ public readonly struct FriendshipPair
 
     public Guid GetOtherUserId(Guid currentUserId)
     {
-        if(UserAId == currentUserId)
+        if (UserAId == currentUserId)
         {
             return UserBId;
         }
-        if(UserBId == currentUserId)
+        if (UserBId == currentUserId)
         {
             return UserAId;
         }

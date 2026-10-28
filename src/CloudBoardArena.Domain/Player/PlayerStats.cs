@@ -3,7 +3,7 @@ namespace CloudBoardArena.Domain.Player;
 public sealed class PlayerStats
 {
     public Guid UserId { get; private set; }
-    public int GamesPlayed { get; private set;}
+    public int GamesPlayed { get; private set; }
     public int Wins { get; private set; }
     public int Losses { get; private set; }
     public int Draws { get; private set; }
@@ -11,7 +11,7 @@ public sealed class PlayerStats
 
     private PlayerStats()
     {
-        
+
     }
 
     public PlayerStats(Guid userId, DateTimeOffset createdAt)
@@ -55,10 +55,10 @@ public sealed class PlayerStats
 
     public double GetWinRate()
     {
-        if(GamesPlayed == 0)
+        if (GamesPlayed == 0)
         {
             return 0;
         }
-        return (double)Wins /GamesPlayed;
+        return (double)Wins / GamesPlayed;
     }
 }

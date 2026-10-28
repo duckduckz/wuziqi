@@ -9,7 +9,7 @@ public sealed class UserBlock
 
     private UserBlock()
     {
-        
+
     }
 
     public UserBlock(Guid id, Guid blockerUserId, Guid blockedUserId, DateTimeOffset createdAt)

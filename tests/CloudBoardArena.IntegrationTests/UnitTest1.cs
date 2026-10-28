@@ -1,4 +1,4 @@
-﻿namespace CloudBoardArena.IntegrationTests;
+namespace CloudBoardArena.IntegrationTests;
 
 public class UnitTest1
 {
