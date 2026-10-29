@@ -9,7 +9,7 @@ public interface IUnitOfWork
         CancellationToken cancellationToken = default
     );
 
-    Task<T> ExecuteInTransactionAsunc<T>(
+    Task<T> ExecuteInTransactionAsync<T>(
         Func<CancellationToken, Task<T>> action,
         CancellationToken cancellationToken = default
     );
