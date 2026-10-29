@@ -1,0 +1,123 @@
+namespace CloudBoardArena.Application.Common.Errors;
+
+public static class ErrorCodes
+{
+    // authentication
+    public const string InvalidCredentials =
+        "INVALID_CREDENTIALS";
+
+    public const string Unauthorized =
+        "UNAUTHORIZED";
+
+    public const string Forbidden =
+        "FORBIDDEN";
+
+
+    // users
+    public const string UserNotFound =
+        "USER_NOT_FOUND";
+
+
+    // social
+    public const string CannotFriendSelf =
+        "CANNOT_FRIEND_SELF";
+
+    public const string UserBlocked =
+        "USER_BLOCKED";
+
+    public const string AlreadyFriends =
+        "ALREADY_FRIENDS";
+
+    public const string FriendRequestAlreadyExists =
+        "FRIEND_REQUEST_ALREADY_EXISTS";
+
+    public const string FriendRequestNotFound =
+        "FRIEND_REQUEST_NOT_FOUND";
+
+    public const string FriendRequestAlreadyHandled =
+        "FRIEND_REQUEST_ALREADY_HANDLED";
+
+    public const string NotFriends =
+        "NOT_FRIENDS";
+
+
+    // rooms
+    public const string RoomNotFound =
+        "ROOM_NOT_FOUND";
+
+    public const string RoomFull =
+        "ROOM_FULL";
+
+    public const string RoomNotJoinable =
+        "ROOM_NOT_JOINABLE";
+
+    public const string AlreadyInRoom =
+        "ALREADY_IN_ROOM";
+
+    public const string NotInRoom =
+        "NOT_IN_ROOM";
+
+    public const string NotRoomHost =
+        "NOT_ROOM_HOST";
+
+    public const string InvalidRoomPassword =
+        "INVALID_ROOM_PASSWORD";
+
+
+    // games
+    public const string GameNotFound =
+        "GAME_NOT_FOUND";
+
+    public const string GameAlreadyFinished =
+        "GAME_ALREADY_FINISHED";
+
+    public const string NotGamePlayer =
+        "NOT_GAME_PLAYER";
+
+    public const string NotYourTurn =
+        "NOT_YOUR_TURN";
+
+    public const string InvalidBoardPosition =
+        "INVALID_BOARD_POSITION";
+
+    public const string CellOccupied =
+        "CELL_OCCUPIED";
+
+    public const string MoveConflict =
+        "MOVE_CONFLICT";
+
+
+    // messaging
+    public const string ConversationNotFound =
+        "CONVERSATION_NOT_FOUND";
+
+    public const string NotConversationMember =
+        "NOT_CONVERSATION_MEMBER";
+
+
+    // game invites
+    public const string GameInviteNotFound =
+        "GAME_INVITE_NOT_FOUND";
+
+    public const string GameInviteAlreadyHandled =
+        "GAME_INVITE_ALREADY_HANDLED";
+
+    public const string GameInviteExpired =
+        "GAME_INVITE_EXPIRED";
+
+    public const string CannotInviteSelf =
+        "CANNOT_INVITE_SELF";
+
+
+    // spectators
+    public const string NotAllowedToSpectate =
+        "NOT_ALLOWED_TO_SPECTATE";
+
+
+    // reports
+    public const string ReportNotFound =
+        "REPORT_NOT_FOUND";
+
+    public const string ReportTargetNotFound =
+        "REPORT_TARGET_NOT_FOUND";
+}
