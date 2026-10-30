@@ -14,5 +14,5 @@ public sealed record FriendRequestAcceptedEventDto(
 
 public sealed record FriendListUpdatedEventDto(
     Guid ChangedUserId,
-    DateTimeOffset UpdatedAt
+    DateTimeOffset? UpdatedAt
 );

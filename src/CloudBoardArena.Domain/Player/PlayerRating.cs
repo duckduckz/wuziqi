@@ -4,7 +4,7 @@ public sealed class PlayerRating
 {
     public Guid UserId { get; private set; }
     public int Rating { get; private set; }
-    public DateTimeOffset UpdatedAt { get; private set; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
     private PlayerRating()
     {

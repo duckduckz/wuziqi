@@ -19,7 +19,7 @@ public sealed record RoomUpdatedEventDto(
     int SpectatorCount,
     Guid? GameId,
     Guid HostUserId,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset? UpdatedAt);
 
 
 public sealed record RoomClosedEventDto(

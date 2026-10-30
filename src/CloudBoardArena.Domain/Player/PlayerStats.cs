@@ -7,7 +7,7 @@ public sealed class PlayerStats
     public int Wins { get; private set; }
     public int Losses { get; private set; }
     public int Draws { get; private set; }
-    public DateTimeOffset UpdatedAt { get; private set; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
     private PlayerStats()
     {

@@ -11,7 +11,7 @@ public sealed class PlayerProfile
     public string AvatarUrl { get; private set; }
     public string Bio { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
-    public DateTimeOffset UpdatedAt { get; private set; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
 
     private PlayerProfile()
     {
