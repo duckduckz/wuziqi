@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace CloudBoardArena.Domain.Social;
 
 public sealed class FriendRequest

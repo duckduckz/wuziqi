@@ -1,6 +1,3 @@
-using System.IO.Compression;
-using System.Net;
-
 namespace CloudBoardArena.Infrastructure.Persistence.Configurations;
 
 public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
