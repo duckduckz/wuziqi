@@ -9,7 +9,7 @@ public sealed class FriendRequest
     public Guid ReceiverUserId { get; private set; }
     public FriendRequestStatus Status { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
-    public DateTimeOffset RespondedAt { get; private set; }
+    public DateTimeOffset? RespondedAt { get; private set; }
 
     private FriendRequest()
     {

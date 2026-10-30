@@ -1,6 +1,4 @@
-using System.Security.Cryptography.X509Certificates;
-
-namespace CloudBoardArena.Infrastructure.Identity.Persistence;
+namespace CloudBoardArena.Infrastructure.Persistence;
 
 public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
