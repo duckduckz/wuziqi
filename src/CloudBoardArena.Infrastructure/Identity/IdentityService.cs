@@ -129,7 +129,7 @@ public sealed class IdentityService : IIdentityService
     }
 
 
-    public async Task<bool> CheckPasswordAsync(
+    public async Task<PasswordCheckResult> CheckPasswordAsync(
         Guid userId,
         string password,
         CancellationToken cancellationToken = default)
@@ -139,7 +139,9 @@ public sealed class IdentityService : IIdentityService
         if (userId == Guid.Empty ||
             string.IsNullOrEmpty(password))
         {
-            return false;
+            return new PasswordCheckResult(
+                false,
+                false);
         }
 
 
@@ -149,7 +151,9 @@ public sealed class IdentityService : IIdentityService
 
         if (user is null)
         {
-            return false;
+            return new PasswordCheckResult(
+                false,
+                false);
         }
 
 
@@ -160,7 +164,9 @@ public sealed class IdentityService : IIdentityService
                 lockoutOnFailure: true);
 
 
-        return result.Succeeded;
+        return new PasswordCheckResult(
+            result.Succeeded,
+            result.IsLockedOut);
     }
 
 
@@ -269,7 +275,9 @@ public sealed class IdentityService : IIdentityService
         {
             return IdentityOperationResult.Failure(
                 [
-                    "User was not found."
+                    new IdentityOperationError(
+                        "UserNotFound",
+                        "User was not found.")
                 ]);
         }
 
@@ -318,11 +326,10 @@ public sealed class IdentityService : IIdentityService
 
         return IdentityOperationResult.Failure(
             result.Errors.Select(
-                error => error.Description));
+                error =>
+                    new IdentityOperationError(
+                        error.Code,
+                        error.Description)));
     }
 
-    public Task<IdentityOperationResult> EnsureRoleExistAsync(string role, CancellationToken cancellationToken = default)
-    {
-        throw new NotImplementedException();
-    }
 }

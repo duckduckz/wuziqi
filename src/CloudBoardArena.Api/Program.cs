@@ -20,6 +20,16 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    app.MapScalarApiReference(
+        options =>
+        {
+            options.Title =
+                "CloudBoard Arena API";
+
+            options.Theme =
+                ScalarTheme.DeepSpace;
+        });
 }
 
 app.UseHttpsRedirection();

@@ -4,18 +4,18 @@ public interface IIdentityService
 {
     Task<IdentityUserInfo> FindByIdAsync(
         Guid userId,
-        CancellationToken cancellationToken = default
-    );
+        CancellationToken cancellationToken = default);
+
 
     Task<IdentityUserInfo> FindByEmailAsync(
         string email,
-        CancellationToken cancellationToken = default
-    );
+        CancellationToken cancellationToken = default);
+
 
     Task<IdentityUserInfo> FindByUserNameAsync(
         string userName,
-        CancellationToken cancellationToken = default
-    );
+        CancellationToken cancellationToken = default);
+
 
     Task<IdentityOperationResult> CreateUserAsync(
         Guid userId,
@@ -25,24 +25,25 @@ public interface IIdentityService
         DateTimeOffset createdAt,
         CancellationToken cancellationToken = default);
 
-    Task<bool> CheckPasswordAsync(
+
+    Task<PasswordCheckResult> CheckPasswordAsync(
         Guid userId,
         string password,
-        CancellationToken cancellationToken = default
-    );
+        CancellationToken cancellationToken = default);
+
 
     Task<IReadOnlyList<string>> GetRolesAsync(
         Guid userId,
         CancellationToken cancellationToken = default);
 
-    Task<IdentityOperationResult> EnsureRoleExistAsync(
+
+    Task<IdentityOperationResult> EnsureRoleExistsAsync(
         string role,
-        CancellationToken cancellationToken = default
-    );
+        CancellationToken cancellationToken = default);
+
 
     Task<IdentityOperationResult> AddToRoleAsync(
         Guid userId,
         string role,
-        CancellationToken cancellationToken = default
-    );
+        CancellationToken cancellationToken = default);
 }

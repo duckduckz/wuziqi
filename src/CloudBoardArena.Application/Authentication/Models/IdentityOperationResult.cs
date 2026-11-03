@@ -1,24 +1,29 @@
 namespace CloudBoardArena.Application.Authentication.Models;
 
+public sealed record IdentityOperationError(
+    string Code,
+    string Description);
+
+
 public sealed record IdentityOperationResult(
     bool Succeeded,
-    IReadOnlyList<string> Errors
-)
+    IReadOnlyList<IdentityOperationError> Errors)
 {
     public static IdentityOperationResult Success()
     {
-        return new IdentityOperationResult(true, Array.Empty<string>());
+        return new IdentityOperationResult(
+            true,
+            Array.Empty<IdentityOperationError>());
     }
 
-    public static IdentityOperationResult Failure(IEnumerable<string> errors)
+
+    public static IdentityOperationResult Failure(
+        IEnumerable<IdentityOperationError> errors)
     {
         ArgumentNullException.ThrowIfNull(errors);
 
-        var errorList = errors
-            .Where(error =>
-                !string.IsNullOrWhiteSpace(error))
-            .ToArray();
-
-        return new IdentityOperationResult(false, errorList);
+        return new IdentityOperationResult(
+            false,
+            errors.ToArray());
     }
 }

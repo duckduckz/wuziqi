@@ -1,5 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
-
 namespace CloudBoardArena.Api.Authentication;
 
 public sealed class HttpContextCurrentUser : ICurrentUser
