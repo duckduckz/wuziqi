@@ -1,0 +1,319 @@
+namespace CloudBoardArena.Infrastructure.Persistence.Repositories;
+
+public sealed class MessagingRepository : IMessagingRepository
+{
+    private readonly ApplicationDbContext _dbContext;
+
+    public MessagingRepository(
+        ApplicationDbContext dbContext)
+    {
+        _dbContext = dbContext;
+    }
+
+
+    public async Task<IReadOnlyList<LobbyMessageReadModel>>
+        GetLobbyMessagesAsync(
+            DateTimeOffset? before,
+            int take,
+            CancellationToken cancellationToken = default)
+    {
+        var messages =
+            _dbContext.LobbyMessages
+                .AsNoTracking()
+                .AsQueryable();
+
+        if (before.HasValue)
+        {
+            messages = messages.Where(
+                message =>
+                    message.CreatedAt < before.Value);
+        }
+
+        var query =
+            from message in messages
+
+            join user in _dbContext.Users.AsNoTracking()
+                on message.SenderUserId equals user.Id
+
+            join profile in _dbContext.PlayerProfiles.AsNoTracking()
+                on message.SenderUserId equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            orderby message.CreatedAt descending
+
+            select new LobbyMessageReadModel(
+                message.Id,
+                message.SenderUserId,
+                user.UserName ?? string.Empty,
+                profile == null ? null : profile.DisplayName,
+                message.Content,
+                message.CreatedAt);
+
+        return await query
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+
+
+    public async Task AddLobbyMessageAsync(
+        LobbyMessage message,
+        CancellationToken cancellationToken = default)
+    {
+        await _dbContext.LobbyMessages.AddAsync(
+            message,
+            cancellationToken);
+    }
+
+
+    public async Task<Conversation?> GetConversationAsync(
+        Guid conversationId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Conversations
+            .SingleOrDefaultAsync(
+                conversation =>
+                    conversation.Id == conversationId,
+                cancellationToken);
+    }
+
+
+    public async Task<Conversation?> GetConversationByUsersAsync(
+        Guid firstUserId,
+        Guid secondUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var userAId =
+            firstUserId.CompareTo(secondUserId) < 0
+                ? firstUserId
+                : secondUserId;
+
+        var userBId =
+            firstUserId.CompareTo(secondUserId) < 0
+                ? secondUserId
+                : firstUserId;
+
+        return await _dbContext.Conversations
+            .SingleOrDefaultAsync(
+                conversation =>
+                    conversation.UserAId == userAId
+                    && conversation.UserBId == userBId,
+                cancellationToken);
+    }
+
+
+    public async Task<IReadOnlyList<ConversationReadModel>>
+        GetConversationsAsync(
+            Guid userId,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default)
+    {
+        var conversations =
+            _dbContext.Conversations
+                .AsNoTracking()
+                .Where(conversation =>
+                    conversation.UserAId == userId
+                    || conversation.UserBId == userId)
+                .Select(conversation => new
+                {
+                    conversation.Id,
+                    conversation.CreatedAt,
+                    conversation.LastMessageAt,
+
+                    OtherUserId =
+                        conversation.UserAId == userId
+                            ? conversation.UserBId
+                            : conversation.UserAId
+                });
+
+        var query =
+            from conversation in conversations
+
+            join user in _dbContext.Users.AsNoTracking()
+                on conversation.OtherUserId equals user.Id
+
+            join profile in _dbContext.PlayerProfiles.AsNoTracking()
+                on conversation.OtherUserId equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            orderby
+                (conversation.LastMessageAt
+                    ?? conversation.CreatedAt)
+                descending
+
+            select new ConversationReadModel(
+                conversation.Id,
+                conversation.OtherUserId,
+                user.UserName ?? string.Empty,
+                profile == null ? null : profile.DisplayName,
+                profile == null ? null : profile.AvatarUrl,
+                conversation.CreatedAt,
+                conversation.LastMessageAt,
+                _dbContext.PrivateMessages.Count(
+                    message =>
+                        message.ConversationId == conversation.Id
+                        && message.SenderUserId != userId
+                        && message.ReadAt == null));
+
+        return await query
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+
+
+    public async Task AddConversationAsync(
+        Conversation conversation,
+        CancellationToken cancellationToken = default)
+    {
+        await _dbContext.Conversations.AddAsync(
+            conversation,
+            cancellationToken);
+    }
+
+
+    public async Task<IReadOnlyList<PrivateMessageReadModel>>
+        GetPrivateMessagesAsync(
+            Guid conversationId,
+            DateTimeOffset? before,
+            int take,
+            CancellationToken cancellationToken = default)
+    {
+        var messages =
+            _dbContext.PrivateMessages
+                .AsNoTracking()
+                .Where(message =>
+                    message.ConversationId == conversationId);
+
+        if (before.HasValue)
+        {
+            messages = messages.Where(
+                message =>
+                    message.CreatedAt < before.Value);
+        }
+
+        var query =
+            from message in messages
+
+            join user in _dbContext.Users.AsNoTracking()
+                on message.SenderUserId equals user.Id
+
+            join profile in _dbContext.PlayerProfiles.AsNoTracking()
+                on message.SenderUserId equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            orderby message.CreatedAt descending
+
+            select new PrivateMessageReadModel(
+                message.Id,
+                message.ConversationId,
+                message.SenderUserId,
+                user.UserName ?? string.Empty,
+                profile == null ? null : profile.DisplayName,
+                message.Content,
+                message.CreatedAt,
+                message.ReadAt);
+
+        return await query
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+
+
+    public async Task AddPrivateMessageAsync(
+        PrivateMessage message,
+        CancellationToken cancellationToken = default)
+    {
+        await _dbContext.PrivateMessages.AddAsync(
+            message,
+            cancellationToken);
+    }
+
+
+    public async Task<int> MarkConversationReadAsync(
+        Guid conversationId,
+        Guid readerUserId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default)
+    {
+        var unreadMessages =
+            await _dbContext.PrivateMessages
+                .Where(message =>
+                    message.ConversationId == conversationId
+                    && message.SenderUserId != readerUserId
+                    && message.ReadAt == null)
+                .ToListAsync(cancellationToken);
+
+        foreach (var message in unreadMessages)
+        {
+            message.MarkRead(now);
+        }
+
+        return unreadMessages.Count;
+    }
+
+
+    public async Task<IReadOnlyList<GameMessageReadModel>>
+        GetGameMessagesAsync(
+            Guid gameId,
+            DateTimeOffset? before,
+            int take,
+            CancellationToken cancellationToken = default)
+    {
+        var messages =
+            _dbContext.GameMessages
+                .AsNoTracking()
+                .Where(message =>
+                    message.GameId == gameId);
+
+        if (before.HasValue)
+        {
+            messages = messages.Where(
+                message =>
+                    message.CreatedAt < before.Value);
+        }
+
+        var query =
+            from message in messages
+
+            join user in _dbContext.Users.AsNoTracking()
+                on message.SenderUserId equals user.Id
+
+            join profile in _dbContext.PlayerProfiles.AsNoTracking()
+                on message.SenderUserId equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            orderby message.CreatedAt descending
+
+            select new GameMessageReadModel(
+                message.Id,
+                message.GameId,
+                message.SenderUserId,
+                user.UserName ?? string.Empty,
+                profile == null ? null : profile.DisplayName,
+                message.Content,
+                message.CreatedAt);
+
+        return await query
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+
+
+    public async Task AddGameMessageAsync(
+        GameMessage message,
+        CancellationToken cancellationToken = default)
+    {
+        await _dbContext.GameMessages.AddAsync(
+            message,
+            cancellationToken);
+    }
+}

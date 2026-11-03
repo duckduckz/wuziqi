@@ -1,0 +1,47 @@
+namespace CloudBoardArena.Application.Common.Abstractions;
+
+public interface IPlayerRepository
+{
+    Task<PlayerProfile> GetProfileAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
+
+    Task<PlayerStats> GetStatsAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
+
+    Task<PlayerRating> GetRatingAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
+
+
+    Task AddProfileAsync(
+        PlayerProfile profile,
+        CancellationToken cancellationToken = default);
+
+    Task AddStatsAsync(
+        PlayerStats stats,
+        CancellationToken cancellationToken = default);
+
+    Task AddRatingAsync(
+        PlayerRating rating,
+        CancellationToken cancellationToken = default);
+
+
+    Task<IReadOnlyList<GameHistoryItemReadModel>> GetGameHistoryAsync(
+        Guid userId,
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<LeaderboardEntryReadModel>> GetLeaderboardAsync(
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<UserSearchReadModel>> SearchUsersAsync(
+        string searchTerm,
+        Guid? excludeUserId,
+        int take,
+        CancellationToken cancellationToken = default);
+}

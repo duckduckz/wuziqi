@@ -1,0 +1,24 @@
+namespace CloudBoardArena.Application.Common.Abstractions;
+
+public interface IGameInviteRepository
+{
+    Task<GameInvite> GetByIdAsync(
+        Guid inviteId,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<GameInviteReadModel>> GetPendingForUserAsync(
+        Guid inviteeUserId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> PendingInviteExistsAsync(
+        Guid inviterUserId,
+        Guid inviteeUserId,
+        Guid roomId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default);
+
+    Task AddAsync(
+        GameInvite invite,
+        CancellationToken cancellationToken = default);
+}

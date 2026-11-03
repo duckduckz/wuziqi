@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Configuration;
-
 namespace CloudBoardArena.Infrastructure;
 
 public static class DependencyInjection
@@ -19,6 +17,24 @@ public static class DependencyInjection
         );
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        services.AddScoped<IRoomRepository, RoomRepository>();
+
+        services.AddScoped<IGameRepository, GameRepository>();
+
+        services.AddScoped<IMessagingRepository, MessagingRepository>();
+
+        services.AddScoped<ISocialRepository, SocialRepository>();
+
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+
+        services.AddScoped<IPlayerRepository, PlayerRepository>();
+
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+
+        services.AddScoped<IGameInviteRepository, GameInviteRepository>();
+
+        services.AddScoped<IReportRepository, ReportRepository>();
 
         return services;
     }

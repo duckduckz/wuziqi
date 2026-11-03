@@ -1,0 +1,249 @@
+namespace CloudBoardArena.Infrastructure.Persistence.Repositories;
+
+public sealed class PlayerRepository : IPlayerRepository
+{
+    private readonly ApplicationDbContext _dbContext;
+
+    public PlayerRepository(
+        ApplicationDbContext dbContext)
+    {
+        _dbContext = dbContext;
+    }
+
+
+    public async Task<PlayerProfile?> GetProfileAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.PlayerProfiles
+            .SingleOrDefaultAsync(
+                profile => profile.UserId == userId,
+                cancellationToken);
+    }
+
+
+    public async Task<PlayerStats?> GetStatsAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.PlayerStats
+            .SingleOrDefaultAsync(
+                stats => stats.UserId == userId,
+                cancellationToken);
+    }
+
+
+    public async Task<PlayerRating?> GetRatingAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.PlayerRatings
+            .SingleOrDefaultAsync(
+                rating => rating.UserId == userId,
+                cancellationToken);
+    }
+
+
+    public async Task AddProfileAsync(
+        PlayerProfile profile,
+        CancellationToken cancellationToken = default)
+    {
+        await _dbContext.PlayerProfiles.AddAsync(
+            profile,
+            cancellationToken);
+    }
+
+
+    public async Task AddStatsAsync(
+        PlayerStats stats,
+        CancellationToken cancellationToken = default)
+    {
+        await _dbContext.PlayerStats.AddAsync(
+            stats,
+            cancellationToken);
+    }
+
+
+    public async Task AddRatingAsync(
+        PlayerRating rating,
+        CancellationToken cancellationToken = default)
+    {
+        await _dbContext.PlayerRatings.AddAsync(
+            rating,
+            cancellationToken);
+    }
+
+
+    public async Task<IReadOnlyList<GameHistoryItemReadModel>>
+        GetGameHistoryAsync(
+            Guid userId,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default)
+    {
+        var games =
+            _dbContext.Games
+                .AsNoTracking()
+                .Where(game =>
+                    game.BlackPlayerId == userId
+                    || game.WhitePlayerId == userId)
+                .Select(game => new
+                {
+                    game.Id,
+                    game.RoomId,
+                    game.BlackPlayerId,
+                    game.Result,
+                    game.WinnerUserId,
+                    game.LastMoveNumber,
+                    game.StartedAt,
+                    game.FinishedAt,
+
+                    OpponentUserId =
+                        game.BlackPlayerId == userId
+                            ? game.WhitePlayerId
+                            : game.BlackPlayerId
+                });
+
+        var query =
+            from game in games
+
+            join user in _dbContext.Users.AsNoTracking()
+                on game.OpponentUserId equals user.Id
+
+            join profile in _dbContext.PlayerProfiles.AsNoTracking()
+                on game.OpponentUserId equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            orderby game.StartedAt descending
+
+            select new GameHistoryItemReadModel(
+                game.Id,
+                game.RoomId,
+                game.OpponentUserId,
+                user.UserName ?? string.Empty,
+                profile == null ? null : profile.DisplayName,
+                game.BlackPlayerId == userId,
+                game.Result,
+                game.WinnerUserId,
+                game.LastMoveNumber,
+                game.StartedAt,
+                game.FinishedAt);
+
+        return await query
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+
+
+    public async Task<IReadOnlyList<LeaderboardEntryReadModel>>
+        GetLeaderboardAsync(
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default)
+    {
+        var query =
+            from rating in _dbContext.PlayerRatings.AsNoTracking()
+
+            join stats in _dbContext.PlayerStats.AsNoTracking()
+                on rating.UserId equals stats.UserId
+
+            join user in _dbContext.Users.AsNoTracking()
+                on rating.UserId equals user.Id
+
+            join profile in _dbContext.PlayerProfiles.AsNoTracking()
+                on rating.UserId equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            orderby rating.Rating descending,
+                stats.Wins descending
+
+            select new LeaderboardEntryReadModel(
+                rating.UserId,
+                user.UserName ?? string.Empty,
+                profile == null ? null : profile.DisplayName,
+                profile == null ? null : profile.AvatarUrl,
+                rating.Rating,
+                stats.GamesPlayed,
+                stats.Wins,
+                stats.Losses,
+                stats.Draws);
+
+        return await query
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+
+
+    public async Task<IReadOnlyList<UserSearchReadModel>>
+        SearchUsersAsync(
+            string searchTerm,
+            Guid? excludeUserId,
+            int take,
+            CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            return Array.Empty<UserSearchReadModel>();
+        }
+
+        var pattern =
+            $"%{searchTerm.Trim()}%";
+
+        var query =
+            from user in _dbContext.Users.AsNoTracking()
+
+            join profile in _dbContext.PlayerProfiles.AsNoTracking()
+                on user.Id equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            join rating in _dbContext.PlayerRatings.AsNoTracking()
+                on user.Id equals rating.UserId
+                into ratingJoin
+
+            from rating in ratingJoin.DefaultIfEmpty()
+
+            where
+                (!excludeUserId.HasValue
+                    || user.Id != excludeUserId.Value)
+                &&
+                (
+                    (
+                        user.UserName != null
+                        && EF.Functions.ILike(
+                            user.UserName,
+                            pattern)
+                    )
+                    ||
+                    (
+                        profile != null
+                        && profile.DisplayName != null
+                        && EF.Functions.ILike(
+                            profile.DisplayName,
+                            pattern)
+                    )
+                )
+
+            orderby user.UserName
+
+            select new UserSearchReadModel(
+                user.Id,
+                user.UserName ?? string.Empty,
+                profile == null ? null : profile.DisplayName,
+                profile == null ? null : profile.AvatarUrl,
+                rating == null
+                    ? null
+                    : rating.Rating);
+
+        return await query
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+}
