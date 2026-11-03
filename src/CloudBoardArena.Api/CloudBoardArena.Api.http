@@ -1,6 +1,6 @@
 @CloudBoardArena.Api_HostAddress = http://localhost:5132
 
-GET {{CloudBoardArena.Api_HostAddress}}/weatherforecast/
+# GET {{CloudBoardArena.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###

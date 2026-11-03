@@ -2,6 +2,7 @@ global using Microsoft.AspNetCore.Identity;
 global using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Microsoft.Extensions.DependencyInjection;
 
 global using CloudBoardArena.Domain.Games;
 global using CloudBoardArena.Domain.Identity;
@@ -13,5 +14,6 @@ global using CloudBoardArena.Domain.Player;
 global using CloudBoardArena.Domain.Social;
 
 global using CloudBoardArena.Infrastructure.Identity;
+global using CloudBoardArena.Infrastructure.Persistence;
 
 global using CloudBoardArena.Application.Common.Abstractions;
