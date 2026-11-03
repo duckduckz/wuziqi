@@ -1,5 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
-
 namespace CloudBoardArena.Infrastructure.Persistence.Configurations;
 
 public sealed class UserBlockConfiguration : IEntityTypeConfiguration<UserBlock>
