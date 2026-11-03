@@ -1,5 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
-
 namespace CloudBoardArena.Infrastructure.Persistence.Configurations;
 
 public sealed class FriendshipConfiguration : IEntityTypeConfiguration<Friendship>
@@ -12,7 +10,7 @@ public sealed class FriendshipConfiguration : IEntityTypeConfiguration<Friendshi
             {
                 table.HasCheckConstraint(
                     "CK_Friendships_DifferentUsers",
-                    "\"UserAId\" <>)\"UserBId\"");
+                    "\"UserAId\" <> \"UserBId\"");
             }
         );
 
