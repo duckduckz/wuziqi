@@ -4,6 +4,13 @@ global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Configuration;
+global using System.IdentityModel.Tokens.Jwt;
+global using System.Security.Claims;
+global using System.Security.Cryptography;
+global using System.Text;
+global using Microsoft.AspNetCore.Authentication.JwtBearer;
+global using Microsoft.IdentityModel.Tokens;
+
 
 global using CloudBoardArena.Domain.Games;
 global using CloudBoardArena.Domain.Identity;
@@ -17,7 +24,15 @@ global using CloudBoardArena.Domain.Social;
 global using CloudBoardArena.Infrastructure.Identity;
 global using CloudBoardArena.Infrastructure.Persistence;
 global using CloudBoardArena.Infrastructure.Persistence.Repositories;
+global using CloudBoardArena.Infrastructure.Authentication;
 
 global using CloudBoardArena.Application.Common.Abstractions;
 
 global using CloudBoardArena.Application.Common.Models.ReadModels;
+
+global using CloudBoardArena.Application.Authentication.Abstractions;
+
+global using CloudBoardArena.Application.Authentication.Models;
+
+
+
