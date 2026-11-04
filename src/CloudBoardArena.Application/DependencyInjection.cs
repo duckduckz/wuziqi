@@ -17,6 +17,10 @@ public static class DependencyInjection
             IPlayerService,
             PlayerService>();
 
+        services.AddScoped<
+            ISocialService,
+            SocialService>();
+
 
         return services;
     }
