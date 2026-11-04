@@ -1,6 +1,6 @@
 namespace CloudBoardArena.Api.Contracts.Common;
 
-public sealed class PageQuery
+public class PageQuery
 {
     public int Page { get; set; } = PageRequest.DefaultPage;
 

@@ -10,6 +10,11 @@ global using CloudBoardArena.Application.Authentication.Services;
 global using CloudBoardArena.Application.Authentication.Abstractions;
 global using CloudBoardArena.Application.Common.Pagination;
 global using CloudBoardArena.Application;
+global using CloudBoardArena.Application.Common.Models.ReadModels;
+global using CloudBoardArena.Application.Players.Abstractions;
+global using CloudBoardArena.Application.Players.Models;
+
+global using CloudBoardArena.Domain.Player;
 
 global using CloudBoardArena.Api.Authentication;
 global using CloudBoardArena.Api.Contracts.Authentication;
@@ -17,6 +22,7 @@ global using CloudBoardArena.Api.Middleware;
 global using CloudBoardArena.Api.Errors;
 global using CloudBoardArena.Api.Contracts.Common;
 global using CloudBoardArena.Api.Validation;
+global using CloudBoardArena.Api.Contracts.Players;
 
 global using Scalar.AspNetCore;
 global using Microsoft.AspNetCore.Mvc;
