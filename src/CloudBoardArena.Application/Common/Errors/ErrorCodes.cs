@@ -150,4 +150,23 @@ public static class ErrorCodes
 
     public const string ReportTargetNotFound =
         "REPORT_TARGET_NOT_FOUND";
+
+    // shared API / persistence
+    public const string ValidationFailed =
+        "VALIDATION_FAILED";
+
+    public const string InvalidPagination =
+        "INVALID_PAGINATION";
+
+    public const string ConcurrencyConflict =
+        "CONCURRENCY_CONFLICT";
+
+    public const string ResourceConflict =
+        "RESOURCE_CONFLICT";
+
+    public const string EndpointNotFound =
+        "ENDPOINT_NOT_FOUND";
+
+    public const string InternalServerError =
+        "INTERNAL_SERVER_ERROR";
 }

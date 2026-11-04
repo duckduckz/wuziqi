@@ -8,11 +8,21 @@ global using CloudBoardArena.Application.Common.Errors;
 global using CloudBoardArena.Application.Authentication.Models;
 global using CloudBoardArena.Application.Authentication.Services;
 global using CloudBoardArena.Application.Authentication.Abstractions;
+global using CloudBoardArena.Application.Common.Pagination;
+global using CloudBoardArena.Application;
 
 global using CloudBoardArena.Api.Authentication;
 global using CloudBoardArena.Api.Contracts.Authentication;
 global using CloudBoardArena.Api.Middleware;
+global using CloudBoardArena.Api.Errors;
+global using CloudBoardArena.Api.Contracts.Common;
+global using CloudBoardArena.Api.Validation;
 
 global using Scalar.AspNetCore;
 global using Microsoft.AspNetCore.Mvc;
 global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.WebUtilities;
+global using Microsoft.EntityFrameworkCore;
+global using Npgsql;
+global using FluentValidation;
+global using Microsoft.AspNetCore.Mvc.Filters;

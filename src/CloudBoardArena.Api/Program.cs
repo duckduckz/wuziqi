@@ -1,14 +1,50 @@
+var builder = WebApplication.CreateBuilder(args);
 
 
-var builder =
-    WebApplication.CreateBuilder(args);
+// Controllers and global request validation
+builder.Services
+    .AddControllers(options =>
+    {
+        options.Filters.Add<RequestValidationFilter>();
+    })
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory =
+            actionContext =>
+            {
+                var errors =
+                    actionContext.ModelState
+                        .Where(entry =>
+                            entry.Value?.Errors.Count > 0)
+                        .ToDictionary(
+                            entry => entry.Key,
+                            entry => entry.Value!.Errors
+                                .Select(error =>
+                                    string.IsNullOrWhiteSpace(
+                                        error.ErrorMessage)
+                                        ? "Invalid request value."
+                                        : error.ErrorMessage)
+                                .ToArray());
 
 
-builder.Services.AddControllers();
+                return ApiProblemFactory.ValidationResponse(
+                    actionContext.HttpContext,
+                    errors);
+            };
+    });
 
+
+// OpenAPI + Scalar
 builder.Services.AddOpenApi();
 
 
+// Register all validators from the API assembly
+builder.Services
+    .AddValidatorsFromAssemblyContaining<
+        RegisterRequestValidator>();
+
+
+// Current user
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<
@@ -16,29 +52,28 @@ builder.Services.AddScoped<
     HttpContextCurrentUser>();
 
 
-builder.Services.AddSingleton(
-    TimeProvider.System);
-
-builder.Services.AddScoped<
-    IAuthService,
-    AuthService>();
+// Application services
+builder.Services.AddApplication();
 
 
+// Infrastructure, Identity, EF Core, JWT
 builder.Services.AddInfrastructure(
     builder.Configuration);
 
 
-var app =
-    builder.Build();
+var app = builder.Build();
 
 
+// Seed the Identity roles before serving requests
 await SeedIdentityRolesAsync(
     app.Services);
 
 
+// OpenAPI documentation in Development only
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
     app.MapScalarApiReference(options =>
     {
         options.Title = "CloudBoard Arena API";
@@ -47,8 +82,61 @@ if (app.Environment.IsDevelopment())
 }
 
 
-app.UseMiddleware<
-    ApiExceptionMiddleware>();
+// Handle unexpected exceptions and application errors
+app.UseMiddleware<ApiExceptionMiddleware>();
+
+
+// Handle responses such as 401, 403 and 404
+// that do not already have response bodies.
+app.UseStatusCodePages(async statusCodeContext =>
+{
+    var context = statusCodeContext.HttpContext;
+
+    var statusCode =
+        context.Response.StatusCode;
+
+
+    var code = statusCode switch
+    {
+        StatusCodes.Status401Unauthorized =>
+            ErrorCodes.Unauthorized,
+
+        StatusCodes.Status403Forbidden =>
+            ErrorCodes.Forbidden,
+
+        StatusCodes.Status404NotFound =>
+            ErrorCodes.EndpointNotFound,
+
+        _ => "HTTP_ERROR"
+    };
+
+
+    var detail = statusCode switch
+    {
+        StatusCodes.Status401Unauthorized =>
+            "Authentication is required or the token is invalid.",
+
+        StatusCodes.Status403Forbidden =>
+            "You do not have permission to access this resource.",
+
+        StatusCodes.Status404NotFound =>
+            "The requested endpoint was not found.",
+
+        _ => "The request could not be completed."
+    };
+
+
+    var problem = ApiProblemFactory.Create(
+        context,
+        statusCode,
+        code,
+        detail);
+
+
+    await ApiProblemFactory.WriteAsync(
+        context,
+        problem);
+});
 
 
 app.UseHttpsRedirection();
@@ -64,6 +152,7 @@ app.MapControllers();
 app.Run();
 
 
+// existing role-seeding method
 static async Task SeedIdentityRolesAsync(
     IServiceProvider services)
 {
@@ -93,8 +182,7 @@ static async Task SeedIdentityRolesAsync(
             string.Join(
                 " ",
                 result.Errors.Select(
-                    error =>
-                        error.Description));
+                    error => error.Description));
 
 
         throw new InvalidOperationException(
