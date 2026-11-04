@@ -66,8 +66,11 @@ public sealed class FriendshipPairTests
 
         var pair = FriendshipPair.Normalize(
             firstUserId,
-            secondUserId
-        );
+            secondUserId);
+
+
+        Assert.True(pair.Contains(firstUserId));
+        Assert.True(pair.Contains(secondUserId));
     }
 
     [Fact]
