@@ -39,6 +39,11 @@ await SeedIdentityRolesAsync(
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference(options =>
+    {
+        options.Title = "CloudBoard Arena API";
+        options.Theme = ScalarTheme.DeepSpace;
+    });
 }
 
 
