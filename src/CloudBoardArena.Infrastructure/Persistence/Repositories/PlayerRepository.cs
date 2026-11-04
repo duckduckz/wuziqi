@@ -85,8 +85,9 @@ public sealed class PlayerRepository : IPlayerRepository
             _dbContext.Games
                 .AsNoTracking()
                 .Where(game =>
-                    game.BlackPlayerId == userId
-                    || game.WhitePlayerId == userId)
+                    (
+                        game.BlackPlayerId == userId || game.WhitePlayerId == userId
+                    ) && game.FinishedAt != null)
                 .Select(game => new
                 {
                     game.Id,
@@ -138,6 +139,20 @@ public sealed class PlayerRepository : IPlayerRepository
     }
 
 
+    public async Task<long> CountGameHistoryAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await _dbContext.Games.AsNoTracking().LongCountAsync(
+            game => (
+                game.BlackPlayerId == userId || game.WhitePlayerId == userId
+            )
+            && game.FinishedAt != null,
+            cancellationToken
+        );
+    }
+
     public async Task<IReadOnlyList<LeaderboardEntryReadModel>>
         GetLeaderboardAsync(
             int skip,
@@ -160,7 +175,8 @@ public sealed class PlayerRepository : IPlayerRepository
             from profile in profileJoin.DefaultIfEmpty()
 
             orderby rating.Rating descending,
-                stats.Wins descending
+                stats.Wins descending,
+                rating.UserId ascending
 
             select new LeaderboardEntryReadModel(
                 rating.UserId,
@@ -179,24 +195,34 @@ public sealed class PlayerRepository : IPlayerRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<long> CountLeaderboardAsync(CancellationToken cancellationToken = default)
+    {
+        var query =
+            from rating in _dbContext.PlayerRatings.AsNoTracking()
+            join stats in _dbContext.PlayerStats.AsNoTracking() on rating.UserId equals stats.UserId
+            join user in _dbContext.Users.AsNoTracking() on rating.UserId equals user.Id
+
+            select rating.UserId;
+
+        return await query.LongCountAsync(cancellationToken);
+    }
+
 
     public async Task<IReadOnlyList<UserSearchReadModel>>
         SearchUsersAsync(
             string searchTerm,
             Guid? excludeUserId,
+            int skip,
             int take,
             CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(searchTerm))
-        {
-            return Array.Empty<UserSearchReadModel>();
-        }
+        var users = BuildUserSearchQuery(
+            searchTerm,
+            excludeUserId);
 
-        var pattern =
-            $"%{searchTerm.Trim()}%";
 
         var query =
-            from user in _dbContext.Users.AsNoTracking()
+            from user in users
 
             join profile in _dbContext.PlayerProfiles.AsNoTracking()
                 on user.Id equals profile.UserId
@@ -210,7 +236,56 @@ public sealed class PlayerRepository : IPlayerRepository
 
             from rating in ratingJoin.DefaultIfEmpty()
 
-            where
+            orderby user.UserName, user.Id
+
+            select new UserSearchReadModel(
+                user.Id,
+                user.UserName ?? string.Empty,
+                profile == null ? null : profile.DisplayName,
+                profile == null ? null : profile.AvatarUrl,
+                rating == null ? null : rating.Rating);
+
+
+        return await query
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<long> CountSearchUsersAsync(
+        string searchTerm,
+        Guid? excludeUserId,
+        CancellationToken cancellationToken = default)
+    {
+        return await BuildUserSearchQuery(
+                searchTerm,
+                excludeUserId)
+            .LongCountAsync(cancellationToken);
+    }
+
+    private IQueryable<ApplicationUser> BuildUserSearchQuery(
+        string searchTerm,
+        Guid? excludeUserId)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            return _dbContext.Users
+                .AsNoTracking()
+                .Where(user => false);
+        }
+
+
+        var escapedTerm = searchTerm.Trim()
+            .Replace(@"\", @"\\")
+            .Replace("%", @"\%")
+            .Replace("_", @"\_");
+
+        var pattern = $"%{escapedTerm}%";
+
+
+        return _dbContext.Users
+            .AsNoTracking()
+            .Where(user =>
                 (!excludeUserId.HasValue
                     || user.Id != excludeUserId.Value)
                 &&
@@ -219,31 +294,17 @@ public sealed class PlayerRepository : IPlayerRepository
                         user.UserName != null
                         && EF.Functions.ILike(
                             user.UserName,
-                            pattern)
+                            pattern,
+                            @"\")
                     )
                     ||
-                    (
-                        profile != null
+                    _dbContext.PlayerProfiles.Any(profile =>
+                        profile.UserId == user.Id
                         && profile.DisplayName != null
                         && EF.Functions.ILike(
                             profile.DisplayName,
-                            pattern)
-                    )
-                )
-
-            orderby user.UserName
-
-            select new UserSearchReadModel(
-                user.Id,
-                user.UserName ?? string.Empty,
-                profile == null ? null : profile.DisplayName,
-                profile == null ? null : profile.AvatarUrl,
-                rating == null
-                    ? null
-                    : rating.Rating);
-
-        return await query
-            .Take(take)
-            .ToListAsync(cancellationToken);
+                            pattern,
+                            @"\"))
+                ));
     }
 }

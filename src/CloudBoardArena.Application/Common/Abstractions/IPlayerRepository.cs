@@ -28,20 +28,38 @@ public interface IPlayerRepository
         CancellationToken cancellationToken = default);
 
 
-    Task<IReadOnlyList<GameHistoryItemReadModel>> GetGameHistoryAsync(
+    Task<IReadOnlyList<GameHistoryItemReadModel>>
+        GetGameHistoryAsync(
+            Guid userId,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default);
+
+    Task<long> CountGameHistoryAsync(
         Guid userId,
-        int skip,
-        int take,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<LeaderboardEntryReadModel>> GetLeaderboardAsync(
-        int skip,
-        int take,
+
+    Task<IReadOnlyList<LeaderboardEntryReadModel>>
+        GetLeaderboardAsync(
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default);
+
+    Task<long> CountLeaderboardAsync(
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<UserSearchReadModel>> SearchUsersAsync(
+
+    Task<IReadOnlyList<UserSearchReadModel>>
+        SearchUsersAsync(
+            string searchTerm,
+            Guid? excludeUserId,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default);
+
+    Task<long> CountSearchUsersAsync(
         string searchTerm,
         Guid? excludeUserId,
-        int take,
         CancellationToken cancellationToken = default);
 }
