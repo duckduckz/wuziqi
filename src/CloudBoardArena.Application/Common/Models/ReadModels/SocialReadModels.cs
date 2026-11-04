@@ -18,3 +18,15 @@ public sealed record FriendRequestReadModel(
     DateTimeOffset CreatedAt,
     DateTimeOffset? RespondedAt
 );
+
+public sealed record FriendRequestParticipantsReadModel(
+    Guid SenderUserId,
+    Guid ReceiverUserId);
+
+
+public sealed record BlockedUserReadModel(
+    Guid UserId,
+    string Username,
+    string DisplayName,
+    string AvatarUrl,
+    DateTimeOffset BlockedAt);

@@ -169,4 +169,10 @@ public static class ErrorCodes
 
     public const string InternalServerError =
         "INTERNAL_SERVER_ERROR";
+
+    public const string CannotBlockSelf =
+        "CANNOT_BLOCK_SELF";
+
+    public const string AlreadyBlocked =
+        "ALREADY_BLOCKED";
 }

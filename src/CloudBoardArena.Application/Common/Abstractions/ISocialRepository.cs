@@ -66,4 +66,22 @@ public interface ISocialRepository
         Guid secondUserId,
         DateTimeOffset now,
         CancellationToken cancellationToken = default);
+
+
+    Task<FriendRequestParticipantsReadModel>
+        GetRequestParticipantsAsync(
+            Guid requestId,
+            CancellationToken cancellationToken = default);
+
+
+    Task<IReadOnlyList<BlockedUserReadModel>>
+        GetBlockedUsersAsync(
+            Guid userId,
+            CancellationToken cancellationToken = default);
+
+
+    Task LockPairAsync(
+        Guid firstUserId,
+        Guid secondUserId,
+        CancellationToken cancellationToken = default);
 }

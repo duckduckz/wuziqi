@@ -128,6 +128,20 @@ public sealed class SocialRepository : ISocialRepository
             cancellationToken);
     }
 
+    public async Task<FriendRequestParticipantsReadModel?>
+        GetRequestParticipantsAsync(
+            Guid requestId,
+            CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.FriendRequests
+            .AsNoTracking()
+            .Where(request => request.Id == requestId)
+            .Select(request =>
+                new FriendRequestParticipantsReadModel(
+                    request.SenderUserId,
+                    request.ReceiverUserId))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
 
     public async Task<FriendRequest?> GetRequestAsync(
         Guid requestId,
@@ -237,6 +251,40 @@ public sealed class SocialRepository : ISocialRepository
                 cancellationToken);
     }
 
+    public async Task<IReadOnlyList<BlockedUserReadModel>>
+        GetBlockedUsersAsync(
+            Guid userId,
+            CancellationToken cancellationToken = default)
+    {
+        var query =
+            from block in _dbContext.UserBlocks.AsNoTracking()
+
+            where block.BlockerUserId == userId
+
+            join user in _dbContext.Users.AsNoTracking()
+                on block.BlockedUserId equals user.Id
+
+            join profile in _dbContext.PlayerProfiles.AsNoTracking()
+                on block.BlockedUserId equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            orderby block.CreatedAt descending,
+                block.BlockedUserId
+
+            select new BlockedUserReadModel(
+                block.BlockedUserId,
+                user.UserName ?? string.Empty,
+                profile == null ? null : profile.DisplayName,
+                profile == null ? null : profile.AvatarUrl,
+                block.CreatedAt);
+
+
+        return await query.ToListAsync(
+            cancellationToken);
+    }
+
 
     public async Task AddFriendRequestAsync(
         FriendRequest request,
@@ -314,5 +362,62 @@ public sealed class SocialRepository : ISocialRepository
         }
 
         return requests.Count;
+    }
+
+    public async Task LockPairAsync(
+        Guid firstUserId,
+        Guid secondUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var transaction =
+            _dbContext.Database.CurrentTransaction
+            ?? throw new InvalidOperationException(
+                "Social pair locks require an active database transaction.");
+
+
+        var pair = FriendshipPair.Normalize(
+            firstUserId,
+            secondUserId);
+
+
+        // Both A-B and B-A produce the same key.
+        var pairKey =
+            $"cloudboardarena:social:{pair.UserAId:N}:{pair.UserBId:N}";
+
+
+        // Deterministic 64-bit advisory lock identifier.
+        var hash = SHA256.HashData(
+            Encoding.UTF8.GetBytes(pairKey));
+
+        var lockId =
+            BinaryPrimitives.ReadInt64BigEndian(
+                hash.AsSpan(0, 8));
+
+
+        var connection =
+            _dbContext.Database.GetDbConnection();
+
+
+        await using var command =
+            connection.CreateCommand();
+
+        command.Transaction =
+            transaction.GetDbTransaction();
+
+        command.CommandText =
+            "SELECT pg_advisory_xact_lock(@lock_id)";
+
+
+        var parameter =
+            command.CreateParameter();
+
+        parameter.ParameterName = "lock_id";
+        parameter.Value = lockId;
+
+        command.Parameters.Add(parameter);
+
+
+        await command.ExecuteScalarAsync(
+            cancellationToken);
     }
 }
