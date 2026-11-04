@@ -13,6 +13,10 @@ public static class DependencyInjection
             IAuthService,
             AuthService>();
 
+        services.AddScoped<
+            IPlayerService,
+            PlayerService>();
+
 
         return services;
     }

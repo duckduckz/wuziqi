@@ -1,0 +1,351 @@
+namespace CloudBoardArena.Application.Players.Services;
+
+public sealed class PlayerService : IPlayerService
+{
+    private readonly IPlayerRepository _playerRepository;
+    private readonly IIdentityService _identityService;
+    private readonly ICurrentUser _currentUser;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly TimeProvider _timeProvider;
+
+
+    public PlayerService(
+        IPlayerRepository playerRepository,
+        IIdentityService identityService,
+        ICurrentUser currentUser,
+        IUnitOfWork unitOfWork,
+        TimeProvider timeProvider)
+    {
+        _playerRepository = playerRepository;
+        _identityService = identityService;
+        _currentUser = currentUser;
+        _unitOfWork = unitOfWork;
+        _timeProvider = timeProvider;
+    }
+
+
+    public Task<PlayerProfileResult> GetMyProfileAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var userId = GetAuthenticatedUserId();
+
+        return GetProfileAsync(
+            userId,
+            cancellationToken);
+    }
+
+
+    public async Task<PlayerProfileResult> GetProfileAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await FindRequiredUserAsync(
+            userId,
+            cancellationToken);
+
+        var profile = await _playerRepository.GetProfileAsync(
+            userId,
+            cancellationToken);
+
+        var stats = await _playerRepository.GetStatsAsync(
+            userId,
+            cancellationToken);
+
+        var rating = await _playerRepository.GetRatingAsync(
+            userId,
+            cancellationToken);
+
+
+        EnsurePlayerDataExists(profile, stats, rating);
+
+
+        return new PlayerProfileResult(
+            userId,
+            user.UserName,
+            profile.DisplayName,
+            profile.AvatarUrl,
+            profile.Bio,
+            MapStats(userId, stats, rating),
+            profile.CreatedAt,
+            profile.UpdatedAt);
+    }
+
+
+    public async Task<PlayerProfileResult> UpdateMyProfileAsync(
+        UpdatePlayerProfileCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var userId = GetAuthenticatedUserId();
+
+
+        if (command.DisplayName is null
+            && command.Bio is null
+            && command.AvatarUrl is null)
+        {
+            throw AppException.BadRequest(
+                ErrorCodes.ValidationFailed,
+                "At least one profile field must be supplied.");
+        }
+
+
+        var profile = await _playerRepository.GetProfileAsync(
+            userId,
+            cancellationToken);
+
+        if (profile is null)
+        {
+            throw AppException.NotFound(
+                ErrorCodes.UserNotFound,
+                "Player profile was not found.");
+        }
+
+
+        // in here null means keep existing value.
+        // empty string means clear the field.
+        profile.Update(
+            command.DisplayName ?? profile.DisplayName,
+            command.Bio ?? profile.Bio,
+            command.AvatarUrl ?? profile.AvatarUrl,
+            _timeProvider.GetUtcNow());
+
+
+        await _unitOfWork.SaveChangesAsync(
+            cancellationToken);
+
+
+        return await GetProfileAsync(
+            userId,
+            cancellationToken);
+    }
+
+
+    public async Task<PlayerStatisticsResult> GetStatsAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        await FindRequiredUserAsync(
+            userId,
+            cancellationToken);
+
+
+        var stats = await _playerRepository.GetStatsAsync(
+            userId,
+            cancellationToken);
+
+        var rating = await _playerRepository.GetRatingAsync(
+            userId,
+            cancellationToken);
+
+
+        if (stats is null || rating is null)
+        {
+            throw new InvalidOperationException(
+                "Player statistics or rating record is missing.");
+        }
+
+
+        return MapStats(
+            userId,
+            stats,
+            rating);
+    }
+
+
+    public async Task<PagedResult<GameHistoryItemReadModel>>
+        GetGameHistoryAsync(
+            Guid userId,
+            PageRequest page,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+
+        await FindRequiredUserAsync(
+            userId,
+            cancellationToken);
+
+
+        var totalCount =
+            await _playerRepository.CountGameHistoryAsync(
+                userId,
+                cancellationToken);
+
+        var items =
+            await _playerRepository.GetGameHistoryAsync(
+                userId,
+                page.Skip,
+                page.Take,
+                cancellationToken);
+
+
+        return new PagedResult<GameHistoryItemReadModel>(
+            items,
+            page.Page,
+            page.PageSize,
+            totalCount);
+    }
+
+
+    public async Task<PagedResult<LeaderboardPlayerResult>>
+        GetLeaderboardAsync(
+            PageRequest page,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+
+
+        var totalCount =
+            await _playerRepository.CountLeaderboardAsync(
+                cancellationToken);
+
+        var entries =
+            await _playerRepository.GetLeaderboardAsync(
+                page.Skip,
+                page.Take,
+                cancellationToken);
+
+
+        var rankedEntries =
+            entries.Select((entry, index) =>
+                new LeaderboardPlayerResult(
+                    page.Skip + index + 1,
+                    entry.UserId,
+                    entry.Username,
+                    entry.DisplayName,
+                    entry.AvatarUrl,
+                    entry.Rating,
+                    entry.GamesPlayed,
+                    entry.Wins,
+                    entry.Losses,
+                    entry.Draws))
+            .ToArray();
+
+
+        return new PagedResult<LeaderboardPlayerResult>(
+            rankedEntries,
+            page.Page,
+            page.PageSize,
+            totalCount);
+    }
+
+
+    public async Task<PagedResult<UserSearchReadModel>>
+        SearchUsersAsync(
+            string searchTerm,
+            PageRequest page,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+
+        var userId = GetAuthenticatedUserId();
+
+
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            throw AppException.BadRequest(
+                ErrorCodes.ValidationFailed,
+                "Search term is required.");
+        }
+
+
+        var normalizedTerm = searchTerm.Trim();
+
+
+        var totalCount =
+            await _playerRepository.CountSearchUsersAsync(
+                normalizedTerm,
+                userId,
+                cancellationToken);
+
+        var items =
+            await _playerRepository.SearchUsersAsync(
+                normalizedTerm,
+                userId,
+                page.Skip,
+                page.Take,
+                cancellationToken);
+
+
+        return new PagedResult<UserSearchReadModel>(
+            items,
+            page.Page,
+            page.PageSize,
+            totalCount);
+    }
+
+
+    private Guid GetAuthenticatedUserId()
+    {
+        if (!_currentUser.IsAuthenticated
+            || _currentUser.UserId == Guid.Empty)
+        {
+            throw AppException.Unauthorized(
+                ErrorCodes.Unauthorized,
+                "Authentication is required.");
+        }
+
+        return _currentUser.UserId;
+    }
+
+
+    private async Task<IdentityUserInfo> FindRequiredUserAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        if (userId == Guid.Empty)
+        {
+            throw AppException.NotFound(
+                ErrorCodes.UserNotFound,
+                "Player was not found.");
+        }
+
+
+        var user = await _identityService.FindByIdAsync(
+            userId,
+            cancellationToken);
+
+
+        if (user is null)
+        {
+            throw AppException.NotFound(
+                ErrorCodes.UserNotFound,
+                "Player was not found.");
+        }
+
+        return user;
+    }
+
+
+    private static void EnsurePlayerDataExists(
+        PlayerProfile profile,
+        PlayerStats stats,
+        PlayerRating rating)
+    {
+        if (profile is null || stats is null || rating is null)
+        {
+            // registration create all three records.
+            // missing record means inconsistent stored data.
+            throw new InvalidOperationException(
+                "Player profile, statistics or rating record is missing.");
+        }
+    }
+
+
+    private static PlayerStatisticsResult MapStats(
+        Guid userId,
+        PlayerStats stats,
+        PlayerRating rating)
+    {
+        return new PlayerStatisticsResult(
+            userId,
+            rating.Rating,
+            stats.GamesPlayed,
+            stats.Wins,
+            stats.Losses,
+            stats.Draws,
+            Math.Round(
+                stats.GetWinRate() * 100,
+                2));
+    }
+}

@@ -1,0 +1,40 @@
+namespace CloudBoardArena.Application.Players.Models;
+
+public sealed record UpdatePlayerProfileCommand(
+    string DisplayName,
+    string Bio,
+    string AvatarUrl);
+
+
+public sealed record PlayerStatisticsResult(
+    Guid UserId,
+    int Rating,
+    int GamesPlayed,
+    int Wins,
+    int Losses,
+    int Draws,
+    double WinRatePercent);
+
+
+public sealed record PlayerProfileResult(
+    Guid UserId,
+    string UserName,
+    string DisplayName,
+    string AvatarUrl,
+    string Bio,
+    PlayerStatisticsResult Stats,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? UpdatedAt);
+
+
+public sealed record LeaderboardPlayerResult(
+    int Position,
+    Guid UserId,
+    string Username,
+    string DisplayName,
+    string AvatarUrl,
+    int Rating,
+    int GamesPlayed,
+    int Wins,
+    int Losses,
+    int Draws);
