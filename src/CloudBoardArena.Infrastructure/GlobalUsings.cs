@@ -10,6 +10,8 @@ global using System.Security.Cryptography;
 global using System.Text;
 global using Microsoft.AspNetCore.Authentication.JwtBearer;
 global using Microsoft.IdentityModel.Tokens;
+global using System.Buffers.Binary;
+global using Microsoft.EntityFrameworkCore.Storage;
 
 
 global using CloudBoardArena.Domain.Games;

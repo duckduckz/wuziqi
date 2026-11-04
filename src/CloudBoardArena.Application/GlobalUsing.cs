@@ -9,8 +9,10 @@ global using CloudBoardArena.Application.Authentication.Services;
 global using CloudBoardArena.Application.Common.Pagination;
 global using CloudBoardArena.Application.Players.Models;
 global using CloudBoardArena.Application.Players.Abstractions;
-
+global using CloudBoardArena.Application.Social.Models;
 global using CloudBoardArena.Application.Players.Services;
+global using CloudBoardArena.Application.Social.Abstractions;
+global using CloudBoardArena.Application.Social.Services;
 
 
 global using CloudBoardArena.Domain.Lobby;

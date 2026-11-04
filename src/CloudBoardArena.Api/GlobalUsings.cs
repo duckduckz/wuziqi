@@ -16,6 +16,9 @@ global using CloudBoardArena.Application.Players.Models;
 
 global using CloudBoardArena.Domain.Player;
 
+global using CloudBoardArena.Application.Social.Abstractions;
+global using CloudBoardArena.Application.Social.Models;
+
 global using CloudBoardArena.Api.Authentication;
 global using CloudBoardArena.Api.Contracts.Authentication;
 global using CloudBoardArena.Api.Middleware;
@@ -23,6 +26,7 @@ global using CloudBoardArena.Api.Errors;
 global using CloudBoardArena.Api.Contracts.Common;
 global using CloudBoardArena.Api.Validation;
 global using CloudBoardArena.Api.Contracts.Players;
+global using CloudBoardArena.Api.Contracts.Social;
 
 global using Scalar.AspNetCore;
 global using Microsoft.AspNetCore.Mvc;

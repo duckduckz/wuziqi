@@ -290,6 +290,20 @@ public sealed class PlayerRepository : IPlayerRepository
                     || user.Id != excludeUserId.Value)
                 &&
                 (
+                    !excludeUserId.HasValue
+                    || !_dbContext.UserBlocks.Any(block =>
+                        (
+                            block.BlockerUserId == excludeUserId.Value
+                            && block.BlockedUserId == user.Id
+                        )
+                        ||
+                        (
+                            block.BlockerUserId == user.Id
+                            && block.BlockedUserId == excludeUserId.Value
+                        ))
+                )
+                &&
+                (
                     (
                         user.UserName != null
                         && EF.Functions.ILike(
