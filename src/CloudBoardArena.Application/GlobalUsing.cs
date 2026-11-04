@@ -2,6 +2,9 @@ global using CloudBoardArena.Application.Common.Models;
 global using CloudBoardArena.Application.Authentication.Models;
 global using CloudBoardArena.Application.Common.Realtime.Events;
 global using CloudBoardArena.Application.Common.Models.ReadModels;
+global using CloudBoardArena.Application.Authentication.Abstractions;
+global using CloudBoardArena.Application.Common.Abstractions;
+global using CloudBoardArena.Application.Common.Errors;
 
 global using CloudBoardArena.Domain.Lobby;
 global using CloudBoardArena.Domain.Games;

@@ -1,0 +1,145 @@
+using CloudBoardArena.Api.Contracts.Authentication;
+using CloudBoardArena.Application.Authentication.Abstractions;
+using CloudBoardArena.Application.Authentication.Models;
+using CloudBoardArena.Application.Authentication.Services;
+using Microsoft.AspNetCore.Authorization;
+
+namespace CloudBoardArena.Api.Controllers;
+
+[ApiController]
+[Route("api/auth")]
+public sealed class AuthController : ControllerBase
+{
+    private readonly IAuthService _authService;
+
+    public AuthController(IAuthService authService)
+    {
+        _authService = authService;
+    }
+
+    [AllowAnonymous]
+    [HttpPost("register")]
+    public async Task<ActionResult<AuthResponse>> Register(
+        RegisterRequest request,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await _authService.RegisterAsync(
+            new RegisterAuthRequest(
+                request.UserName,
+                request.Email,
+                request.Password
+            ),
+            CreateSessionContext(),
+            cancellationToken
+        );
+
+        RefreshTokenCookie.Write(
+            Response,
+            result.RefreshToken,
+            result.RefreshTokenExpiresAt
+        );
+
+        return StatusCode(
+            StatusCodes.Status201Created,
+            MapAuthResponse(result)
+        );
+    }
+
+    [AllowAnonymous]
+    [HttpPost("login")]
+    public async Task<ActionResult<AuthResponse>> Login(
+        LoginRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.LoginAsync(
+            new LoginAuthRequest(
+                request.UserNameOrEmail,
+                request.Password
+            ),
+            CreateSessionContext(),
+            cancellationToken
+        );
+
+        RefreshTokenCookie.Write(
+            Response,
+            result.RefreshToken,
+            result.RefreshTokenExpiresAt
+        );
+
+        return Ok(MapAuthResponse(result));
+    }
+
+    [AllowAnonymous]
+    [HttpPost("refresh")]
+    public async Task<ActionResult<AuthResponse>> Refresh(CancellationToken cancellationToken)
+    {
+        Request.Cookies.TryGetValue(
+            RefreshTokenCookie.Name,
+            out var rawRefreshToken
+        );
+
+        var result = await _authService.RefreshAsync(
+            rawRefreshToken,
+            CreateSessionContext(),
+            cancellationToken
+        );
+
+        RefreshTokenCookie.Write(
+            Response,
+            result.RefreshToken,
+            result.RefreshTokenExpiresAt
+        );
+
+        return Ok(MapAuthResponse(result));
+    }
+
+    [Authorize]
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(CancellationToken cancellationToken)
+    {
+        Request.Cookies.TryGetValue(RefreshTokenCookie.Name, out var rawRefreshToken);
+
+        await _authService.LogoutAsync(rawRefreshToken, cancellationToken);
+
+        RefreshTokenCookie.Delete(Response);
+
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpGet("me")]
+    public async Task<ActionResult<AuthUserResponse>> Me(CancellationToken cancellationToken)
+    {
+        var user = await _authService.GetCurrentUserAsync(cancellationToken);
+
+        return Ok(new AuthUserResponse(
+            user.UserId,
+            user.UserName,
+            user.Email,
+            user.Roles
+        ));
+    }
+
+    private AuthSessionContext CreateSessionContext()
+    {
+        return new AuthSessionContext(
+            Request.Headers.UserAgent.ToString(),
+            HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty
+        );
+    }
+
+    private static AuthResponse MapAuthResponse(AuthSessionResult result)
+    {
+        return new AuthResponse(
+            new AuthUserResponse(
+                result.User.UserId,
+                result.User.UserName,
+                result.User.Email,
+                result.User.Roles
+            ),
+            result.AccessToken,
+            result.AccessTokenExpiresAt
+        );
+    }
+}

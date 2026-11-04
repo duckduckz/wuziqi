@@ -6,11 +6,41 @@ public static class ErrorCodes
     public const string InvalidCredentials =
         "INVALID_CREDENTIALS";
 
+    public const string AccountLocked =
+        "ACCOUNT_LOCKED";
+
     public const string Unauthorized =
         "UNAUTHORIZED";
 
     public const string Forbidden =
         "FORBIDDEN";
+
+    public const string UsernameTaken =
+        "USERNAME_TAKEN";
+
+    public const string EmailTaken =
+        "EMAIL_TAKEN";
+
+    public const string InvalidUsername =
+        "INVALID_USERNAME";
+
+    public const string InvalidEmail =
+        "INVALID_EMAIL";
+
+    public const string WeakPassword =
+        "WEAK_PASSWORD";
+
+    public const string RegistrationFailed =
+        "REGISTRATION_FAILED";
+
+    public const string RefreshTokenInvalid =
+        "REFRESH_TOKEN_INVALID";
+
+    public const string RefreshTokenExpired =
+        "REFRESH_TOKEN_EXPIRED";
+
+    public const string RefreshTokenRevoked =
+        "REFRESH_TOKEN_REVOKED";
 
 
     // users

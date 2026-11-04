@@ -33,6 +33,21 @@ public sealed class RefreshTokenRepository
                 cancellationToken);
     }
 
+    public async Task<RefreshToken?> GetByTokenHashForUpdateAsync(
+        string tokenHash,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await _dbContext.RefreshTokens.FromSqlInterpolated(
+            $"""
+            SELECT *
+            FROM "RefreshTokens"
+            WHERE "TokenHash" = {tokenHash}
+            FOR UPDATE
+            """
+        ).SingleOrDefaultAsync(cancellationToken);
+    }
+
 
     public async Task<IReadOnlyList<RefreshToken>>
         GetActiveByUserAsync(

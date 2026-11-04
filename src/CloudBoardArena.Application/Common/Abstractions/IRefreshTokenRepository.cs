@@ -10,6 +10,11 @@ public interface IRefreshTokenRepository
         string tokenHash,
         CancellationToken cancellationToken = default);
 
+    Task<RefreshToken> GetByTokenHashForUpdateAsync(
+        string tokenHash,
+        CancellationToken cancellationToken = default
+    );
+
     Task<IReadOnlyList<RefreshToken>> GetActiveByUserAsync(
         Guid userId,
         DateTimeOffset now,
