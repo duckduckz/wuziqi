@@ -14,6 +14,7 @@ public sealed class RoomService : IRoomService
     private readonly ICurrentUser _currentUser;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
+    private readonly IGameSettlementService _gameSettlementService;
 
     public RoomService(
         IRoomRepository roomRepository,
@@ -23,7 +24,8 @@ public sealed class RoomService : IRoomService
         IRoomPasswordService passwordService,
         ICurrentUser currentUser,
         IUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IGameSettlementService gameSettlementService)
     {
         _roomRepository = roomRepository;
         _gameRepository = gameRepository;
@@ -33,6 +35,8 @@ public sealed class RoomService : IRoomService
         _currentUser = currentUser;
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
+        _gameSettlementService = gameSettlementService;
+
     }
 
     // 1. GET ROOM LIST
@@ -475,77 +479,21 @@ public sealed class RoomService : IRoomService
                 "Only a game player can resign.");
         }
 
-        // load player statistics.
-        var blackStats =
-            await _playerRepository.GetStatsAsync(
-                game.BlackPlayerId,
-                cancellationToken);
-
-        var whiteStats =
-            await _playerRepository.GetStatsAsync(
-                game.WhitePlayerId,
-                cancellationToken);
-
-        // load current Elo ratings.
-        var blackRating =
-            await _playerRepository.GetRatingAsync(
-                game.BlackPlayerId,
-                cancellationToken);
-
-        var whiteRating =
-            await _playerRepository.GetRatingAsync(
-                game.WhitePlayerId,
-                cancellationToken);
-
-        if (blackStats is null
-            || whiteStats is null
-            || blackRating is null
-            || whiteRating is null)
-        {
-            throw new InvalidOperationException(
-                "Game player statistics or ratings are missing.");
-        }
-
-        // if White resigns, black wins. if Black resigns, white wins.
-        var blackWon =
-            resigningUserId == game.WhitePlayerId;
-
-        var ratingChange =
-            EloCalculator.Calculate(
-                blackRating.Rating,
-                whiteRating.Rating,
-                blackWon
-                    ? EloOutcome.PlayerAWin
-                    : EloOutcome.PlayerBWin);
-
-        // update the Domain entities.
+        // 1. Finish the Game. opponent automatically wins by forfeit.
         game.Resign(
             resigningUserId,
             now);
 
+        // 2. Update the Room status.
         room.MarkFinished(now);
 
-        if (blackWon)
-        {
-            blackStats.RecordWin(now);
-            whiteStats.RecordLoss(now);
-        }
-        else
-        {
-            blackStats.RecordLoss(now);
-            whiteStats.RecordWin(now);
-        }
+        // 3. Update PlayerStats and Elo through the shared GameSettlementService.
+        await _gameSettlementService.ApplyAsync(
+            game,
+            now,
+            cancellationToken);
 
-        // persist the new Elo ratings.
-        blackRating.ApplyRating(
-            ratingChange.PlayerANewRating,
-            now);
-
-        whiteRating.ApplyRating(
-            ratingChange.PlayerBNewRating,
-            now);
-
-        // calling LeaveRoomAsync method saves all tracked changes in one transaction.
+        // 4. do not call SaveChangesAsync here. LeaveRoomAsync saves all changes in its transaction.
     }
 
     // 7. HELPER: AUTHENTICATED USER ID

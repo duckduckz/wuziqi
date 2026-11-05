@@ -8,23 +8,35 @@ public static class DependencyInjection
         services.AddSingleton(
             TimeProvider.System);
 
-
+        // authentication
         services.AddScoped<
             IAuthService,
             AuthService>();
 
+        // player profiles and statistics
         services.AddScoped<
             IPlayerService,
             PlayerService>();
 
+        // friends and blocks
         services.AddScoped<
             ISocialService,
             SocialService>();
 
+        // lobby and room lifecycle
         services.AddScoped<
             IRoomService,
             RoomService>();
 
+        // shared game settlement
+        services.AddScoped<
+            IGameSettlementService,
+            GameSettlementService>();
+
+        // game state, moves and resignation
+        services.AddScoped<
+            IGameService,
+            GameService>();
 
         return services;
     }
