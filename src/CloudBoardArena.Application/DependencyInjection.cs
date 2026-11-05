@@ -21,6 +21,10 @@ public static class DependencyInjection
             ISocialService,
             SocialService>();
 
+        services.AddScoped<
+            IRoomService,
+            RoomService>();
+
 
         return services;
     }

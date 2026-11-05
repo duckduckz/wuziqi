@@ -79,6 +79,10 @@ public static class DependencyInjection
             IReportRepository,
             ReportRepository>();
 
+        services.AddSingleton<
+            IRoomPasswordService,
+            RoomPasswordService>();
+
 
         return services;
     }
