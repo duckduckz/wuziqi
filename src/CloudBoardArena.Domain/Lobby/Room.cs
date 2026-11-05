@@ -26,6 +26,7 @@ public sealed class Room
     public DateTimeOffset? FinishedAt { get; private set; }
 
     public DateTimeOffset? ClosedAt { get; private set; }
+    public const int MaxPlayers = 2;
 
 
     private Room()

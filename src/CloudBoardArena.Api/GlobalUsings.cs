@@ -15,9 +15,12 @@ global using CloudBoardArena.Application.Players.Abstractions;
 global using CloudBoardArena.Application.Players.Models;
 
 global using CloudBoardArena.Domain.Player;
+global using CloudBoardArena.Domain.Lobby;
 
 global using CloudBoardArena.Application.Social.Abstractions;
 global using CloudBoardArena.Application.Social.Models;
+global using CloudBoardArena.Application.Rooms.Abstractions;
+global using CloudBoardArena.Application.Rooms.Models;
 
 global using CloudBoardArena.Api.Authentication;
 global using CloudBoardArena.Api.Contracts.Authentication;
@@ -27,6 +30,7 @@ global using CloudBoardArena.Api.Contracts.Common;
 global using CloudBoardArena.Api.Validation;
 global using CloudBoardArena.Api.Contracts.Players;
 global using CloudBoardArena.Api.Contracts.Social;
+global using CloudBoardArena.Api.Contracts.Rooms;
 
 global using Scalar.AspNetCore;
 global using Microsoft.AspNetCore.Mvc;
@@ -36,3 +40,4 @@ global using Microsoft.EntityFrameworkCore;
 global using Npgsql;
 global using FluentValidation;
 global using Microsoft.AspNetCore.Mvc.Filters;
+global using Microsoft.AspNetCore.Mvc.ModelBinding;

@@ -13,7 +13,6 @@ global using Microsoft.IdentityModel.Tokens;
 global using System.Buffers.Binary;
 global using Microsoft.EntityFrameworkCore.Storage;
 
-
 global using CloudBoardArena.Domain.Games;
 global using CloudBoardArena.Domain.Identity;
 global using CloudBoardArena.Domain.Lobby;
@@ -27,14 +26,13 @@ global using CloudBoardArena.Infrastructure.Identity;
 global using CloudBoardArena.Infrastructure.Persistence;
 global using CloudBoardArena.Infrastructure.Persistence.Repositories;
 global using CloudBoardArena.Infrastructure.Authentication;
+global using CloudBoardArena.Infrastructure.Rooms;
 
 global using CloudBoardArena.Application.Common.Abstractions;
-
 global using CloudBoardArena.Application.Common.Models.ReadModels;
-
 global using CloudBoardArena.Application.Authentication.Abstractions;
-
 global using CloudBoardArena.Application.Authentication.Models;
+global using CloudBoardArena.Application.Rooms.Abstractions;
 
 
 
