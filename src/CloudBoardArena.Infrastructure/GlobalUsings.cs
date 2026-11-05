@@ -27,6 +27,7 @@ global using CloudBoardArena.Infrastructure.Persistence;
 global using CloudBoardArena.Infrastructure.Persistence.Repositories;
 global using CloudBoardArena.Infrastructure.Authentication;
 global using CloudBoardArena.Infrastructure.Rooms;
+global using CloudBoardArena.Infrastructure.Presence;
 
 global using CloudBoardArena.Application.Common.Abstractions;
 global using CloudBoardArena.Application.Common.Models.ReadModels;

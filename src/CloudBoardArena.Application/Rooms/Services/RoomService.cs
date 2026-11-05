@@ -16,6 +16,7 @@ public sealed class RoomService : IRoomService
     private readonly TimeProvider _timeProvider;
     private readonly IGameSettlementService _gameSettlementService;
     private readonly IRoomEnrollmentService _enrollment;
+    private readonly IRealtimeNotifier _notifier;
 
     public RoomService(
         IRoomRepository roomRepository,
@@ -27,7 +28,8 @@ public sealed class RoomService : IRoomService
         IUnitOfWork unitOfWork,
         TimeProvider timeProvider,
         IGameSettlementService gameSettlementService,
-        IRoomEnrollmentService enrollment)
+        IRoomEnrollmentService enrollment,
+        IRealtimeNotifier notifier)
     {
         _roomRepository = roomRepository;
         _gameRepository = gameRepository;
@@ -39,6 +41,7 @@ public sealed class RoomService : IRoomService
         _timeProvider = timeProvider;
         _gameSettlementService = gameSettlementService;
         _enrollment = enrollment;
+        _notifier = notifier;
 
 
     }
@@ -161,7 +164,7 @@ public sealed class RoomService : IRoomService
         var now = _timeProvider.GetUtcNow();
         var roomId = Guid.NewGuid();
 
-        // dont store raw room password.
+        // no raw room password.
         var passwordHash =
             command.Visibility == RoomVisibility.Private
                 ? _passwordService.HashPassword(command.Password)
@@ -242,7 +245,7 @@ public sealed class RoomService : IRoomService
                     userId,
                     command.Password,
                     authorizedInvitation: false,
-                    ct);
+                    ct: ct);
 
                 await _unitOfWork.SaveChangesAsync(ct);
             },
@@ -258,6 +261,8 @@ public sealed class RoomService : IRoomService
         CancellationToken cancellationToken = default)
     {
         var userId = GetCurrentUserId();
+        GameEndedEventDto gameEndedEvent = null;
+
 
         await _unitOfWork.ExecuteInTransactionAsync(
             async ct =>
@@ -318,11 +323,38 @@ public sealed class RoomService : IRoomService
                     case RoomStatus.Playing:
                         {
                             // leaving an active game counts as a forfeit.
-                            await FinishGameByForfeitAsync(
-                                room,
-                                userId,
-                                now,
-                                ct);
+                            var settlement =
+                                await FinishGameByForfeitAsync(
+                                    room,
+                                    userId,
+                                    now,
+
+                                    ct
+                                );
+                            
+                            var finishedGame = 
+                                await _gameRepository.GetByRoomIdAsync(
+                                    roomId,
+                                    ct
+                                );
+
+                            if (finishedGame is null
+                                || !finishedGame.Result.HasValue
+                                || !finishedGame.FinishedAt.HasValue)
+                            {
+                                throw new InvalidOperationException(
+                                    "forfeited game is missing its finish result"
+                                );
+                            }
+
+                            gameEndedEvent = new GameEndedEventDto(
+                                finishedGame.Id,
+                                finishedGame.Result.Value,
+                                finishedGame.WinnerUserId,
+                                finishedGame.FinishedAt.Value,
+                                settlement.BlackPlayer,
+                                settlement.WhitePlayer
+                            );
 
                             membership.Leave(now);
 
@@ -348,18 +380,28 @@ public sealed class RoomService : IRoomService
                         }
 
                     default:
-                        throw AppException.Conflict(
+                        {
+                            throw AppException.Conflict(
                             ErrorCodes.RoomNotJoinable,
                             "Cannot leave a room in its current state.");
+                        }
                 }
 
                 await _unitOfWork.SaveChangesAsync(ct);
             },
             cancellationToken);
+
+        if (gameEndedEvent is not null)
+        {
+            await _notifier.GameEndedAsync(
+                gameEndedEvent,
+                CancellationToken.None);
+        }
+
     }
 
     // 6. FINISH GAME BY FORFEIT
-    private async Task FinishGameByForfeitAsync(
+    private async Task<GameSettlementResult> FinishGameByForfeitAsync(
         Room room,
         Guid resigningUserId,
         DateTimeOffset now,
@@ -383,24 +425,21 @@ public sealed class RoomService : IRoomService
                 "Only a game player can resign.");
         }
 
-        // 1. Finish the Game. opponent automatically wins by forfeit.
         game.Resign(
             resigningUserId,
             now);
 
-        // 2. Update the Room status.
         room.MarkFinished(now);
 
-        // 3. Update PlayerStats and Elo through the shared GameSettlementService.
-        await _gameSettlementService.ApplyAsync(
+        
+        return await _gameSettlementService.ApplyAsync(
             game,
             now,
             cancellationToken);
 
-        // 4. do not call SaveChangesAsync here. LeaveRoomAsync saves all changes in its transaction.
+    
     }
 
-    // 7. HELPER: AUTHENTICATED USER ID
     private Guid GetCurrentUserId()
     {
         if (!_currentUser.IsAuthenticated
@@ -414,7 +453,7 @@ public sealed class RoomService : IRoomService
         return _currentUser.UserId;
     }
 
-    // 8. HELPER: VALIDATE ROOM CREATION
+    // 8. VALIDATE ROOM CREATION
     private static void ValidateCreateCommand(
         CreateRoomCommand command)
     {

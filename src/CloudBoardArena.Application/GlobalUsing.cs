@@ -30,6 +30,7 @@ global using CloudBoardArena.Application.Moderation.Abstractions;
 global using CloudBoardArena.Application.Moderation.Services;
 global using CloudBoardArena.Application.Authentication;
 
+
 global using CloudBoardArena.Domain.Lobby;
 global using CloudBoardArena.Domain.Games;
 global using CloudBoardArena.Domain.Notifications;

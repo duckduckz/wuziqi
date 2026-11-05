@@ -1,3 +1,4 @@
+
 namespace CloudBoardArena.Application.Games.Services;
 
 public sealed class GameService : IGameService
@@ -8,6 +9,7 @@ public sealed class GameService : IGameService
     private readonly ICurrentUser _currentUser;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
+    private readonly IRealtimeNotifier _notifier;
 
     public GameService(
         IGameRepository gameRepository,
@@ -15,7 +17,8 @@ public sealed class GameService : IGameService
         IGameSettlementService settlementService,
         ICurrentUser currentUser,
         IUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IRealtimeNotifier notifier)
     {
         _gameRepository = gameRepository;
         _roomRepository = roomRepository;
@@ -23,6 +26,7 @@ public sealed class GameService : IGameService
         _currentUser = currentUser;
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
+        _notifier = notifier;
     }
 
     // 1. GET GAME SNAPSHOT
@@ -32,10 +36,9 @@ public sealed class GameService : IGameService
     {
         var currentUserId = GetCurrentUserId();
 
-        var game =
-            await _gameRepository.GetWithMovesAsync(
-                gameId,
-                cancellationToken);
+        var game = await _gameRepository.GetWithMovesAsync(
+            gameId,
+            cancellationToken);
 
         if (game is null)
         {
@@ -44,10 +47,9 @@ public sealed class GameService : IGameService
                 "Game was not found.");
         }
 
-        var room =
-            await _roomRepository.GetByIdAsync(
-                game.RoomId,
-                cancellationToken);
+        var room = await _roomRepository.GetByIdAsync(
+            game.RoomId,
+            cancellationToken);
 
         if (room is null)
         {
@@ -59,7 +61,7 @@ public sealed class GameService : IGameService
             game.BlackPlayerId == currentUserId
             || game.WhitePlayerId == currentUserId;
 
-        // current cersion 1, public rooms that allow spectators expose their game snapshots to logged in users. private rooms require game participation.
+        // V1: authenticated users may observe public games if the room allows spectators. but for private games needs player participation.
         var canObservePublicGame =
             room.Visibility == RoomVisibility.Public
             && room.AllowSpectators;
@@ -75,12 +77,11 @@ public sealed class GameService : IGameService
     }
 
     // 2. GET ORDERED MOVES
-    public async Task<IReadOnlyList<MoveReadModel>>
-        GetMovesAsync(
-            Guid gameId,
-            CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<MoveReadModel>> GetMovesAsync(
+        Guid gameId,
+        CancellationToken cancellationToken = default)
     {
-        // Reuse the snapshot's authorization check.
+        // Reuse the game snapshot authorization check.
         var game = await GetGameAsync(
             gameId,
             cancellationToken);
@@ -98,19 +99,18 @@ public sealed class GameService : IGameService
 
         var currentUserId = GetCurrentUserId();
 
-        // API validation is not only defense. latere SignalR handler could call this Application service directly.
         ValidateCoordinates(
             command.Row,
             command.Column);
 
-        return await _unitOfWork.ExecuteInTransactionAsync(
+        // transaction returns the committed move result
+        var committed = await _unitOfWork.ExecuteInTransactionAsync(
             async ct =>
             {
-                // obtain the room ID without tracking the Game.
-                var roomId =
-                    await _gameRepository.GetRoomIdAsync(
-                        gameId,
-                        ct);
+                // here find the room without tracking the game.
+                var roomId = await _gameRepository.GetRoomIdAsync(
+                    gameId,
+                    ct);
 
                 if (!roomId.HasValue)
                 {
@@ -119,16 +119,15 @@ public sealed class GameService : IGameService
                         "Game was not found.");
                 }
 
-                // all game mutations and Room leave/forfeit operations use this same room lock.
+                // then serialize game and room mutations.
                 await _roomRepository.LockRoomAsync(
                     roomId.Value,
                     ct);
 
-                // load fresh tracked entities AFTER locking.
-                var game =
-                    await _gameRepository.GetForMoveAsync(
-                        gameId,
-                        ct);
+                //  load fresh tracked entities after locking.
+                var game = await _gameRepository.GetForMoveAsync(
+                    gameId,
+                    ct);
 
                 if (game is null)
                 {
@@ -137,10 +136,9 @@ public sealed class GameService : IGameService
                         "Game was not found.");
                 }
 
-                var room =
-                    await _roomRepository.GetByIdAsync(
-                        roomId.Value,
-                        ct);
+                var room = await _roomRepository.GetByIdAsync(
+                    roomId.Value,
+                    ct);
 
                 if (room is null)
                 {
@@ -148,7 +146,7 @@ public sealed class GameService : IGameService
                         "Game references a missing room.");
                 }
 
-                // game must still be active.
+                // here validate game status.
                 if (game.Status != GameStatus.Active)
                 {
                     throw AppException.Conflict(
@@ -163,7 +161,7 @@ public sealed class GameService : IGameService
                         "The room is not currently playing.");
                 }
 
-                // only the black and white players may move.
+                // only the two players can place stones.
                 if (!game.IsPlayer(currentUserId))
                 {
                     throw AppException.Forbidden(
@@ -171,7 +169,7 @@ public sealed class GameService : IGameService
                         "You are not a player in this game.");
                 }
 
-                // current turn belongs to exactly one player.
+                // alternating turns.
                 if (!game.IsCurrentTurn(currentUserId))
                 {
                     throw AppException.Conflict(
@@ -179,20 +177,18 @@ public sealed class GameService : IGameService
                         "It is not your turn.");
                 }
 
-                // read the existing board history.
-                var existingMoves =
-                    await _gameRepository.GetMovesAsync(
-                        gameId,
-                        ct);
+                // load existing board history.
+                var existingMoves = await _gameRepository.GetMovesAsync(
+                    gameId,
+                    ct);
 
-                // detect inconsistent stored state instead silently producing bad move numbers.
                 if (existingMoves.Count != game.LastMoveNumber)
                 {
                     throw new InvalidOperationException(
                         "Game move history is inconsistent.");
                 }
 
-                // cell may contain only one stone.
+                // here make sure chosen cell is empty.
                 if (existingMoves.Any(move =>
                     move.Row == command.Row
                     && move.Column == command.Column))
@@ -202,12 +198,15 @@ public sealed class GameService : IGameService
                         "This board cell is already occupied.");
                 }
 
-                // domain increments LastMoveNumber and validates the current turn.
-                var moveNumber =
-                    game.RegisterMove(currentUserId);
+                // register move in the domain entity.
+                var moveNumber = game.RegisterMove(
+                    currentUserId);
 
                 var now = _timeProvider.GetUtcNow();
 
+                GameSettlementResult settlement = null;
+
+                // 10. create the move entity.
                 var move = new Move(
                     Guid.NewGuid(),
                     gameId,
@@ -221,9 +220,10 @@ public sealed class GameService : IGameService
                     move,
                     ct);
 
-                // include the newly placed stone in winner detection.
-                var movesAfterPlacement =
-                    existingMoves.Append(move).ToArray();
+                // include the new stone in the win detection.
+                var movesAfterPlacement = existingMoves
+                    .Append(move)
+                    .ToArray();
 
                 var hasWon = WinnerDetector.HasFiveInRow(
                     movesAfterPlacement,
@@ -233,26 +233,27 @@ public sealed class GameService : IGameService
 
                 if (hasWon)
                 {
-                    var result =
+                    var winningResult =
                         currentUserId == game.BlackPlayerId
                             ? GameResult.BlackWin
                             : GameResult.WhiteWin;
 
                     game.Finish(
-                        result,
+                        winningResult,
                         currentUserId,
                         now);
 
                     room.MarkFinished(now);
 
-                    await _settlementService.ApplyAsync(
+                    // save the result for GameEnded realtime data.
+                    settlement = await _settlementService.ApplyAsync(
                         game,
                         now,
                         ct);
                 }
                 else if (game.IsBoardFull())
                 {
-                    // no winner and all 225 cells occupied.
+                    // draw
                     game.Finish(
                         GameResult.Draw,
                         null,
@@ -260,21 +261,23 @@ public sealed class GameService : IGameService
 
                     room.MarkFinished(now);
 
-                    await _settlementService.ApplyAsync(
+                    settlement = await _settlementService.ApplyAsync(
                         game,
                         now,
                         ct);
                 }
                 else
                 {
-                    // normal move: switch black ↔ white.
+
                     game.AdvanceTurn();
                 }
 
-                // move, game, room, stats and Elo are saved atomically.
+                // save Move, Game, Room, statistics and ratings in one database transaction.
                 await _unitOfWork.SaveChangesAsync(ct);
 
-                return new PlaceMoveResult(
+               
+                // use moveResult inside the transaction.
+                var moveResult = new PlaceMoveResult(
                     game.Id,
                     new MoveReadModel(
                         move.Id,
@@ -288,24 +291,91 @@ public sealed class GameService : IGameService
                     game.Result,
                     game.WinnerUserId,
                     game.LastMoveNumber);
+
+                return (
+                    Result: moveResult,
+                    Settlement: settlement,
+                    FinishedAt: game.FinishedAt,
+                    RoomId: room.Id,
+                    HostUserId: room.HostUserId);
             },
             cancellationToken);
+
+
+        // DATABASE COMMIT COMPLETED
+       
+        var result = committed.Result;
+
+        // 13. Broadcast the newly placed stone.
+        await _notifier.MovePlacedAsync(
+            new MovePlacedEventDto(
+                result.GameId,
+                result.Move.Id,
+                result.Move.MoveNumber,
+                result.Move.PlayerUserId,
+                result.Move.Row,
+                result.Move.Column,
+                result.Move.CreatedAt),
+            CancellationToken.None);
+
+        if (result.Status == GameStatus.Active
+            && result.CurrentTurnUserId.HasValue)
+        {
+            // game continues, notify next player.
+            await _notifier.TurnChangedAsync(
+                new TurnChangedEventDto(
+                    result.GameId,
+                    result.CurrentTurnUserId.Value,
+                    result.LastMoveNumber + 1,
+                    result.Move.CreatedAt),
+                CancellationToken.None);
+        }
+        else if (result.Status == GameStatus.Finished
+            && result.Result.HasValue
+            && committed.Settlement is not null
+            && committed.FinishedAt.HasValue)
+        {
+            // game end, notify players and spectators.
+            await _notifier.GameEndedAsync(
+                new GameEndedEventDto(
+                    result.GameId,
+                    result.Result.Value,
+                    result.WinnerUserId,
+                    committed.FinishedAt.Value,
+                    committed.Settlement.BlackPlayer,
+                    committed.Settlement.WhitePlayer),
+                CancellationToken.None);
+
+            // notify lobby/room subscribers.
+            await _notifier.RoomUpdatedAsync(
+                new RoomUpdatedEventDto(
+                    committed.RoomId,
+                    RoomStatus.Finished,
+                    2,
+                    0,
+                    result.GameId,
+                    committed.HostUserId,
+                    committed.FinishedAt),
+                CancellationToken.None);
+        }
+
+        return result;
     }
 
     // 4. RESIGN
+
     public async Task<GameDetailsReadModel> ResignAsync(
         Guid gameId,
         CancellationToken cancellationToken = default)
     {
         var currentUserId = GetCurrentUserId();
 
-        await _unitOfWork.ExecuteInTransactionAsync(
+        var committed = await _unitOfWork.ExecuteInTransactionAsync(
             async ct =>
             {
-                var roomId =
-                    await _gameRepository.GetRoomIdAsync(
-                        gameId,
-                        ct);
+                var roomId = await _gameRepository.GetRoomIdAsync(
+                    gameId,
+                    ct);
 
                 if (!roomId.HasValue)
                 {
@@ -318,10 +388,9 @@ public sealed class GameService : IGameService
                     roomId.Value,
                     ct);
 
-                var game =
-                    await _gameRepository.GetForMoveAsync(
-                        gameId,
-                        ct);
+                var game = await _gameRepository.GetForMoveAsync(
+                    gameId,
+                    ct);
 
                 if (game is null)
                 {
@@ -330,10 +399,9 @@ public sealed class GameService : IGameService
                         "Game was not found.");
                 }
 
-                var room =
-                    await _roomRepository.GetByIdAsync(
-                        roomId.Value,
-                        ct);
+                var room = await _roomRepository.GetByIdAsync(
+                    roomId.Value,
+                    ct);
 
                 if (room is null)
                 {
@@ -364,27 +432,60 @@ public sealed class GameService : IGameService
 
                 var now = _timeProvider.GetUtcNow();
 
-                // resignation awards victory to the opponent.
                 game.Resign(
                     currentUserId,
                     now);
 
                 room.MarkFinished(now);
 
-                await _settlementService.ApplyAsync(
+                var settlement = await _settlementService.ApplyAsync(
                     game,
                     now,
                     ct);
 
                 await _unitOfWork.SaveChangesAsync(ct);
+
+                return (
+                    RoomId: room.Id,
+                    HostUserId: room.HostUserId,
+                    Result: game.Result!.Value,
+                    WinnerUserId: game.WinnerUserId,
+                    FinishedAt: game.FinishedAt!.Value,
+                    Settlement: settlement);
             },
             cancellationToken);
 
-        // return the final snapshot after commit.
+       
+        // DATABASE COMMIT COMPLETED
+
+        await _notifier.GameEndedAsync(
+            new GameEndedEventDto(
+                gameId,
+                committed.Result,
+                committed.WinnerUserId,
+                committed.FinishedAt,
+                committed.Settlement.BlackPlayer,
+                committed.Settlement.WhitePlayer),
+            CancellationToken.None);
+
+   
+        await _notifier.RoomUpdatedAsync(
+            new RoomUpdatedEventDto(
+                committed.RoomId,
+                RoomStatus.Finished,
+                2,
+                0,
+                gameId,
+                committed.HostUserId,
+                committed.FinishedAt),
+            CancellationToken.None);
+
+   
         return await GetGameAsync(
             gameId,
             cancellationToken);
     }
+
 
     // 5. AUTHENTICATION HELPER
     private Guid GetCurrentUserId()
@@ -400,6 +501,7 @@ public sealed class GameService : IGameService
         return _currentUser.UserId;
     }
 
+    
     // 6. BOARD COORDINATE VALIDATION
     private static void ValidateCoordinates(
         int row,

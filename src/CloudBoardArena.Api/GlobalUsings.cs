@@ -20,6 +20,7 @@ global using CloudBoardArena.Application.Messaging.Abstractions;
 global using CloudBoardArena.Application.Invitations.Abstractions;
 global using CloudBoardArena.Application.Authentication.Invitations.Models;
 global using CloudBoardArena.Application.Moderation.Abstractions;
+global using CloudBoardArena.Application.Common.Realtime.Events;
 
 global using CloudBoardArena.Domain.Player;
 global using CloudBoardArena.Domain.Lobby;
@@ -45,6 +46,9 @@ global using CloudBoardArena.Api.Contracts.Messaging;
 global using CloudBoardArena.Api.Contracts.Invitations;
 global using CloudBoardArena.Api.BackgroundServices;
 global using CloudBoardArena.Api.Contracts.Reports;
+global using CloudBoardArena.Application.Common.Models;
+global using CloudBoardArena.Api.Realtime.Services;
+global using CloudBoardArena.Api.Realtime.Hubs;
 
 
 
@@ -57,3 +61,4 @@ global using Npgsql;
 global using FluentValidation;
 global using Microsoft.AspNetCore.Mvc.Filters;
 global using Microsoft.AspNetCore.Mvc.ModelBinding;
+global using Microsoft.AspNetCore.SignalR;

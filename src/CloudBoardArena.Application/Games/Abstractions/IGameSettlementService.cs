@@ -2,10 +2,8 @@ namespace CloudBoardArena.Application.Games.Abstractions;
 
 public interface IGameSettlementService
 {
-    Task ApplyAsync(
+    Task<GameSettlementResult> ApplyAsync(
         Game finishedGame,
         DateTimeOffset now,
-        CancellationToken cancellationToken = default
-    );
-
+        CancellationToken cancellationToken = default);
 }

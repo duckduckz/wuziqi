@@ -11,7 +11,7 @@ public sealed class GameSettlementService
         _playerRepository = playerRepository;
     }
 
-    public async Task ApplyAsync(
+    public async Task<GameSettlementResult> ApplyAsync(
         Game finishedGame,
         DateTimeOffset now,
         CancellationToken cancellationToken = default)
@@ -104,6 +104,14 @@ public sealed class GameSettlementService
             change.PlayerBNewRating,
             now);
 
-        // caller saves Game, Room, stats, and Elo in its existing database transaction.
+        return new GameSettlementResult(
+            new RatingChangeDto(
+                finishedGame.BlackPlayerId,
+                change.PlayerAOldRating,
+                change.PlayerANewRating),
+            new RatingChangeDto(
+                finishedGame.WhitePlayerId,
+                change.PlayerBOldRating,
+                change.PlayerBNewRating));
     }
 }
