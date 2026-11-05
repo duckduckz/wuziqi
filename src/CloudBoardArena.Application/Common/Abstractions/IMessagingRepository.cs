@@ -31,6 +31,9 @@ public interface IMessagingRepository
         Conversation conversation,
         CancellationToken cancellationToken = default);
 
+    Task<long> CountConversationsAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<PrivateMessageReadModel>> GetPrivateMessagesAsync(
         Guid conversationId,

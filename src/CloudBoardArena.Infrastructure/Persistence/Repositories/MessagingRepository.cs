@@ -41,7 +41,8 @@ public sealed class MessagingRepository : IMessagingRepository
 
             from profile in profileJoin.DefaultIfEmpty()
 
-            orderby message.CreatedAt descending
+            orderby message.CreatedAt descending,
+                message.Id descending
 
             select new LobbyMessageReadModel(
                 message.Id,
@@ -99,6 +100,19 @@ public sealed class MessagingRepository : IMessagingRepository
                 conversation =>
                     conversation.UserAId == userAId
                     && conversation.UserBId == userBId,
+                cancellationToken);
+    }
+
+    public async Task<long> CountConversationsAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Conversations
+            .AsNoTracking()
+            .LongCountAsync(
+                conversation =>
+                    conversation.UserAId == userId
+                    || conversation.UserBId == userId,
                 cancellationToken);
     }
 
@@ -208,7 +222,8 @@ public sealed class MessagingRepository : IMessagingRepository
 
             from profile in profileJoin.DefaultIfEmpty()
 
-            orderby message.CreatedAt descending
+            orderby message.CreatedAt descending,
+                message.Id descending
 
             select new PrivateMessageReadModel(
                 message.Id,
@@ -291,7 +306,8 @@ public sealed class MessagingRepository : IMessagingRepository
 
             from profile in profileJoin.DefaultIfEmpty()
 
-            orderby message.CreatedAt descending
+            orderby message.CreatedAt descending,
+                message.Id descending
 
             select new GameMessageReadModel(
                 message.Id,

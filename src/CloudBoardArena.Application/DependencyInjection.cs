@@ -38,6 +38,10 @@ public static class DependencyInjection
             IGameService,
             GameService>();
 
+        services.AddScoped<
+            IMessagingService, 
+            MessagingService>();
+
         return services;
     }
 }
