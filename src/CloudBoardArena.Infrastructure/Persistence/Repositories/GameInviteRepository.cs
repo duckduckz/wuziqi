@@ -90,6 +90,75 @@ public sealed class GameInviteRepository
                 cancellationToken);
     }
 
+    public async Task<GameInviteParticipantsReadModel?>
+        GetParticipantsAsync(
+            Guid inviteId,
+            CancellationToken ct = default
+        )
+    {
+        return await _dbContext.GameInvites
+            .AsNoTracking()
+            .Where(x => x.Id == inviteId)
+            .Select(x => new GameInviteParticipantsReadModel(
+                x.InviterUserId,
+                x.InviteeUserId,
+                x.RoomId
+            ))
+            .SingleOrDefaultAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Guid>>
+        GetExpiredPendingIdsAsync(
+            DateTimeOffset now,
+            int take,
+            CancellationToken ct = default
+        )
+    {
+        return await _dbContext.GameInvites
+            .AsNoTracking()
+            .Where(x =>
+                x.Status == GameInviteStatus.Pending
+                && x.ExpiresAt != null
+                && x.ExpiresAt <= now)
+            .OrderBy(x => x.ExpiresAt)
+            .Select(x => x.Id)
+            .Take(take)
+            .ToListAsync(ct);
+    }
+
+    public async Task LockInviteAsync(
+        Guid inviteId,
+        CancellationToken ct = default
+    )
+    {
+        var transaction =
+            _dbContext.Database.CurrentTransaction ?? throw new InvalidOperationException(
+                "invitation locking requires a transaction"
+            );
+
+        var key = $"cloudboardarena:invite:{inviteId:N}";
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(key));
+
+        var lockId =
+            BinaryPrimitives.ReadInt64BigEndian(hash.AsSpan(0, 8));
+
+        var connection =
+            _dbContext.Database.GetDbConnection();
+
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction.GetDbTransaction();
+        command.CommandText = "SELECT pg_advisory_xact_lock(@lock_id)";
+
+        var parameter = command.CreateParameter();
+
+        parameter.ParameterName = "lock_id";
+        parameter.Value = lockId;
+
+        command.Parameters.Add(parameter);
+        await command.ExecuteScalarAsync(ct);
+
+    }
+
 
     public async Task AddAsync(
         GameInvite invite,

@@ -157,6 +157,15 @@ public static class ErrorCodes
     public const string CannotInviteSelf =
         "CANNOT_INVITE_SELF";
 
+    public const string GameInviteAlreadyExists =
+        "GAME_INVITE_ALREADY_EXISTS";
+
+    public const string GameInviteNotFriend =
+        "GAME_INVITE_NOT_FRIEND";
+
+    public const string GameInviteRoomUnavailable =
+        "GAME_INVITE_ROOM_UNAVAILABLE";
+
 
     // spectators
     public const string NotAllowedToSpectate =

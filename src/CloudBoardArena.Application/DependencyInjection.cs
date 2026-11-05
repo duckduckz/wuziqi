@@ -39,7 +39,7 @@ public static class DependencyInjection
             GameService>();
 
         services.AddScoped<
-            IMessagingService, 
+            IMessagingService,
             MessagingService>();
 
         services.AddScoped<
@@ -49,6 +49,10 @@ public static class DependencyInjection
         services.AddScoped<
             IRoomEnrollmentService,
             RoomEnrollmentService>();
+
+        services.AddScoped<
+            IInvitationService,
+            InvitationService>();
 
         return services;
     }

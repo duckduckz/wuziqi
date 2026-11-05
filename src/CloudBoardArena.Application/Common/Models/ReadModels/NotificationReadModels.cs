@@ -20,3 +20,8 @@ public sealed record GameInviteReadModel(
     GameInviteStatus Status,
     DateTimeOffset CreatedAt,
     DateTimeOffset? ExpiresAt);
+
+public sealed record GameInviteParticipantsReadModel(
+    Guid InviterUserId,
+    Guid InviteeUserId,
+    Guid RoomId);

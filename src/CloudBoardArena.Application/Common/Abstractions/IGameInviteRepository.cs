@@ -21,4 +21,19 @@ public interface IGameInviteRepository
     Task AddAsync(
         GameInvite invite,
         CancellationToken cancellationToken = default);
+
+
+    Task<GameInviteParticipantsReadModel>
+        GetParticipantsAsync(
+            Guid inviteId,
+            CancellationToken ct = default);
+
+    Task LockInviteAsync(
+        Guid inviteId,
+        CancellationToken ct = default);
+
+    Task<IReadOnlyList<Guid>> GetExpiredPendingIdsAsync(
+        DateTimeOffset now,
+        int take,
+        CancellationToken ct = default);
 }

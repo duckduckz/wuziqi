@@ -61,6 +61,9 @@ builder.Services.AddInfrastructure(
     builder.Configuration);
 
 
+builder.Services.AddHostedService<
+    GameInviteExpirationWorker>();
+
 var app = builder.Build();
 
 
