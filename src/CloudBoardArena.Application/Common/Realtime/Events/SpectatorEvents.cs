@@ -10,6 +10,6 @@ public sealed record SpectatorJoinedEventDto(
 public sealed record SpectatorLeftEventDto(
     Guid GameId,
     Guid UserId,
-    int SpectatorGount,
+    int SpectatorCount,
     DateTimeOffset LeftAt
 );

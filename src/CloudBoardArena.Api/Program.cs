@@ -56,13 +56,30 @@ builder.Services.AddScoped<
 builder.Services.AddApplication();
 
 
-// Infrastructure, Identity, EF Core, JWT
+// infrastructure, Identity, EF Core, JWT
 builder.Services.AddInfrastructure(
     builder.Configuration);
 
 
 builder.Services.AddHostedService<
     GameInviteExpirationWorker>();
+
+     
+builder.Services.AddSignalR(options =>
+{
+    options.MaximumReceiveMessageSize = 32 * 1024;
+    options.EnableDetailedErrors = builder.Environment.IsDevelopment();
+});
+
+builder.Services.AddSingleton<ConnectionRegistry>();
+
+builder.Services.AddSingleton<IPresenceReader>(
+    provider =>
+        provider.GetRequiredService<ConnectionRegistry>());
+
+builder.Services.AddSingleton<
+    IRealtimeNotifier,
+    SignalRRealtimeNotifier>();
 
 var app = builder.Build();
 
@@ -89,8 +106,7 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<ApiExceptionMiddleware>();
 
 
-// Handle responses such as 401, 403 and 404
-// that do not already have response bodies.
+// Handle responses such as 401, 403 and 404 that do not already have response bodies.
 app.UseStatusCodePages(async statusCodeContext =>
 {
     var context = statusCodeContext.HttpContext;
@@ -148,7 +164,10 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
-
+app.MapHub<PresenceHub>("/hubs/presence");
+app.MapHub<LobbyHub>("/hubs/lobby");
+app.MapHub<GameHub>("/hubs/game");
+app.MapHub<UserHub>("/hubs/user");
 app.MapControllers();
 
 

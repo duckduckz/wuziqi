@@ -1,7 +1,7 @@
 namespace CloudBoardArena.Application.Common.Realtime.Events;
 
 public sealed record GameInviteReceivedEventDto(
-    Guid GameInvitedId,
+    Guid GameInviteId,
     RealtimeUserDto Inviter,
     Guid RoomId,
     DateTimeOffset CreatedAt,
