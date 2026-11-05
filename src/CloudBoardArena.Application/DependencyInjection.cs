@@ -54,6 +54,10 @@ public static class DependencyInjection
             IInvitationService,
             InvitationService>();
 
+        services.AddScoped<
+            IReportService,
+            ReportService>();
+
         return services;
     }
 }
