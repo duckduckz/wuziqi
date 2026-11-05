@@ -41,6 +41,10 @@ public interface IMessagingRepository
         int take,
         CancellationToken cancellationToken = default);
 
+    Task<int> GetUnreadPrivateMessageCountAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
+
     Task AddPrivateMessageAsync(
         PrivateMessage message,
         CancellationToken cancellationToken = default);

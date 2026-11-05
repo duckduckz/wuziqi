@@ -6,11 +6,17 @@ namespace CloudBoardArena.Api.Controllers;
 public sealed class NotificationsController : ControllerBase
 {
     private readonly INotificationService _service;
+    private readonly RealtimeEventPublisher _events;
+    private readonly ICurrentUser _currentUser;
 
     public NotificationsController(
-        INotificationService service)
+        INotificationService service,
+        RealtimeEventPublisher events,
+        ICurrentUser currentUser)
     {
         _service = service;
+        _events = events;
+        _currentUser = currentUser;
     }
 
     [HttpGet]
@@ -42,6 +48,11 @@ public sealed class NotificationsController : ControllerBase
         CancellationToken ct)
     {
         await _service.MarkReadAsync(notificationId, ct);
+
+        await _events.TryPublishAsync(
+            () => _events.UnreadCountsChangedAsync(
+                _currentUser.UserId),
+            "UnreadCountsChanged");
 
         return NoContent();
     }

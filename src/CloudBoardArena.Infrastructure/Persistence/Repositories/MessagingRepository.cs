@@ -332,4 +332,26 @@ public sealed class MessagingRepository : IMessagingRepository
             message,
             cancellationToken);
     }
+
+    public async Task<int> GetUnreadPrivateMessageCountAsync(
+        Guid userId,
+        CancellationToken ct = default)
+    {
+        var query =
+            from message in _dbContext.PrivateMessages.AsNoTracking()
+
+            join conversation in _dbContext.Conversations.AsNoTracking()
+                on message.ConversationId equals conversation.Id
+
+            where message.ReadAt == null
+                && message.SenderUserId != userId
+                && (
+                    conversation.UserAId == userId
+                    || conversation.UserBId == userId
+                )
+
+            select message.Id;
+
+        return await query.CountAsync(ct);
+    }
 }

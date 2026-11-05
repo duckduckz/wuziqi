@@ -81,6 +81,8 @@ builder.Services.AddSingleton<
     IRealtimeNotifier,
     SignalRRealtimeNotifier>();
 
+builder.Services.AddScoped<RealtimeEventPublisher>();
+
 var app = builder.Build();
 
 

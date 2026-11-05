@@ -6,11 +6,14 @@ namespace CloudBoardArena.Api.Controllers;
 public sealed class GameInvitesController : ControllerBase
 {
     private readonly IInvitationService _service;
+    private readonly RealtimeEventPublisher _events;
 
     public GameInvitesController(
-        IInvitationService service)
+        IInvitationService service,
+        RealtimeEventPublisher events)
     {
         _service = service;
+        _events = events;
     }
 
     [HttpPost]
@@ -23,6 +26,10 @@ public sealed class GameInvitesController : ControllerBase
             request.InviteeUserId,
             request.RoomId,
             ct);
+
+        await _events.TryPublishAsync(
+            () => _events.InviteSentAsync(result),
+            "GameInviteReceived");
 
         return StatusCode(201, result);
     }
@@ -41,8 +48,14 @@ public sealed class GameInvitesController : ControllerBase
             Guid inviteId,
             CancellationToken ct)
     {
-        return Ok(await _service.AcceptAsync(
-            inviteId, ct));
+        var result = await _service.AcceptAsync(
+            inviteId, ct);
+
+        await _events.TryPublishAsync(
+            () => _events.InviteAcceptedAsync(result),
+            "GameInviteAccepted");
+
+        return Ok(result);
     }
 
     [HttpPost("{inviteId:guid}/decline")]

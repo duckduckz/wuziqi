@@ -39,6 +39,13 @@ public sealed class LobbyHub : RealtimeHubBase
 
     public async Task LeaveLobby()
     {
+        if (Registry.GetConnection(
+                Context.ConnectionId)?.RoomId is not null)
+        {
+            throw new HubException(
+                "Leave the room subscription before leaving the lobby.");
+        }
+        
         await Groups.RemoveFromGroupAsync(
             Context.ConnectionId,
             RealtimeGroups.Lobby);

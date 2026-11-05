@@ -5,12 +5,18 @@ namespace CloudBoardArena.Api.Controllers;
 public sealed class RoomsController : ControllerBase
 {
     private readonly IRoomService _roomService;
+    private readonly RealtimeEventPublisher _events;
+    private readonly ICurrentUser _currentUser;
 
 
     public RoomsController(
-        IRoomService roomService)
+        IRoomService roomService,
+        RealtimeEventPublisher events,
+        ICurrentUser currentUser)
     {
         _roomService = roomService;
+        _events = events;
+        _currentUser = currentUser;
     }
 
 
@@ -80,6 +86,9 @@ public sealed class RoomsController : ControllerBase
                 command,
                 cancellationToken);
 
+            await _events.TryPublishAsync(
+                () => _events.RoomCreatedAsync(result),
+                "RoomCreated");
 
         return CreatedAtAction(
             nameof(GetRoom),
@@ -111,6 +120,12 @@ public sealed class RoomsController : ControllerBase
                 command,
                 cancellationToken);
 
+            await _events.TryPublishAsync(
+                () => _events.RoomJoinedAsync(
+                    result,
+                    _currentUser.UserId),
+                "RoomJoined");
+
         return Ok(result);
     }
 
@@ -118,15 +133,30 @@ public sealed class RoomsController : ControllerBase
     // POST /api/rooms/{roomId}/leave
     [Authorize]
     [HttpPost("{roomId:guid}/leave")]
-    [ProducesResponseType(
-        StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> LeaveRoom(
         Guid roomId,
         CancellationToken cancellationToken)
     {
+        var before = await _roomService.GetRoomAsync(
+            roomId, cancellationToken);
+
         await _roomService.LeaveRoomAsync(
-            roomId,
-            cancellationToken);
+            roomId, cancellationToken);
+
+        // The database commit has completed.
+        await _events.TryPublishAsync(
+            async () =>
+            {
+                var after = await _roomService.GetRoomAsync(
+                    roomId);
+
+                await _events.RoomLeftAsync(
+                    before,
+                    after,
+                    _currentUser.UserId);
+            },
+            "RoomLeft");
 
         return NoContent();
     }

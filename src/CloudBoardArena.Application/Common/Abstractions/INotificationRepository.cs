@@ -31,4 +31,10 @@ public interface INotificationRepository
         Guid userId,
         bool unreadOnly,
         CancellationToken cancellationToken = default);
+
+    Task<Notification> GetLatestByRelatedAsync(
+        Guid userId,
+        NotificationType type,
+        Guid relatedEntityId,
+        CancellationToken cancellationToken = default);
 }

@@ -122,4 +122,21 @@ public sealed class NotificationRepository
                     && (!unreadOnly || notification.ReadAt == null),
                 ct);
     }
+
+    public async Task<Notification?> GetLatestByRelatedAsync(
+        Guid userId,
+        NotificationType type,
+        Guid relatedEntityId,
+        CancellationToken ct = default)
+    {
+        return await _dbContext.Notifications
+            .AsNoTracking()
+            .Where(x =>
+                x.UserId == userId
+                && x.Type == type
+                && x.RelatedEntityId == relatedEntityId)
+            .OrderByDescending(x => x.CreatedAt)
+            .ThenByDescending(x => x.Id)
+            .FirstOrDefaultAsync(ct);
+    }
 }

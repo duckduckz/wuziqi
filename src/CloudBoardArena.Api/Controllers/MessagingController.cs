@@ -6,10 +6,17 @@ namespace CloudBoardArena.Api.Controllers;
 public sealed class MessagingController : ControllerBase
 {
     private readonly IMessagingService _service;
+    private readonly RealtimeEventPublisher _events;
+    private readonly ICurrentUser _currentUser;
 
-    public MessagingController(IMessagingService service)
+    public MessagingController(
+        IMessagingService service,
+        RealtimeEventPublisher events,
+        ICurrentUser currentUser)
     {
         _service = service;
+        _events = events;
+        _currentUser = currentUser;
     }
 
     // LOBBY CHAT
@@ -32,6 +39,10 @@ public sealed class MessagingController : ControllerBase
     {
         var result = await _service.SendLobbyMessageAsync(
             request.Content, ct);
+
+        await _events.TryPublishAsync(
+            () => _events.LobbyMessageAsync(result),
+            "LobbyMessageReceived");
 
         return StatusCode(201, result);
     }
@@ -58,6 +69,10 @@ public sealed class MessagingController : ControllerBase
     {
         var result = await _service.SendGameMessageAsync(
             gameId, request.Content, ct);
+
+        await _events.TryPublishAsync(
+            () => _events.GameMessageAsync(result),
+            "GameMessageReceived");
 
         return StatusCode(201, result);
     }
@@ -109,6 +124,10 @@ public sealed class MessagingController : ControllerBase
         var result = await _service.SendPrivateMessageAsync(
             conversationId, request.Content, ct);
 
+        await _events.TryPublishAsync(
+            () => _events.PrivateMessageAsync(result),
+            "PrivateMessageReceived");
+
         return StatusCode(201, result);
     }
 
@@ -119,6 +138,11 @@ public sealed class MessagingController : ControllerBase
     {
         var count = await _service.MarkConversationReadAsync(
             conversationId, ct);
+
+        await _events.TryPublishAsync(
+            () => _events.UnreadCountsChangedAsync(
+                _currentUser.UserId),
+            "UnreadCountsChanged");
 
         return Ok(new { markedRead = count });
     }

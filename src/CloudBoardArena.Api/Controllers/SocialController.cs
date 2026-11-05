@@ -6,12 +6,18 @@ namespace CloudBoardArena.Api.Controllers;
 public sealed class SocialController : ControllerBase
 {
     private readonly ISocialService _socialService;
+    private readonly RealtimeEventPublisher _events;
+    private readonly ICurrentUser _currentUser;
 
 
     public SocialController(
-        ISocialService socialService)
+        ISocialService socialService,
+        RealtimeEventPublisher events,
+        ICurrentUser currentUser)
     {
         _socialService = socialService;
+        _events = events;
+        _currentUser = currentUser;
     }
 
 
@@ -69,6 +75,10 @@ public sealed class SocialController : ControllerBase
                 request.ReceiverUserId,
                 cancellationToken);
 
+        await _events.TryPublishAsync(
+            () => _events.FriendRequestSentAsync(result),
+            "FriendRequestReceived");
+
         return StatusCode(
             StatusCodes.Status201Created,
             result);
@@ -87,6 +97,10 @@ public sealed class SocialController : ControllerBase
                 requestId,
                 cancellationToken);
 
+        await _events.TryPublishAsync(
+            () => _events.FriendRequestAcceptedAsync(result),
+            "FriendRequestAccepted");
+
         return Ok(result);
     }
 
@@ -102,6 +116,11 @@ public sealed class SocialController : ControllerBase
             await _socialService.DeclineRequestAsync(
                 requestId,
                 cancellationToken);
+
+        await _events.TryPublishAsync(
+        () => _events.UnreadCountsChangedAsync(
+            result.ReceiverUserId),
+        "UnreadCountsChanged");
 
         return Ok(result);
     }
@@ -119,6 +138,11 @@ public sealed class SocialController : ControllerBase
                 requestId,
                 cancellationToken);
 
+        await _events.TryPublishAsync(
+            () => _events.UnreadCountsChangedAsync(
+                result.ReceiverUserId),
+            "UnreadCountsChanged");
+
         return Ok(result);
     }
 
@@ -132,6 +156,12 @@ public sealed class SocialController : ControllerBase
         await _socialService.RemoveFriendAsync(
             userId,
             cancellationToken);
+
+        await _events.TryPublishAsync(
+        () => _events.FriendsChangedAsync(
+            _currentUser.UserId,
+            userId),
+        "FriendListUpdated");
 
         return NoContent();
     }
@@ -164,6 +194,12 @@ public sealed class SocialController : ControllerBase
                 request.BlockedUserId,
                 cancellationToken);
 
+        await _events.TryPublishAsync(
+        () => _events.FriendsChangedAsync(
+            _currentUser.UserId,
+            request.BlockedUserId),
+        "FriendListUpdated");
+
         return StatusCode(
             StatusCodes.Status201Created,
             result);
@@ -179,6 +215,12 @@ public sealed class SocialController : ControllerBase
         await _socialService.UnblockUserAsync(
             userId,
             cancellationToken);
+
+        await _events.TryPublishAsync(
+        () => _events.FriendsChangedAsync(
+            _currentUser.UserId,
+            userId),
+        "FriendListUpdated");
 
         return NoContent();
     }
