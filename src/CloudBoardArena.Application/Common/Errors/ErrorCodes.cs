@@ -128,6 +128,9 @@ public static class ErrorCodes
     public const string MoveConflict =
         "MOVE_CONFLICT";
 
+    public const string GameRoomNotPlaying =
+        "GAME_ROOM_NOT_PLAYING";
+
 
     // messaging
     public const string ConversationNotFound =

@@ -36,4 +36,9 @@ public interface IGameRepository
     Task AddMoveAsync(
         Move move,
         CancellationToken cancellationToken = default);
+
+    Task<Guid?> GetRoomIdAsync(
+        Guid gameId,
+        CancellationToken cancellationToken = default
+    );
 }

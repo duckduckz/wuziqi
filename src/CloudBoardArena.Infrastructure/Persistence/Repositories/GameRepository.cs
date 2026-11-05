@@ -102,6 +102,18 @@ public sealed class GameRepository : IGameRepository
         );
     }
 
+    public async Task<Guid?> GetRoomIdAsync(
+        Guid gameId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await _dbContext.Games
+            .AsNoTracking()
+            .Where(game => game.Id == gameId)
+            .Select(game => (Guid?)game.RoomId)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
 
     public async Task<bool> CellExistsAsync(
         Guid gameId,
