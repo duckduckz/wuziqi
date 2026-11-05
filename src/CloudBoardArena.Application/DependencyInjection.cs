@@ -46,6 +46,10 @@ public static class DependencyInjection
             INotificationService,
             NotificationService>();
 
+        services.AddScoped<
+            IRoomEnrollmentService,
+            RoomEnrollmentService>();
+
         return services;
     }
 }

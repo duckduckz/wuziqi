@@ -15,6 +15,7 @@ public sealed class RoomService : IRoomService
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
     private readonly IGameSettlementService _gameSettlementService;
+    private readonly IRoomEnrollmentService _enrollment;
 
     public RoomService(
         IRoomRepository roomRepository,
@@ -25,7 +26,8 @@ public sealed class RoomService : IRoomService
         ICurrentUser currentUser,
         IUnitOfWork unitOfWork,
         TimeProvider timeProvider,
-        IGameSettlementService gameSettlementService)
+        IGameSettlementService gameSettlementService,
+        IRoomEnrollmentService enrollment)
     {
         _roomRepository = roomRepository;
         _gameRepository = gameRepository;
@@ -36,6 +38,8 @@ public sealed class RoomService : IRoomService
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
         _gameSettlementService = gameSettlementService;
+        _enrollment = enrollment;
+
 
     }
 
@@ -226,126 +230,26 @@ public sealed class RoomService : IRoomService
         await _unitOfWork.ExecuteInTransactionAsync(
             async ct =>
             {
-                // keep consistent locking order, user membership first, then room.
+                
                 await _roomRepository.LockUserMembershipAsync(
-                    userId,
-                    ct);
+                    userId, ct);
 
                 await _roomRepository.LockRoomAsync(
-                    roomId,
-                    ct);
+                    roomId, ct);
 
-                var room =
-                    await _roomRepository.GetForJoinAsync(
-                        roomId,
-                        ct);
-
-                if (room is null)
-                {
-                    throw AppException.NotFound(
-                        ErrorCodes.RoomNotFound,
-                        "Room was not found.");
-                }
-
-                // current player may not join twice.
-                if (await _roomRepository.IsUserInRoomAsync(
-                        roomId,
-                        userId,
-                        ct))
-                {
-                    throw AppException.Conflict(
-                        ErrorCodes.AlreadyInRoom,
-                        "You are already in this room.");
-                }
-
-                //  player may occupy only one active room seat across the platform.
-                if (await _roomRepository.HasActiveRoomAsync(
-                        userId,
-                        ct))
-                {
-                    throw AppException.Conflict(
-                        ErrorCodes.AlreadyInRoom,
-                        "Leave your current room before joining another.");
-                }
-
-                var players =
-                    await _roomRepository.GetActivePlayersAsync(
-                        roomId,
-                        ct);
-
-                // check capacity before room status so a full room returns ROOM_FULL.
-                if (players.Count >= MaxPlayers)
-                {
-                    throw AppException.Conflict(
-                        ErrorCodes.RoomFull,
-                        "This room is already full.");
-                }
-
-                if (!room.CanJoin())
-                {
-                    throw AppException.Conflict(
-                        ErrorCodes.RoomNotJoinable,
-                        "This room is not accepting players.");
-                }
-
-                // a valid waiting room contains exactly its host before the guest joins.
-                if (players.Count != 1
-                    || players[0].UserId != room.HostUserId)
-                {
-                    throw AppException.Conflict(
-                        ErrorCodes.RoomNotJoinable,
-                        "This room is not ready for another player.");
-                }
-
-                // check password for private rooms.
-                if (room.PasswordHash is not null)
-                {
-                    if (!_passwordService.VerifyPassword(
-                            room.PasswordHash,
-                            command.Password))
-                    {
-                        throw AppException.BadRequest(
-                            ErrorCodes.InvalidRoomPassword,
-                            "Room password is incorrect.");
-                    }
-                }
-
-                var now = _timeProvider.GetUtcNow();
-
-                // add the joining player.
-                var guestMembership = new RoomPlayer(
-                    Guid.NewGuid(),
+                await _enrollment.JoinLockedAsync(
                     roomId,
                     userId,
-                    now);
-
-                await _roomRepository.AddPlayerAsync(
-                    guestMembership,
+                    command.Password,
+                    authorizedInvitation: false,
                     ct);
 
-                // two-player Gomoku room starts its game immediately when the guest joins.
-                // Host  = Black; Guest = White
-                var game = new Game(
-                    Guid.NewGuid(),
-                    roomId,
-                    room.HostUserId,
-                    userId,
-                    now);
-
-                await _gameRepository.AddAsync(
-                    game,
-                    ct);
-
-                room.MarkPlaying(now);
-
-                // save RoomPlayer, Game, and Room status together in the same transaction.
                 await _unitOfWork.SaveChangesAsync(ct);
             },
             cancellationToken);
 
         return await GetRoomAsync(
-            roomId,
-            cancellationToken);
+            roomId, cancellationToken);
     }
 
     // 5. LEAVE ROOM
