@@ -230,7 +230,7 @@ public sealed class RoomService : IRoomService
         await _unitOfWork.ExecuteInTransactionAsync(
             async ct =>
             {
-                
+
                 await _roomRepository.LockUserMembershipAsync(
                     userId, ct);
 
