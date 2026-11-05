@@ -16,6 +16,9 @@ global using CloudBoardArena.Application.Social.Services;
 global using CloudBoardArena.Application.Rooms.Models;
 global using CloudBoardArena.Application.Rooms.Abstractions;
 global using CloudBoardArena.Application.Rooms.Services;
+global using CloudBoardArena.Application.Games.Abstractions;
+global using CloudBoardArena.Application.Games.Models;
+global using CloudBoardArena.Application.Games.Services;
 
 global using CloudBoardArena.Domain.Lobby;
 global using CloudBoardArena.Domain.Games;
