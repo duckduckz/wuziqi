@@ -93,6 +93,18 @@ public static class ErrorCodes
     public const string InvalidRoomPassword =
         "INVALID_ROOM_PASSWORD";
 
+    public const string InvalidRoomName =
+    "INVALID_ROOM_NAME";
+
+    public const string InvalidRoomVisibility =
+        "INVALID_ROOM_VISIBILITY";
+
+    public const string RoomPasswordRequired =
+        "ROOM_PASSWORD_REQUIRED";
+
+    public const string RoomPasswordNotAllowed =
+        "ROOM_PASSWORD_NOT_ALLOWED";
+
 
     // games
     public const string GameNotFound =

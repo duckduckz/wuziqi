@@ -39,5 +39,10 @@ public sealed class RoomPlayerConfiguration
             .WithMany()
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(x => x.UserId)
+            .IsUnique()
+            .HasFilter("\"LeftAt\" IS NULL ")
+            .HasDatabaseName("UX_RoomPlayers_OneActiveRoomPerUser");
     }
 }

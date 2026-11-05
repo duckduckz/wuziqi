@@ -152,6 +152,12 @@ public sealed class ApiExceptionMiddleware
                     "Another move has already been recorded."
                 ),
 
+            "UX_RoomPlayers_OneActiveRoomPerUser" =>
+                (
+                    ErrorCodes.AlreadyInRoom,
+                    "You must leave your current room before joining another."
+                ),
+
             _ =>
                 (
                     ErrorCodes.ResourceConflict,

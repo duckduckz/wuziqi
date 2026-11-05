@@ -257,6 +257,11 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_RoomPlayers_OneActiveRoomPerUser")
+                        .HasFilter("\"LeftAt\" IS NULL ");
+
                     b.HasIndex("RoomId", "LeftAt");
 
                     b.HasIndex("RoomId", "UserId")
