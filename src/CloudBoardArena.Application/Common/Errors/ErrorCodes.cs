@@ -179,6 +179,12 @@ public static class ErrorCodes
     public const string ReportTargetNotFound =
         "REPORT_TARGET_NOT_FOUND";
 
+    public const string ReportInvalidState =
+        "REPORT_INVALID_STATE";
+
+    public const string CannotReportSelf =
+        "CANNOT_REPORT_SELF";
+
     // shared API / persistence
     public const string ValidationFailed =
         "VALIDATION_FAILED";

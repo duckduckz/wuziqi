@@ -60,6 +60,15 @@ public sealed class Report
                 nameof(targetEntityId));
         }
 
+        if (!Enum.IsDefined(targetType))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(targetType),
+                targetType,
+                "invalid report target type"
+            );
+        }
+
         if (string.IsNullOrWhiteSpace(reason))
         {
             throw new ArgumentException(
