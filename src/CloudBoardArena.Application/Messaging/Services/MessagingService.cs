@@ -350,22 +350,41 @@ public sealed class MessagingService : IMessagingService
     {
         var userId = GetCurrentUserId();
 
-        await GetRequiredConversationAsync(
-            conversationId, ct);
+        var initialConversation =
+            await GetRequiredConversationAsync(conversationId, ct);
 
-        var count =
-            await _messages.MarkConversationReadAsync(
-                conversationId,
-                userId,
-                _clock.GetUtcNow(),
-                ct);
+        var otherUserId =
+            initialConversation.GetOtherUserId(userId);
 
-        if (count > 0)
-        {
-            await _unitOfWork.SaveChangesAsync(ct);
-        }
+        return await _unitOfWork.ExecuteInTransactionAsync(
+            async token =>
+            {
+                // here serialize read receipts with new messages between these same two users.
+                await _social.LockPairAsync(
+                    userId,
+                    otherUserId,
+                    token);
 
-        return count;
+                await GetRequiredConversationAsync(
+                    conversationId,
+                    token);
+
+                var now = _clock.GetUtcNow();
+
+                var count =
+                    await _messages.MarkConversationReadAsync(
+                        conversationId,
+                        userId,
+                        now,
+                        token);
+
+                if (count > 0)
+                {
+                    await _unitOfWork.SaveChangesAsync(token);
+                }
+
+                return count;
+            }, ct);
     }
 
     // HELPERS
