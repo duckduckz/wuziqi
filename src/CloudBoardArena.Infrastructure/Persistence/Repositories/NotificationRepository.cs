@@ -108,4 +108,18 @@ public sealed class NotificationRepository
 
         return notifications.Count;
     }
+
+    public async Task<long> CountNotificationsAsync(
+        Guid userId,
+        bool unreadOnly,
+        CancellationToken ct = default)
+    {
+        return await _dbContext.Notifications
+            .AsNoTracking()
+            .LongCountAsync(
+                notification =>
+                    notification.UserId == userId
+                    && (!unreadOnly || notification.ReadAt == null),
+                ct);
+    }
 }

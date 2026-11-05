@@ -139,6 +139,10 @@ public static class ErrorCodes
     public const string NotConversationMember =
         "NOT_CONVERSATION_MEMBER";
 
+    // notification
+    public const string NotificationNotFound =
+        "NOTIFICATION_NOT_FOUND";
+
 
     // game invites
     public const string GameInviteNotFound =

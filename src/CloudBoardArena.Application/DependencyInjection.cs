@@ -42,6 +42,10 @@ public static class DependencyInjection
             IMessagingService, 
             MessagingService>();
 
+        services.AddScoped<
+            INotificationService,
+            NotificationService>();
+
         return services;
     }
 }

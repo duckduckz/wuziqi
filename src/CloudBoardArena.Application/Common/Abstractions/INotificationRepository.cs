@@ -26,4 +26,9 @@ public interface INotificationRepository
         Guid userId,
         DateTimeOffset now,
         CancellationToken cancellationToken = default);
+
+    Task<long> CountNotificationsAsync(
+        Guid userId,
+        bool unreadOnly,
+        CancellationToken cancellationToken = default);
 }

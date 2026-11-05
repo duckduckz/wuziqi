@@ -15,6 +15,8 @@ global using CloudBoardArena.Application.Players.Abstractions;
 global using CloudBoardArena.Application.Players.Models;
 global using CloudBoardArena.Application.Games.Abstractions;
 global using CloudBoardArena.Application.Games.Models;
+global using CloudBoardArena.Application.Notifications.Abstractions;
+global using CloudBoardArena.Application.Messaging.Abstractions;
 
 global using CloudBoardArena.Domain.Player;
 global using CloudBoardArena.Domain.Lobby;
@@ -36,7 +38,7 @@ global using CloudBoardArena.Api.Contracts.Social;
 global using CloudBoardArena.Api.Contracts.Rooms;
 global using CloudBoardArena.Api.Contracts.Games;
 global using CloudBoardArena.Api.Contracts.Messaging;
-global using CloudBoardArena.Application.Messaging.Abstractions;
+
 
 global using Scalar.AspNetCore;
 global using Microsoft.AspNetCore.Mvc;
