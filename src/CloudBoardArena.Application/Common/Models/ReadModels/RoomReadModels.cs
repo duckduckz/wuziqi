@@ -10,5 +10,6 @@ public sealed record RoomListItemReadModel(
     RoomStatus Status,
     bool AllowSpectators,
     int PlayerCount,
-    DateTimeOffset CreatedAt
-);
+    DateTimeOffset CreatedAt,
+    bool HasPassword,
+    int MaxPlayers);

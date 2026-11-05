@@ -28,6 +28,11 @@ public interface IRoomRepository
         Guid userId,
         CancellationToken cancellationToken = default);
 
+    Task<bool> HasActiveRoomAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
+
+
     Task<IReadOnlyList<RoomListItemReadModel>> GetRoomListAsync(
         RoomStatus? status,
         RoomVisibility? visibility,
@@ -35,11 +40,26 @@ public interface IRoomRepository
         int take,
         CancellationToken cancellationToken = default);
 
+    Task<long> CountRoomListAsync(
+        RoomStatus? status,
+        RoomVisibility? visibility,
+        CancellationToken cancellationToken = default);
+
+
     Task AddAsync(
         Room room,
         CancellationToken cancellationToken = default);
 
     Task AddPlayerAsync(
         RoomPlayer roomPlayer,
+        CancellationToken cancellationToken = default);
+
+
+    Task LockRoomAsync(
+        Guid roomId,
+        CancellationToken cancellationToken = default);
+
+    Task LockUserMembershipAsync(
+        Guid userId,
         CancellationToken cancellationToken = default);
 }

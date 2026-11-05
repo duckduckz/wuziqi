@@ -60,6 +60,7 @@ public sealed class RoomRepository : IRoomRepository
                 player.RoomId == roomId
                 && player.LeftAt == null)
             .OrderBy(player => player.JoinedAt)
+            .ThenBy(player => player.Id)
             .ToListAsync(cancellationToken);
     }
 
@@ -99,9 +100,9 @@ public sealed class RoomRepository : IRoomRepository
         int take,
         CancellationToken cancellationToken = default)
     {
-        var rooms = _dbContext.Rooms
-            .AsNoTracking()
-            .AsQueryable();
+        var rooms = BuildRoomListQuery(
+            status,
+            visibility);
 
         if (status.HasValue)
         {
@@ -128,16 +129,15 @@ public sealed class RoomRepository : IRoomRepository
             from profile in profileJoin.DefaultIfEmpty()
 
             orderby room.Status,
-                room.CreatedAt descending
+                room.CreatedAt descending,
+                room.Id
 
             select new RoomListItemReadModel(
                 room.Id,
                 room.Name,
                 room.HostUserId,
                 user.UserName ?? string.Empty,
-                profile == null
-                    ? null
-                    : profile.DisplayName,
+                profile == null ? null : profile.DisplayName,
                 room.Visibility,
                 room.Status,
                 room.AllowSpectators,
@@ -145,7 +145,10 @@ public sealed class RoomRepository : IRoomRepository
                     player =>
                         player.RoomId == room.Id
                         && player.LeftAt == null),
-                room.CreatedAt);
+                room.CreatedAt,
+                room.PasswordHash != null,
+                Room.MaxPlayers
+                );
 
         return await query
             .Skip(skip)
@@ -153,6 +156,130 @@ public sealed class RoomRepository : IRoomRepository
             .ToListAsync(cancellationToken);
     }
 
+
+    private IQueryable<Room> BuildRoomListQuery(
+        RoomStatus? status,
+        RoomVisibility? visibility)
+    {
+        var rooms =
+            _dbContext.Rooms.AsNoTracking();
+
+
+        if (status.HasValue)
+        {
+            rooms = rooms.Where(
+                room => room.Status == status.Value);
+        }
+        else
+        {
+            // Hide closed rooms from the default lobby.
+            rooms = rooms.Where(
+                room => room.Status != RoomStatus.Closed);
+        }
+
+
+        if (visibility.HasValue)
+        {
+            rooms = rooms.Where(
+                room => room.Visibility == visibility.Value);
+        }
+
+
+        return rooms;
+    }
+
+    public async Task<long> CountRoomListAsync(
+        RoomStatus? status,
+        RoomVisibility? visibility,
+        CancellationToken cancellationToken = default)
+    {
+        return await BuildRoomListQuery(
+                status,
+                visibility)
+            .LongCountAsync(cancellationToken);
+    }
+
+    public async Task<bool> HasActiveRoomAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.RoomPlayers
+            .AsNoTracking()
+            .AnyAsync(
+                player =>
+                    player.UserId == userId
+                    && player.LeftAt == null,
+                cancellationToken);
+    }
+
+
+    public Task LockRoomAsync(
+        Guid roomId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return AcquireTransactionLockAsync(
+            $"cloudboardarena:room:{roomId:N}",
+            cancellationToken
+        );
+    }
+
+    public Task LockUserMembershipAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return AcquireTransactionLockAsync(
+            $"cloudboardarena:room-membership:{userId:N}",
+            cancellationToken);
+    }
+
+
+    private async Task AcquireTransactionLockAsync(
+        string resourceKey,
+        CancellationToken cancellationToken)
+    {
+        var transaction =
+            _dbContext.Database.CurrentTransaction
+            ?? throw new InvalidOperationException(
+                "Room locks require an active database transaction.");
+
+
+        var hash = SHA256.HashData(
+            Encoding.UTF8.GetBytes(resourceKey));
+
+        var lockId =
+            BinaryPrimitives.ReadInt64BigEndian(
+                hash.AsSpan(0, 8));
+
+
+        var connection =
+            _dbContext.Database.GetDbConnection();
+
+
+        await using var command =
+            connection.CreateCommand();
+
+
+        command.Transaction =
+            transaction.GetDbTransaction();
+
+        command.CommandText =
+            "SELECT pg_advisory_xact_lock(@lock_id)";
+
+
+        var parameter =
+            command.CreateParameter();
+
+        parameter.ParameterName = "lock_id";
+        parameter.Value = lockId;
+
+        command.Parameters.Add(parameter);
+
+
+        await command.ExecuteScalarAsync(
+            cancellationToken);
+    }
 
     public async Task AddAsync(
         Room room,
@@ -172,4 +299,5 @@ public sealed class RoomRepository : IRoomRepository
             roomPlayer,
             cancellationToken);
     }
+
 }

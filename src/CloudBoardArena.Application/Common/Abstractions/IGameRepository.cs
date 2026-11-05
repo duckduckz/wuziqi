@@ -18,6 +18,11 @@ public interface IGameRepository
         Guid gameId,
         CancellationToken cancellationToken = default);
 
+    Task<Game> GetByRoomIdAsync(
+        Guid roomId,
+        CancellationToken cancellationToken = default
+    );
+
     Task<bool> CellExistsAsync(
         Guid gameId,
         int row,

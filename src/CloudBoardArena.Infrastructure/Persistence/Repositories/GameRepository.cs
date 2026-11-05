@@ -91,6 +91,18 @@ public sealed class GameRepository : IGameRepository
     }
 
 
+    public async Task<Game?> GetByRoomIdAsync(
+        Guid roomId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return await _dbContext.Games.SingleOrDefaultAsync(
+            game => game.RoomId == roomId,
+            cancellationToken
+        );
+    }
+
+
     public async Task<bool> CellExistsAsync(
         Guid gameId,
         int row,
