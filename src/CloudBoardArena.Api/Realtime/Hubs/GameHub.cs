@@ -95,6 +95,16 @@ public sealed class GameHub : RealtimeHubBase
                         CurrentUserId,
                         countAfter,
                         Clock.GetUtcNow()));
+
+                await Notifier.RoomUpdatedAsync(
+                    new RoomUpdatedEventDto(
+                        room.Id,
+                        room.Status,
+                        await _rooms.GetActivePlayerCountAsync(room.Id),
+                        countAfter,
+                        game.Id,
+                        room.HostUserId,
+                        Clock.GetUtcNow()));
             }
         }
         else if (Registry.ConsumeGameReconnection(
