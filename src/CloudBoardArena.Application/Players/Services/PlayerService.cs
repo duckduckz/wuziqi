@@ -55,9 +55,18 @@ public sealed class PlayerService : IPlayerService
             userId,
             cancellationToken);
 
-
         EnsurePlayerDataExists(profile, stats, rating);
 
+        var activities =
+            await _playerRepository.GetPlayerActivitiesAsync(
+                new[] { userId },
+                cancellationToken);
+
+        activities.TryGetValue(userId, out var activity);
+
+        var canExposeIds =
+            activity is not null
+            && CanExposeActivityIds(activity, userId);
 
         return new PlayerProfileResult(
             userId,
@@ -67,7 +76,23 @@ public sealed class PlayerService : IPlayerService
             profile.Bio,
             MapStats(userId, stats, rating),
             profile.CreatedAt,
-            profile.UpdatedAt);
+            profile.UpdatedAt)
+        {
+            IsInRoom = activity is not null,
+            IsPlaying = activity?.ActiveGameId.HasValue == true,
+
+            CurrentRoomId = canExposeIds
+                ? activity.RoomId
+                : null,
+
+            CurrentGameId = canExposeIds
+                ? activity.ActiveGameId
+                : null,
+
+            CurrentRoomStatus = canExposeIds
+                ? activity.RoomStatus
+                : null
+        };
     }
 
 
@@ -240,7 +265,6 @@ public sealed class PlayerService : IPlayerService
 
         var userId = GetAuthenticatedUserId();
 
-
         if (string.IsNullOrWhiteSpace(searchTerm))
         {
             throw AppException.BadRequest(
@@ -248,9 +272,7 @@ public sealed class PlayerService : IPlayerService
                 "Search term is required.");
         }
 
-
         var normalizedTerm = searchTerm.Trim();
-
 
         var totalCount =
             await _playerRepository.CountSearchUsersAsync(
@@ -258,23 +280,72 @@ public sealed class PlayerService : IPlayerService
                 userId,
                 cancellationToken);
 
-        var items =
-            await _playerRepository.SearchUsersAsync(
-                normalizedTerm,
-                userId,
-                page.Skip,
-                page.Take,
+        var items = await _playerRepository.SearchUsersAsync(
+            normalizedTerm,
+            userId,
+            page.Skip,
+            page.Take,
+            cancellationToken);
+
+        
+        var activities =
+            await _playerRepository.GetPlayerActivitiesAsync(
+                items.Select(item => item.UserId).ToArray(),
                 cancellationToken);
 
+        var enrichedItems = items.Select(item =>
+        {
+            activities.TryGetValue(
+                item.UserId,
+                out var activity);
+
+            var canExposeIds =
+                activity is not null
+                && CanExposeActivityIds(activity, item.UserId);
+
+            return item with
+            {
+                IsInRoom = activity is not null,
+
+                IsPlaying =
+                    activity?.ActiveGameId.HasValue == true,
+
+                CurrentRoomId = canExposeIds
+                    ? activity.RoomId
+                    : null,
+
+                CurrentGameId = canExposeIds
+                    ? activity.ActiveGameId
+                    : null,
+
+                CurrentRoomStatus = canExposeIds
+                    ? activity.RoomStatus
+                    : null
+            };
+        }).ToArray();
 
         return new PagedResult<UserSearchReadModel>(
-            items,
+            enrichedItems,
             page.Page,
             page.PageSize,
             totalCount);
     }
 
+    private bool CanExposeActivityIds(
+        PlayerActivityReadModel activity,
+        Guid playerUserId)
+    {
+    
+        if (_currentUser.IsAuthenticated
+            && _currentUser.UserId == playerUserId)
+        {
+            return true;
+        }
 
+       
+        return activity.RoomVisibility == RoomVisibility.Public
+            && activity.AllowSpectators;
+    }
     private Guid GetAuthenticatedUserId()
     {
         if (!_currentUser.IsAuthenticated

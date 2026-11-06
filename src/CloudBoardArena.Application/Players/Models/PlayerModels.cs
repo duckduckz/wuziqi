@@ -24,7 +24,14 @@ public sealed record PlayerProfileResult(
     string Bio,
     PlayerStatisticsResult Stats,
     DateTimeOffset CreatedAt,
-    DateTimeOffset? UpdatedAt);
+    DateTimeOffset? UpdatedAt)
+{
+    public bool IsInRoom { get; init; }
+    public bool IsPlaying { get; init; }
+    public Guid? CurrentRoomId { get; init; }
+    public Guid? CurrentGameId { get; init; }
+    public RoomStatus? CurrentRoomStatus { get; init; }
+}
 
 
 public sealed record LeaderboardPlayerResult(

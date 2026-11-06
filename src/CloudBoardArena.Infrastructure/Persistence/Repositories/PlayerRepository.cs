@@ -321,4 +321,50 @@ public sealed class PlayerRepository : IPlayerRepository
                             @"\"))
                 ));
     }
+
+    public async Task<IReadOnlyDictionary<Guid, PlayerActivityReadModel>>
+        GetPlayerActivitiesAsync(
+            IReadOnlyCollection<Guid> userIds,
+            CancellationToken cancellationToken = default)
+    {
+        if (userIds.Count == 0)
+        {
+            return new Dictionary<Guid, PlayerActivityReadModel>();
+        }
+
+        var ids = userIds.Distinct().ToArray();
+
+        var activities = await (
+            from membership in _dbContext.RoomPlayers.AsNoTracking()
+
+            join room in _dbContext.Rooms.AsNoTracking()
+                on membership.RoomId equals room.Id
+
+            join game in _dbContext.Games.AsNoTracking()
+                on room.Id equals game.RoomId into gameJoin
+
+            from game in gameJoin.DefaultIfEmpty()
+
+            where membership.LeftAt == null
+                && ids.Contains(membership.UserId)
+
+            select new PlayerActivityReadModel(
+                membership.UserId,
+                room.Id,
+                room.Status,
+                room.Visibility,
+                room.AllowSpectators,
+
+                room.Status == RoomStatus.Playing
+                    && game != null
+                    && game.Status == GameStatus.Active
+                        ? (Guid?)game.Id
+                        : null
+            )
+        ).ToListAsync(cancellationToken);
+
+        return activities.ToDictionary(
+            activity => activity.UserId,
+            activity => activity);
+    }
 }

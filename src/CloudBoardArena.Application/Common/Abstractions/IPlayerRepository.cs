@@ -62,4 +62,9 @@ public interface IPlayerRepository
         string searchTerm,
         Guid? excludeUserId,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyDictionary<Guid, PlayerActivityReadModel>>
+        GetPlayerActivitiesAsync(
+            IReadOnlyCollection<Guid> userIds,
+            CancellationToken cancellationToken = default);
 }

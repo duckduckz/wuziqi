@@ -31,4 +31,19 @@ public sealed record UserSearchReadModel(
     string Username,
     string DisplayName,
     string AvatarUrl,
-    int? Rating);
+    int? Rating)
+{
+    public bool IsInRoom { get; init; }
+    public bool IsPlaying { get; init; }
+    public Guid? CurrentRoomId { get; init; }
+    public Guid? CurrentGameId { get; init; }
+    public RoomStatus? CurrentRoomStatus { get; init; }
+}
+
+public sealed record PlayerActivityReadModel(
+    Guid UserId,
+    Guid RoomId,
+    RoomStatus RoomStatus,
+    RoomVisibility RoomVisibility,
+    bool AllowSpectators,
+    Guid? ActiveGameId);
