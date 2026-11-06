@@ -1,3 +1,5 @@
+using System.Dynamic;
+
 namespace CloudBoardArena.Application.Common.Models.ReadModels;
 
 public sealed record RoomListItemReadModel(
@@ -12,4 +14,8 @@ public sealed record RoomListItemReadModel(
     int PlayerCount,
     DateTimeOffset CreatedAt,
     bool HasPassword,
-    int MaxPlayers);
+    int MaxPlayers)
+{
+    public int SpectatorCount { get; init; }
+    public Guid? GameId { get; init; }
+}

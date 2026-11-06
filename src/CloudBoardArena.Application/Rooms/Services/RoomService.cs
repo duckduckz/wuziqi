@@ -17,6 +17,8 @@ public sealed class RoomService : IRoomService
     private readonly IGameSettlementService _gameSettlementService;
     private readonly IRoomEnrollmentService _enrollment;
     private readonly IRealtimeNotifier _notifier;
+    private readonly ISpectatorCountReader _spectatorCounts;
+    private readonly IGameInviteRepository _gameInviteRepository;
 
     public RoomService(
         IRoomRepository roomRepository,
@@ -29,7 +31,9 @@ public sealed class RoomService : IRoomService
         TimeProvider timeProvider,
         IGameSettlementService gameSettlementService,
         IRoomEnrollmentService enrollment,
-        IRealtimeNotifier notifier)
+        IRealtimeNotifier notifier,
+        ISpectatorCountReader spectatorCounts,
+        IGameInviteRepository gameInviteRepository)
     {
         _roomRepository = roomRepository;
         _gameRepository = gameRepository;
@@ -42,11 +46,14 @@ public sealed class RoomService : IRoomService
         _gameSettlementService = gameSettlementService;
         _enrollment = enrollment;
         _notifier = notifier;
+        _spectatorCounts = spectatorCounts;
+        _gameInviteRepository = gameInviteRepository;
 
 
     }
 
     // 1. GET ROOM LIST
+
     public async Task<PagedResult<RoomListItemReadModel>>
         GetRoomsAsync(
             RoomStatus? status,
@@ -70,12 +77,25 @@ public sealed class RoomService : IRoomService
                 page.Take,
                 cancellationToken);
 
+        var enrichedItems = items.Select(room =>
+        {
+            var count = room.GameId is Guid gameId
+                ? _spectatorCounts.GetSpectatorCount(gameId)
+                : 0;
+
+            return room with
+            {
+                SpectatorCount = count
+            };
+        }).ToArray();
+
         return new PagedResult<RoomListItemReadModel>(
-            items,
+            enrichedItems,
             page.Page,
             page.PageSize,
             totalCount);
     }
+
 
     // 2. GET ONE ROOM BY ID
     public async Task<RoomDetailsResult> GetRoomAsync(
@@ -147,8 +167,98 @@ public sealed class RoomService : IRoomService
             room.CreatedAt,
             room.StartedAt,
             room.FinishedAt,
-            room.ClosedAt);
+            room.ClosedAt)
+        {
+            SpectatorCount = game is null ? 0 : _spectatorCounts.GetSpectatorCount(game.Id)
+        };
     }
+
+
+    public async Task<RoomDetailsResult>
+        GetRoomForViewerAsync(
+            Guid roomId,
+            CancellationToken cancellationToken = default)
+    {
+        // 1. Find the requested room.
+        var room = await _roomRepository.GetByIdAsync(
+            roomId,
+            cancellationToken);
+
+        if (room is null)
+        {
+            throw AppException.NotFound(
+                ErrorCodes.RoomNotFound,
+                "Room was not found.");
+        }
+
+        // 2. Public room details can be viewed by anyone.
+        if (room.Visibility == RoomVisibility.Public)
+        {
+            return await GetRoomAsync(
+                roomId,
+                cancellationToken);
+        }
+
+        // 3. Private-room full details require authentication.
+        if (!_currentUser.IsAuthenticated
+            || _currentUser.UserId == Guid.Empty)
+        {
+            throw AppException.Unauthorized(
+                ErrorCodes.Unauthorized,
+                "Authentication is required to view private rooms.");
+        }
+
+        var viewerId = _currentUser.UserId;
+
+        // 4. The room host may view their own room,
+        // including after it has closed.
+        if (room.HostUserId == viewerId)
+        {
+            return await GetRoomAsync(
+                roomId,
+                cancellationToken);
+        }
+
+        // 5. Active room players may view full details.
+        var isActivePlayer =
+            await _roomRepository.IsUserInRoomAsync(
+                roomId,
+                viewerId,
+                cancellationToken);
+
+        if (isActivePlayer)
+        {
+            return await GetRoomAsync(
+                roomId,
+                cancellationToken);
+        }
+
+        // 6. A valid pending invitation grants read access
+        // while the private room is still waiting.
+        if (room.Status == RoomStatus.Waiting)
+        {
+            var hasInvitation =
+                await _gameInviteRepository
+                    .HasPendingInviteForRoomAsync(
+                        roomId,
+                        viewerId,
+                        _timeProvider.GetUtcNow(),
+                        cancellationToken);
+
+            if (hasInvitation)
+            {
+                return await GetRoomAsync(
+                    roomId,
+                    cancellationToken);
+            }
+        }
+
+        // 7. Everyone else is denied full room details.
+        throw AppException.Forbidden(
+            ErrorCodes.Forbidden,
+            "You cannot view this private room's details.");
+    }
+
 
     // 3. CREATE ROOM
     public async Task<RoomDetailsResult> CreateRoomAsync(
@@ -331,8 +441,8 @@ public sealed class RoomService : IRoomService
 
                                     ct
                                 );
-                            
-                            var finishedGame = 
+
+                            var finishedGame =
                                 await _gameRepository.GetByRoomIdAsync(
                                     roomId,
                                     ct
@@ -431,13 +541,13 @@ public sealed class RoomService : IRoomService
 
         room.MarkFinished(now);
 
-        
+
         return await _gameSettlementService.ApplyAsync(
             game,
             now,
             cancellationToken);
 
-    
+
     }
 
     private Guid GetCurrentUserId()

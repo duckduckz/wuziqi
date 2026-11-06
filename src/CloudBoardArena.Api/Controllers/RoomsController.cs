@@ -49,18 +49,25 @@ public sealed class RoomsController : ControllerBase
     [ProducesResponseType(
         typeof(RoomDetailsResult),
         StatusCodes.Status200OK)]
+    [ProducesResponseType(
+        StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(
+        StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(
+        StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RoomDetailsResult>>
         GetRoom(
             Guid roomId,
             CancellationToken cancellationToken)
     {
         var result =
-            await _roomService.GetRoomAsync(
+            await _roomService.GetRoomForViewerAsync(
                 roomId,
                 cancellationToken);
 
         return Ok(result);
     }
+
 
 
     // POST /api/rooms

@@ -300,7 +300,8 @@ public sealed class GameService : IGameService
                     Settlement: settlement,
                     FinishedAt: game.FinishedAt,
                     RoomId: room.Id,
-                    HostUserId: room.HostUserId);
+                    HostUserId: room.HostUserId,
+                    Visibility: room.Visibility);
             },
             cancellationToken);
 
@@ -454,7 +455,8 @@ public sealed class GameService : IGameService
                     Result: game.Result!.Value,
                     WinnerUserId: game.WinnerUserId,
                     FinishedAt: game.FinishedAt!.Value,
-                    Settlement: settlement);
+                    Settlement: settlement,
+                    Visibility: room.Visibility);
             },
             cancellationToken);
 

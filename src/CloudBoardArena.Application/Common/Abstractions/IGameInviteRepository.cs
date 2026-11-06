@@ -36,4 +36,10 @@ public interface IGameInviteRepository
         DateTimeOffset now,
         int take,
         CancellationToken ct = default);
+
+    Task<bool> HasPendingInviteForRoomAsync(
+        Guid roomId,
+        Guid inviteeUserId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default);
 }

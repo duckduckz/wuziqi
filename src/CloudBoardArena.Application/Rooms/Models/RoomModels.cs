@@ -33,4 +33,7 @@ public sealed record RoomDetailsResult(
     DateTimeOffset? StartedAt,
     DateTimeOffset? FinishedAt,
     DateTimeOffset? ClosedAt
-);
+)
+{
+    public int SpectatorCount { get; init; }
+}

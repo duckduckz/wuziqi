@@ -139,6 +139,7 @@ public sealed class RealtimeEventPublisher
         }
     }
 
+
     public Task RoomUpdatedAsync(RoomDetailsResult room)
     {
         var spectatorCount = room.GameId.HasValue
@@ -151,10 +152,11 @@ public sealed class RealtimeEventPublisher
                 room.Status,
                 room.PlayerCount,
                 spectatorCount,
-                room.GameId,
+                room.Visibility == RoomVisibility.Public ? room.GameId : null,
                 room.HostUserId,
                 _clock.GetUtcNow()));
     }
+
 
 
     // MESSAGING

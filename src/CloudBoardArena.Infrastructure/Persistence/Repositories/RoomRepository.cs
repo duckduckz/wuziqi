@@ -103,19 +103,7 @@ public sealed class RoomRepository : IRoomRepository
         var rooms = BuildRoomListQuery(
             status,
             visibility);
-
-        if (status.HasValue)
-        {
-            rooms = rooms.Where(
-                room => room.Status == status.Value);
-        }
-
-        if (visibility.HasValue)
-        {
-            rooms = rooms.Where(
-                room => room.Visibility == visibility.Value);
-        }
-
+        
         var query =
             from room in rooms
 
@@ -137,7 +125,7 @@ public sealed class RoomRepository : IRoomRepository
                 room.Name,
                 room.HostUserId,
                 user.UserName ?? string.Empty,
-                profile == null ? null : profile.DisplayName,
+                profile == null ? string.Empty : profile.DisplayName,
                 room.Visibility,
                 room.Status,
                 room.AllowSpectators,
@@ -148,7 +136,15 @@ public sealed class RoomRepository : IRoomRepository
                 room.CreatedAt,
                 room.PasswordHash != null,
                 Room.MaxPlayers
-                );
+                )
+            {
+                GameId = room.Visibility == RoomVisibility.Public
+                && room.AllowSpectators ? _dbContext.Games
+                                            .Where(game => game.RoomId == room.Id)
+                                            .Select(game => (Guid?)game.Id)
+                                            .FirstOrDefault() 
+                                        : null
+            };
 
         return await query
             .Skip(skip)

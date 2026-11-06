@@ -160,6 +160,27 @@ public sealed class GameInviteRepository
     }
 
 
+    public async Task<bool> HasPendingInviteForRoomAsync(
+        Guid roomId,
+        Guid inviteeUserId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.GameInvites
+            .AsNoTracking()
+            .AnyAsync(invite =>
+                invite.RoomId == roomId
+                && invite.InviteeUserId == inviteeUserId
+                && invite.Status == GameInviteStatus.Pending
+                && (
+                    invite.ExpiresAt == null
+                    || invite.ExpiresAt > now
+                ),
+                cancellationToken);
+    }
+
+
+
     public async Task AddAsync(
         GameInvite invite,
         CancellationToken cancellationToken = default)

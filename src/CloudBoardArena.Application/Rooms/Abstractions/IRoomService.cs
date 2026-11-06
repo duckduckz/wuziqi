@@ -29,4 +29,9 @@ public interface IRoomService
     Task LeaveRoomAsync(
         Guid roomId,
         CancellationToken cancellationToken = default);
+
+    // checks private room viewing permissions.
+    Task<RoomDetailsResult> GetRoomForViewerAsync(
+        Guid roomId,
+        CancellationToken cancellationToken = default);
 }
