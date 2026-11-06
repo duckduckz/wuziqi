@@ -1,5 +1,3 @@
-using CloudBoardArena.Application.Common.Models;
-
 namespace CloudBoardArena.Api.Realtime.Services;
 
 public sealed record ConnectionInfo(
@@ -14,7 +12,7 @@ public sealed record ConnectionExit(
     bool IsFullyOffline,
     PresenceSnapshot NewPresence);
 
-public sealed class ConnectionRegistry : IPresenceReader
+public sealed class ConnectionRegistry : IPresenceReader, ISpectatorCountReader
 {
     private readonly object _sync = new();
 
@@ -137,6 +135,11 @@ public sealed class ConnectionRegistry : IPresenceReader
                 .Distinct()
                 .Count();
         }
+    }
+
+    public int GetSpectatorCount(Guid gameId)
+    {
+        return CountSpectators(gameId);
     }
 
     public void MarkGameDisconnected(

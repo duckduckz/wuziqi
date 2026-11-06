@@ -96,15 +96,10 @@ public sealed class GameHub : RealtimeHubBase
                         countAfter,
                         Clock.GetUtcNow()));
 
-                await Notifier.RoomUpdatedAsync(
-                    new RoomUpdatedEventDto(
-                        room.Id,
-                        room.Status,
-                        await _rooms.GetActivePlayerCountAsync(room.Id),
-                        countAfter,
-                        game.Id,
-                        room.HostUserId,
-                        Clock.GetUtcNow()));
+                await PublishSpectatorCountAsync(
+                    gameId,
+                    Context.ConnectionAborted
+                );
             }
         }
         else if (Registry.ConsumeGameReconnection(
@@ -129,29 +124,31 @@ public sealed class GameHub : RealtimeHubBase
             return;
         }
 
-        var oldCount =
-            Registry.CountSpectators(gameId);
+        var oldCount = Registry.CountSpectators(gameId);
 
         await Groups.RemoveFromGroupAsync(
             Context.ConnectionId,
             RealtimeGroups.Game(gameId));
 
-        await UpdatePresenceAsync(
-            PresenceStatus.Online);
+        await UpdatePresenceAsync(PresenceStatus.Online);
 
         if (connection.IsSpectator)
         {
-            var newCount =
-                Registry.CountSpectators(gameId);
+            var newCount = Registry.CountSpectators(gameId);
 
             if (newCount < oldCount)
             {
                 await Notifier.SpectatorLeftAsync(
                     new SpectatorLeftEventDto(
                         gameId,
-                        CurrentUserId,
+                        connection.UserId,
                         newCount,
                         Clock.GetUtcNow()));
+
+                await PublishSpectatorCountAsync(
+                    gameId,
+                    Context.ConnectionAborted
+                );
             }
         }
     }
@@ -195,8 +192,7 @@ public sealed class GameHub : RealtimeHubBase
 
         if (connection.IsSpectator)
         {
-            var newCount =
-                Registry.CountSpectators(gameId);
+            var newCount = Registry.CountSpectators(gameId);
 
             if (newCount < oldCount)
             {
@@ -206,6 +202,11 @@ public sealed class GameHub : RealtimeHubBase
                         connection.UserId,
                         newCount,
                         Clock.GetUtcNow()));
+                
+                await PublishSpectatorCountAsync(
+                    gameId,
+                    CancellationToken.None
+                );
             }
 
             return;
@@ -226,5 +227,49 @@ public sealed class GameHub : RealtimeHubBase
                     Clock.GetUtcNow(),
                     ReconnectGracePeriod: true));
         }
+    }
+
+    private async Task PublishSpectatorCountAsync(
+        Guid gameId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var game = await _games.GetByIdAsync(
+            gameId,
+            cancellationToken
+        );
+
+        if (game is null)
+        {
+            return;
+        }
+
+        var room = await _rooms.GetByIdAsync(
+            game.RoomId,
+            cancellationToken
+        );
+
+        if(room is null)
+        {
+            return;
+        }
+
+        var count = Registry.CountSpectators(gameId);
+
+        await Notifier.RoomUpdatedAsync(
+            new RoomUpdatedEventDto(
+                room.Id,
+                room.Status,
+                await _rooms.GetActivePlayerCountAsync(
+                    room.Id,
+                    cancellationToken
+                ),
+                count,
+                game.Id,
+                room.HostUserId,
+                Clock.GetUtcNow()
+            ),
+            cancellationToken
+        );
     }
 }

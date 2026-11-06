@@ -83,6 +83,16 @@ builder.Services.AddSingleton<
 
 builder.Services.AddScoped<RealtimeEventPublisher>();
 
+builder.Services.AddSingleton<ConnectionRegistry>();
+
+builder.Services.AddSingleton<IPresenceReader>(
+    provider => provider.GetRequiredService<ConnectionRegistry>()
+);
+
+builder.Services.AddSingleton<ISpectatorCountReader>(
+    provider => provider.GetRequiredService<ConnectionRegistry>()
+);
+
 var app = builder.Build();
 
 

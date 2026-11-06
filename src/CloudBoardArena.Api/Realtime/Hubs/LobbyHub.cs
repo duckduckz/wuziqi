@@ -86,11 +86,23 @@ public sealed class LobbyHub : RealtimeHubBase
 
     public async Task LeaveRoom(Guid roomId)
     {
+        var connection = Registry.GetConnection(
+            Context.ConnectionId
+        );
+
+        if (connection?.RoomId != roomId)
+        {
+            throw new HubException("you are not subscribed to this room");
+        }
+
         await Groups.RemoveFromGroupAsync(
             Context.ConnectionId,
-            RealtimeGroups.Room(roomId));
+            RealtimeGroups.Room(roomId)
+        );
 
         await UpdatePresenceAsync(
-            PresenceStatus.InLobby);
+            PresenceStatus.InLobby
+        );
+            
     }
 }

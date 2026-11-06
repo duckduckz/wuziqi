@@ -10,6 +10,7 @@ public sealed class GameService : IGameService
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
     private readonly IRealtimeNotifier _notifier;
+    private readonly ISpectatorCountReader _spectatorCounts;
 
     public GameService(
         IGameRepository gameRepository,
@@ -18,7 +19,8 @@ public sealed class GameService : IGameService
         ICurrentUser currentUser,
         IUnitOfWork unitOfWork,
         TimeProvider timeProvider,
-        IRealtimeNotifier notifier)
+        IRealtimeNotifier notifier,
+        ISpectatorCountReader spectatorCounts)
     {
         _gameRepository = gameRepository;
         _roomRepository = roomRepository;
@@ -27,6 +29,7 @@ public sealed class GameService : IGameService
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
         _notifier = notifier;
+        _spectatorCounts = spectatorCounts;
     }
 
     // 1. GET GAME SNAPSHOT
@@ -351,12 +354,15 @@ public sealed class GameService : IGameService
                 new RoomUpdatedEventDto(
                     committed.RoomId,
                     RoomStatus.Finished,
-                    2,
-                    0,
+                    await _roomRepository.GetActivePlayerCountAsync(
+                        committed.RoomId,
+                        CancellationToken.None
+                    ),
+                    _spectatorCounts.GetSpectatorCount(result.GameId),
                     result.GameId,
                     committed.HostUserId,
-                    committed.FinishedAt),
-                CancellationToken.None);
+                    committed.FinishedAt
+                ));
         }
 
         return result;
@@ -473,12 +479,15 @@ public sealed class GameService : IGameService
             new RoomUpdatedEventDto(
                 committed.RoomId,
                 RoomStatus.Finished,
-                2,
-                0,
+                await _roomRepository.GetActivePlayerCountAsync(
+                    committed.RoomId,
+                    CancellationToken.None
+                ),
+                _spectatorCounts.GetSpectatorCount(gameId),
                 gameId,
                 committed.HostUserId,
-                committed.FinishedAt),
-            CancellationToken.None);
+                committed.FinishedAt
+            ));
 
    
         return await GetGameAsync(
