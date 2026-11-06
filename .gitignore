@@ -1,12 +1,34 @@
-/media
-/design_document
-/ui_design_img
 
+# Git
+.git
+.github
+
+# .NET build artifacts
+**/bin
 **/obj
-**/bin/
 
-/.vscode
+# IDE files
+.vs
+.vscode
+.idea
 
-.fake
+# Local environment and secrets
+.env
+.env.*
+**/appsettings.Local.json
+**/appsettings.Secrets.json
+
+# Test and development tools
+tests
+tools
+
+# Frontend build artifacts
+**/node_modules
+**/dist
+
+# Documentation and design assets
+design_document
+ui_design_img
+media
 
 InitialCreate.sql
