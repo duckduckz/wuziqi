@@ -1,34 +1,31 @@
+# .NET build output
+**/bin/
+**/obj/
 
-# Git
-.git
-.github
-
-# .NET build artifacts
-**/bin
-**/obj
-
-# IDE files
-.vs
-.vscode
-.idea
+# IDE
+.vs/
+.vscode/
+.idea/
 
 # Local environment and secrets
 .env
 .env.*
+!.env.example
+
 **/appsettings.Local.json
 **/appsettings.Secrets.json
 
-# Test and development tools
-tests
-tools
+# Frontend generated files
+**/node_modules/
+**/dist/
 
-# Frontend build artifacts
-**/node_modules
-**/dist
-
-# Documentation and design assets
-design_document
-ui_design_img
-media
-
+# Project-local files
+/media/
+/design_document/
+/ui_design_img/
+.fake/
 InitialCreate.sql
+
+# OS
+.DS_Store
+Thumbs.db

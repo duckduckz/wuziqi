@@ -1,0 +1,26 @@
+@'
+.git
+.github
+
+**/bin
+**/obj
+
+.vs
+.vscode
+.idea
+
+.env
+.env.*
+**/appsettings.Local.json
+**/appsettings.Secrets.json
+
+tests
+tools
+
+**/node_modules
+**/dist
+
+design_document
+ui_design_img
+media
+'@ | Set-Content -Path .dockerignore -Encoding Ascii
