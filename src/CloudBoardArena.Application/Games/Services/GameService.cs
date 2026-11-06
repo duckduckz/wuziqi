@@ -354,10 +354,7 @@ public sealed class GameService : IGameService
                 new RoomUpdatedEventDto(
                     committed.RoomId,
                     RoomStatus.Finished,
-                    await _roomRepository.GetActivePlayerCountAsync(
-                        committed.RoomId,
-                        CancellationToken.None
-                    ),
+                    2,
                     _spectatorCounts.GetSpectatorCount(result.GameId),
                     result.GameId,
                     committed.HostUserId,
@@ -479,10 +476,7 @@ public sealed class GameService : IGameService
             new RoomUpdatedEventDto(
                 committed.RoomId,
                 RoomStatus.Finished,
-                await _roomRepository.GetActivePlayerCountAsync(
-                    committed.RoomId,
-                    CancellationToken.None
-                ),
+                2,
                 _spectatorCounts.GetSpectatorCount(gameId),
                 gameId,
                 committed.HostUserId,

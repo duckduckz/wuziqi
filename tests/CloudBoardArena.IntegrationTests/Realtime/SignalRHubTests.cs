@@ -23,7 +23,7 @@ public sealed class SignalRHubTests
     {
         return new HubConnectionBuilder()
             .WithUrl(
-                "http://localhost/hubs/game",
+                "https://localhost/hubs/game",
                 options =>
                 {
                     options.Transports =
