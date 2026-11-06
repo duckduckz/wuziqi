@@ -93,6 +93,20 @@ builder.Services.AddSingleton<ISpectatorCountReader>(
     provider => provider.GetRequiredService<ConnectionRegistry>()
 );
 
+var allowedOrigins = builder.Configuration.GetSection("COrs:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy
+            .WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
+
 var app = builder.Build();
 
 
@@ -171,6 +185,7 @@ app.UseStatusCodePages(async statusCodeContext =>
 
 
 app.UseHttpsRedirection();
+app.UseCors("Frontend");
 
 app.UseAuthentication();
 
