@@ -1,0 +1,137 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Xunit;
+
+namespace CloudBoardArena.IntegrationTests.Infrastructure;
+
+public sealed record TestPlayer(
+    Guid UserId,
+    string AccessToken);
+
+public static class TestApi
+{
+    public static async Task<TestPlayer> RegisterAsync(
+        HttpClient client)
+    {
+        var suffix = Guid.NewGuid()
+            .ToString("N")[..10];
+
+        var username = $"test_{suffix}";
+
+        using var response = await client.PostAsJsonAsync(
+            "/api/auth/register",
+            new
+            {
+                userName = username,
+                email = $"{username}@example.test",
+                password = "Integration123!"
+            });
+
+        Assert.Equal(
+            HttpStatusCode.Created,
+            response.StatusCode);
+
+        using var document = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync());
+
+        var root = document.RootElement;
+
+        return new TestPlayer(
+            root.GetProperty("user")
+                .GetProperty("id")
+                .GetGuid(),
+
+            root.GetProperty("accessToken")
+                .GetString()!);
+    }
+
+    public static async Task<HttpResponseMessage>
+        PostAuthorizedAsync(
+            HttpClient client,
+            string url,
+            string token,
+            object? body = null)
+    {
+        using var request =
+            new HttpRequestMessage(HttpMethod.Post, url);
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer",
+                token);
+
+        if (body is not null)
+        {
+            request.Content = JsonContent.Create(body);
+        }
+
+        return await client.SendAsync(request);
+    }
+
+    public static async Task<HttpResponseMessage>
+        GetAuthorizedAsync(
+            HttpClient client,
+            string url,
+            string token)
+    {
+        using var request =
+            new HttpRequestMessage(HttpMethod.Get, url);
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer",
+                token);
+
+        return await client.SendAsync(request);
+    }
+
+    public static async Task<(Guid RoomId, Guid GameId)>
+        CreateActiveGameAsync(
+            HttpClient client,
+            TestPlayer host,
+            TestPlayer guest)
+    {
+        using var create = await PostAuthorizedAsync(
+            client,
+            "/api/rooms",
+            host.AccessToken,
+            new
+            {
+                name = "Integration match",
+                visibility = 0,
+                allowSpectators = true
+            });
+
+        Assert.Equal(
+            HttpStatusCode.Created,
+            create.StatusCode);
+
+        using var created = JsonDocument.Parse(
+            await create.Content.ReadAsStringAsync());
+
+        var roomId = created.RootElement
+            .GetProperty("id")
+            .GetGuid();
+
+        using var join = await PostAuthorizedAsync(
+            client,
+            $"/api/rooms/{roomId}/join",
+            guest.AccessToken,
+            new { });
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            join.StatusCode);
+
+        using var joined = JsonDocument.Parse(
+            await join.Content.ReadAsStringAsync());
+
+        var gameId = joined.RootElement
+            .GetProperty("gameId")
+            .GetGuid();
+
+        return (roomId, gameId);
+    }
+}

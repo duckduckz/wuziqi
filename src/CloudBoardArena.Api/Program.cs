@@ -238,3 +238,7 @@ static async Task SeedIdentityRolesAsync(
             $"Failed to create Identity role '{role}'. {errors}");
     }
 }
+
+public partial class Program
+{
+}
