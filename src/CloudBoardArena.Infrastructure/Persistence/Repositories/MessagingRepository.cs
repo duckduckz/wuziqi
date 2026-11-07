@@ -117,6 +117,7 @@ public sealed class MessagingRepository : IMessagingRepository
     }
 
 
+
     public async Task<IReadOnlyList<ConversationReadModel>>
         GetConversationsAsync(
             Guid userId,
@@ -124,6 +125,7 @@ public sealed class MessagingRepository : IMessagingRepository
             int take,
             CancellationToken cancellationToken = default)
     {
+        // here find conversations belonging to this user.
         var conversations =
             _dbContext.Conversations
                 .AsNoTracking()
@@ -142,42 +144,84 @@ public sealed class MessagingRepository : IMessagingRepository
                             : conversation.UserAId
                 });
 
+        // join the other users account and profile.
         var query =
             from conversation in conversations
 
             join user in _dbContext.Users.AsNoTracking()
                 on conversation.OtherUserId equals user.Id
 
-            join profile in _dbContext.PlayerProfiles.AsNoTracking()
+            join profile in
+                _dbContext.PlayerProfiles.AsNoTracking()
                 on conversation.OtherUserId equals profile.UserId
                 into profileJoin
 
             from profile in profileJoin.DefaultIfEmpty()
 
+                // most recently active conversations first.
             orderby
                 (conversation.LastMessageAt
-                    ?? conversation.CreatedAt)
-                descending
+                    ?? conversation.CreatedAt) descending,
+                conversation.Id descending
 
             select new ConversationReadModel(
                 conversation.Id,
                 conversation.OtherUserId,
                 user.UserName ?? string.Empty,
-                profile == null ? null : profile.DisplayName,
-                profile == null ? null : profile.AvatarUrl,
+                profile == null
+                    ? string.Empty
+                    : profile.DisplayName,
+                profile == null
+                    ? string.Empty
+                    : profile.AvatarUrl,
                 conversation.CreatedAt,
                 conversation.LastMessageAt,
+
+                // existing unread count calculation.
                 _dbContext.PrivateMessages.Count(
                     message =>
-                        message.ConversationId == conversation.Id
+                        message.ConversationId
+                            == conversation.Id
                         && message.SenderUserId != userId
-                        && message.ReadAt == null));
+                        && message.ReadAt == null))
+            {
+                // to find content of the latest message.
+                LastMessagePreview =
+                    _dbContext.PrivateMessages
+                        .AsNoTracking()
+                        .Where(message =>
+                            message.ConversationId
+                                == conversation.Id)
+                        .OrderByDescending(message =>
+                            message.CreatedAt)
+                        .ThenByDescending(message =>
+                            message.Id)
+                        .Select(message => message.Content)
+                        .FirstOrDefault(),
 
+                // find its sender using the same ordering.
+                LastMessageSenderUserId =
+                    _dbContext.PrivateMessages
+                        .AsNoTracking()
+                        .Where(message =>
+                            message.ConversationId
+                                == conversation.Id)
+                        .OrderByDescending(message =>
+                            message.CreatedAt)
+                        .ThenByDescending(message =>
+                            message.Id)
+                        .Select(message =>
+                            (Guid?)message.SenderUserId)
+                        .FirstOrDefault()
+            };
+
+        // execute the paginated EF Core query.
         return await query
             .Skip(skip)
             .Take(take)
             .ToListAsync(cancellationToken);
     }
+
 
 
     public async Task AddConversationAsync(

@@ -100,6 +100,20 @@ public sealed class MessagingController : ControllerBase
             query.ToPageRequest(), ct));
     }
 
+    [HttpGet("coversations/unread-count")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetUnreadCount(
+        CancellationToken ct
+    )
+    {
+        var count = await _service.GetUnreadCountAsync(ct);
+
+        return Ok(new
+        {
+            unreadCount = count
+        });
+    }
+
     [HttpGet("conversations/{conversationId:guid}/messages")]
     public async Task<ActionResult<IReadOnlyList<PrivateMessageReadModel>>>
         GetPrivateMessages(

@@ -245,6 +245,18 @@ public sealed class MessagingService : IMessagingService
             total);
     }
 
+
+    public Task<int> GetUnreadCountAsync(
+        CancellationToken ct = default)
+    {
+        var userId = GetCurrentUserId();
+
+        return _messages.GetUnreadPrivateMessageCountAsync(
+            userId,
+            ct);
+    }
+
+
     // 7. PRIVATE MESSAGE HISTORY
     public async Task<IReadOnlyList<PrivateMessageReadModel>>
         GetPrivateMessagesAsync(

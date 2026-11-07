@@ -54,4 +54,9 @@ public interface IMessagingService
     Task<int> MarkConversationReadAsync(
         Guid conversationId,
         CancellationToken ct = default);
+
+
+    Task<int> GetUnreadCountAsync(
+        CancellationToken ct = default);
+
 }

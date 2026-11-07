@@ -1,3 +1,5 @@
+using System.Dynamic;
+
 namespace CloudBoardArena.Application.Common.Models.ReadModels;
 
 public sealed record LobbyMessageReadModel(
@@ -38,4 +40,8 @@ public sealed record ConversationReadModel(
     string OtherAvatarUrl,
     DateTimeOffset CreatedAt,
     DateTimeOffset? LastMessageAt,
-    int UnreadCount);
+    int UnreadCount)
+{
+    public string LastMessagePreview { get; init; }
+    public Guid? LastMessageSenderUserId { get; init; }
+}
