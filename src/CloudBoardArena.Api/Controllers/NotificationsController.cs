@@ -57,12 +57,22 @@ public sealed class NotificationsController : ControllerBase
         return NoContent();
     }
 
+
     [HttpPost("read-all")]
     public async Task<IActionResult> MarkAllRead(
         CancellationToken ct)
     {
         var count = await _service.MarkAllReadAsync(ct);
 
-        return Ok(new { markedRead = count });
+        await _events.TryPublishAsync(
+            () => _events.UnreadCountsChangedAsync(
+                _currentUser.UserId),
+            "UnreadCountsChanged");
+
+        return Ok(new
+        {
+            markedRead = count
+        });
     }
+
 }
