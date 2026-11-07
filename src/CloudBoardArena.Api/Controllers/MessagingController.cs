@@ -100,7 +100,7 @@ public sealed class MessagingController : ControllerBase
             query.ToPageRequest(), ct));
     }
 
-    [HttpGet("coversations/unread-count")]
+    [HttpGet("conversations/unread-count")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetUnreadCount(
         CancellationToken ct
