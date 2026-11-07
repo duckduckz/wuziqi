@@ -25,6 +25,11 @@ public interface IAuthService
         CancellationToken cancellationToken = default);
 
 
+    Task LogoutAllAsync(
+        CancellationToken cancellationToken = default);
+
+
+
     Task<AuthUserResult> GetCurrentUserAsync(
         CancellationToken cancellationToken = default);
 }

@@ -108,6 +108,17 @@ public sealed class AuthController : ControllerBase
     }
 
     [Authorize]
+    [HttpPost("logout-all")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> LogoutAll(CancellationToken cancellationToken)
+    {
+        await _authService.LogoutAllAsync(cancellationToken);
+
+        RefreshTokenCookie.Delete(Response);
+        return NoContent();
+    }
+
+    [Authorize]
     [HttpGet("me")]
     public async Task<ActionResult<AuthUserResponse>> Me(CancellationToken cancellationToken)
     {

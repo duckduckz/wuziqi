@@ -443,6 +443,33 @@ public sealed class AuthService : IAuthService
             cancellationToken);
     }
 
+    public async Task LogoutAllAsync(
+        CancellationToken cancellationToken = default
+    )
+    {
+        EnsureAuthenticated();
+        var userId = _currentUser.UserId;
+        var now = _timeProvider.GetUtcNow();
+
+        await _unitOfWork.ExecuteInTransactionAsync(
+            async ct =>
+            {
+                var activeTokens =
+                    await _refreshTokenRepository
+                        .GetActiveByUserAsync(userId, now, ct);
+                
+                foreach (var token in activeTokens)
+                {
+                    token.Revoke(now);
+                }
+
+                await _unitOfWork.SaveChangesAsync(ct);
+            },
+            cancellationToken
+
+        );
+    }
+
 
     public async Task<AuthUserResult> GetCurrentUserAsync(
         CancellationToken cancellationToken = default)
