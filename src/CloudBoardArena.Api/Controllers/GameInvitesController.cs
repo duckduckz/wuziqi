@@ -58,6 +58,25 @@ public sealed class GameInvitesController : ControllerBase
         return Ok(result);
     }
 
+
+    [HttpGet("sent")]
+    [ProducesResponseType(
+        typeof(PagedResult<SentGameInviteReadModel>),
+        StatusCodes.Status200OK)]
+    public async Task<
+        ActionResult<PagedResult<SentGameInviteReadModel>>>
+        Sent(
+            [FromQuery] PageQuery query,
+            CancellationToken ct)
+    {
+        var result = await _service.GetSentAsync(
+            query.ToPageRequest(),
+            ct);
+
+        return Ok(result);
+    }
+
+
     [HttpPost("{inviteId:guid}/decline")]
     public async Task<ActionResult<GameInviteResult>>
         Decline(

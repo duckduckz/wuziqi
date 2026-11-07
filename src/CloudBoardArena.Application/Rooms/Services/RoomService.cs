@@ -357,6 +357,13 @@ public sealed class RoomService : IRoomService
                     authorizedInvitation: false,
                     ct: ct);
 
+                await _gameInviteRepository.CancelPendingForRoomAsync(
+                    roomId,
+                    _timeProvider.GetUtcNow(),
+                    excludeInviteId: null,
+                    ct: ct
+                );
+
                 await _unitOfWork.SaveChangesAsync(ct);
             },
             cancellationToken);
@@ -426,6 +433,13 @@ public sealed class RoomService : IRoomService
 
                             membership.Leave(now);
                             room.Close(now);
+
+                            await _gameInviteRepository.CancelPendingForRoomAsync(
+                                roomId,
+                                now,
+                                excludeInviteId: null,
+                                ct: ct
+                            );
 
                             break;
                         }

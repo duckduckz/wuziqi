@@ -165,6 +165,34 @@ public sealed class InvitationService : IInvitationService
             ct);
     }
 
+
+    public async Task<PagedResult<SentGameInviteReadModel>>
+        GetSentAsync(
+            PageRequest page,
+            CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+
+        var inviterId = GetCurrentUserId();
+
+        var totalCount = await _invites.CountSentAsync(
+            inviterId,
+            ct);
+
+        var items = await _invites.GetSentAsync(
+            inviterId,
+            page.Skip,
+            page.Take,
+            ct);
+
+        return new PagedResult<SentGameInviteReadModel>(
+            items,
+            page.Page,
+            page.PageSize,
+            totalCount);
+    }
+
+
     // 3. ACCEPT INVITATION
     public async Task<AcceptedInviteResult> AcceptAsync(
         Guid inviteId,
@@ -251,6 +279,14 @@ public sealed class InvitationService : IInvitationService
 
                 invite.Accept(now);
 
+                // keep accepted invitation, but all other pending invites for this room are cancelled
+                await _invites.CancelPendingForRoomAsync(
+                    invite.RoomId,
+                    now,
+                    excludeInviteId: invite.Id,
+                    ct: token
+                );
+
                 await _notifications.AddAsync(
                     new Notification(
                         Guid.NewGuid(),
@@ -317,6 +353,17 @@ public sealed class InvitationService : IInvitationService
         return await _unitOfWork.ExecuteInTransactionAsync(
             async token =>
             {
+
+                await _rooms.LockRoomAsync(
+                    participants.RoomId,
+                    token
+                );
+
+                await _invites.LockInviteAsync(
+                    inviteId,
+                    token
+                );
+
                 await _invites.LockInviteAsync(inviteId, token);
 
                 var invite = await GetRequiredInviteAsync(
@@ -364,6 +411,18 @@ public sealed class InvitationService : IInvitationService
                 .ExecuteInTransactionAsync(
                     async token =>
                     {
+                        var participants =
+                            await _invites.GetParticipantsAsync(id, token);
+
+                        if (participants is null)
+                        {
+                            return false;
+                        }
+
+                        await _rooms.LockRoomAsync(
+                            participants.RoomId,
+                            token);
+
                         await _invites.LockInviteAsync(id, token);
 
                         var invite =

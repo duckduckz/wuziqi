@@ -25,3 +25,17 @@ public sealed record GameInviteParticipantsReadModel(
     Guid InviterUserId,
     Guid InviteeUserId,
     Guid RoomId);
+
+
+public sealed record SentGameInviteReadModel(
+    Guid Id,
+    Guid InviteeUserId,
+    string InviteeUsername,
+    string InviteeDisplayName,
+    string InviteeAvatarUrl,
+    Guid RoomId,
+    GameInviteStatus Status,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? ExpiresAt,
+    DateTimeOffset? RespondedAt);
+

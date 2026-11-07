@@ -26,4 +26,10 @@ public interface IInvitationService
     Task<int> ExpireDueAsync(
         int take,
         CancellationToken ct = default);
+
+
+    Task<PagedResult<SentGameInviteReadModel>> GetSentAsync(
+        PageRequest page,
+        CancellationToken ct = default);
+
 }

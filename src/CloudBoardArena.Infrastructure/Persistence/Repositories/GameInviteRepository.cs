@@ -32,11 +32,14 @@ public sealed class GameInviteRepository
         var query =
             from invite in _dbContext.GameInvites.AsNoTracking()
 
+            join room in _dbContext.Rooms.AsNoTracking()
+                on invite.RoomId equals room.Id
+
             where
-                invite.InviteeUserId == inviteeUserId
+                room.Status == RoomStatus.Waiting
+                && invite.InviteeUserId == inviteeUserId
                 && invite.Status == GameInviteStatus.Pending
-                &&
-                (
+                && (
                     invite.ExpiresAt == null
                     || invite.ExpiresAt > now
                 )
@@ -179,6 +182,92 @@ public sealed class GameInviteRepository
                 cancellationToken);
     }
 
+
+    public Task<long> CountSentAsync(
+        Guid inviterUserId,
+        CancellationToken ct = default)
+    {
+        return _dbContext.GameInvites
+            .AsNoTracking()
+            .LongCountAsync(
+                invite => invite.InviterUserId == inviterUserId,
+                ct);
+    }
+
+    public async Task<IReadOnlyList<SentGameInviteReadModel>>
+        GetSentAsync(
+            Guid inviterUserId,
+            int skip,
+            int take,
+            CancellationToken ct = default)
+    {
+        var query =
+            from invite in _dbContext.GameInvites.AsNoTracking()
+
+            where invite.InviterUserId == inviterUserId
+
+            join user in _dbContext.Users.AsNoTracking()
+                on invite.InviteeUserId equals user.Id
+
+            join profile in
+                _dbContext.PlayerProfiles.AsNoTracking()
+                on invite.InviteeUserId equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            orderby invite.CreatedAt descending,
+                invite.Id descending
+
+            select new SentGameInviteReadModel(
+                invite.Id,
+                invite.InviteeUserId,
+                user.UserName ?? string.Empty,
+                profile == null ? null : profile.DisplayName,
+                profile == null ? null : profile.AvatarUrl,
+                invite.RoomId,
+                invite.Status,
+                invite.CreatedAt,
+                invite.ExpiresAt,
+                invite.RespondedAt);
+
+        return await query
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(ct);
+    }
+
+    public Task<int> CancelPendingForRoomAsync(
+        Guid roomId,
+        DateTimeOffset now,
+        Guid? excludeInviteId = null,
+        CancellationToken ct = default)
+    {
+        // called inside an existing transaction.
+        if (_dbContext.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException(
+                "Cancelling room invitations requires a transaction.");
+        }
+
+        return _dbContext.GameInvites
+            .Where(invite =>
+                invite.RoomId == roomId
+                && invite.Status == GameInviteStatus.Pending
+                && (
+                    !excludeInviteId.HasValue
+                    || invite.Id != excludeInviteId.Value
+                ))
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(
+                        invite => invite.Status,
+                        GameInviteStatus.Cancelled)
+                    .SetProperty(
+                        invite => invite.RespondedAt,
+                        (DateTimeOffset?)now),
+                ct);
+    }
 
 
     public async Task AddAsync(

@@ -42,4 +42,22 @@ public interface IGameInviteRepository
         Guid inviteeUserId,
         DateTimeOffset now,
         CancellationToken cancellationToken = default);
+
+
+    Task<long> CountSentAsync(
+        Guid inviterUserId,
+        CancellationToken ct = default);
+
+    Task<IReadOnlyList<SentGameInviteReadModel>> GetSentAsync(
+        Guid inviterUserId,
+        int skip,
+        int take,
+        CancellationToken ct = default);
+
+    Task<int> CancelPendingForRoomAsync(
+        Guid roomId,
+        DateTimeOffset now,
+        Guid? excludeInviteId = null,
+        CancellationToken ct = default);
+
 }
