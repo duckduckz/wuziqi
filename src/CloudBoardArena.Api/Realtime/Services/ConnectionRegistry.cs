@@ -12,7 +12,8 @@ public sealed record ConnectionExit(
     bool IsFullyOffline,
     PresenceSnapshot NewPresence);
 
-public sealed class ConnectionRegistry : IPresenceReader, ISpectatorCountReader
+public sealed class ConnectionRegistry : 
+    IPresenceReader, ISpectatorCountReader, IGameSpectatorReader
 {
     private readonly object _sync = new();
 
@@ -257,6 +258,17 @@ public sealed class ConnectionRegistry : IPresenceReader, ISpectatorCountReader
             }
 
             return connectionIds;
+        }
+    }
+
+    public bool IsSpectating(Guid userId, Guid gameId)
+    {
+        lock (_sync)
+        {
+            return _connections.Values.Any(connection =>
+                connection.UserId == userId
+                && connection.GameId == gameId
+                && connection.IsSpectator);
         }
     }
 }

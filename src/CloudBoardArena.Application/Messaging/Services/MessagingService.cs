@@ -12,6 +12,7 @@ public sealed class MessagingService : IMessagingService
     private readonly ICurrentUser _currentUser;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _clock;
+    private readonly IGameSpectatorReader _spectatorReader;
 
     public MessagingService(
         IMessagingRepository messages,
@@ -23,7 +24,8 @@ public sealed class MessagingService : IMessagingService
         IPlayerRepository players,
         ICurrentUser currentUser,
         IUnitOfWork unitOfWork,
-        TimeProvider clock)
+        TimeProvider clock,
+        IGameSpectatorReader spectatorReader)
     {
         _messages = messages;
         _games = games;
@@ -35,6 +37,7 @@ public sealed class MessagingService : IMessagingService
         _currentUser = currentUser;
         _unitOfWork = unitOfWork;
         _clock = clock;
+        _spectatorReader = spectatorReader;
     }
 
     // 1. LOBBY HISTORY
@@ -483,13 +486,16 @@ public sealed class MessagingService : IMessagingService
 
         var canSpectate =
             room.Visibility == RoomVisibility.Public
-            && room.AllowSpectators;
+            && room.AllowSpectators
+            && _spectatorReader.IsSpectating(
+                userId,
+                gameId);
 
         if (!isPlayer && !canSpectate)
         {
             throw AppException.Forbidden(
                 ErrorCodes.NotAllowedToSpectate,
-                "You cannot access this game chat.");
+                "Join the game as a spectator before accessing its chat.");
         }
 
         if (requireActive

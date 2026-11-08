@@ -77,6 +77,10 @@ builder.Services.AddSingleton<IPresenceReader>(
     provider =>
         provider.GetRequiredService<ConnectionRegistry>());
 
+builder.Services.AddSingleton<IGameSpectatorReader>(
+    provider =>
+        provider.GetRequiredService<ConnectionRegistry>());
+
 builder.Services.AddSingleton<
     IRealtimeNotifier,
     SignalRRealtimeNotifier>();
