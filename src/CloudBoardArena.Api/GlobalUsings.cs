@@ -51,6 +51,7 @@ global using CloudBoardArena.Api.Contracts.Reports;
 global using CloudBoardArena.Application.Common.Models;
 global using CloudBoardArena.Api.Realtime.Services;
 global using CloudBoardArena.Api.Realtime.Hubs;
+global using CloudBoardArena.Api.Security;
 
 
 

@@ -189,7 +189,7 @@ app.UseStatusCodePages(async statusCodeContext =>
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseCors("Frontend");
-
+app.UseMiddleware<CookieOriginGuardMiddleware>();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
