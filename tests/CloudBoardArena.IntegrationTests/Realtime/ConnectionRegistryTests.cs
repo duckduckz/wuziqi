@@ -150,4 +150,87 @@ public sealed class ConnectionRegistryTests
                 userId,
                 gameId));
     }
+
+    [Fact]
+    public async Task OnlinePlayers_AreUniqueAcrossConnections()
+    {
+        var registry = new ConnectionRegistry(
+            TimeProvider.System);
+
+        var alice = Guid.NewGuid();
+        var bob = Guid.NewGuid();
+
+        registry.Connect("alice-tab-1", alice);
+        registry.Connect("alice-tab-2", alice);
+        registry.Connect("bob-tab-1", bob);
+
+        var online = await registry.GetOnlineUserIdsAsync();
+
+        Assert.Equal(2, online.Count);
+        Assert.Contains(alice, online);
+        Assert.Contains(bob, online);
+
+        registry.Disconnect("alice-tab-1");
+
+        online = await registry.GetOnlineUserIdsAsync();
+
+        Assert.Contains(alice, online);
+
+        registry.Disconnect("alice-tab-2");
+
+        online = await registry.GetOnlineUserIdsAsync();
+
+        Assert.DoesNotContain(alice, online);
+        Assert.Contains(bob, online);
+    }
+
+    [Fact]
+    public void SpectatorAuthorization_RequiresActiveConnection()
+    {
+        var registry = new ConnectionRegistry(
+            TimeProvider.System);
+
+        var userId = Guid.NewGuid();
+        var gameId = Guid.NewGuid();
+
+        registry.Connect("tab-1", userId);
+        registry.Connect("tab-2", userId);
+
+        Assert.False(
+            registry.IsSpectating(userId, gameId));
+
+        registry.SetLocation(
+            "tab-1",
+            PresenceStatus.InRoom,
+            gameId,
+            isSpectator: true);
+
+        registry.SetLocation(
+            "tab-2",
+            PresenceStatus.InRoom,
+            gameId,
+            isSpectator: true);
+
+        Assert.True(
+            registry.IsSpectating(userId, gameId));
+
+        Assert.Equal(
+            1,
+            registry.CountSpectators(gameId));
+
+        registry.Disconnect("tab-1");
+
+        // still spectating in tab 2.
+        Assert.True(
+            registry.IsSpectating(userId, gameId));
+
+        registry.Disconnect("tab-2");
+
+        Assert.False(
+            registry.IsSpectating(userId, gameId));
+
+        Assert.Equal(
+            0,
+            registry.CountSpectators(gameId));
+    }
 }
