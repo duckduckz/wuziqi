@@ -193,6 +193,23 @@ public sealed class ConnectionRegistry : IPresenceReader, ISpectatorCountReader
         }
     }
 
+    public Task<IReadOnlyList<Guid>> GetOnlineUserIdsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        lock (_sync)
+        {
+            IReadOnlyList<Guid> userIds =
+                _connections.Values
+                    .Select(connection => connection.UserId)
+                    .Distinct()
+                    .ToArray();
+
+            return Task.FromResult(userIds);
+        }
+    }
+
     private PresenceSnapshot GetSnapshot(Guid userId)
     {
         // enums numeric order matches presence priority: Playing > InRoom > InLobby > Online > Offline.

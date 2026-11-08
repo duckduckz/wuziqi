@@ -47,3 +47,14 @@ public sealed record PlayerActivityReadModel(
     RoomVisibility RoomVisibility,
     bool AllowSpectators,
     Guid? ActiveGameId);
+
+public sealed record OnlinePlayerReadModel(
+    Guid UserId,
+    string Username,
+    string DisplayName,
+    string AvatarUrl
+)
+{
+    public PresenceStatus PresenceStatus { get; init; }
+        = PresenceStatus.Online;
+}

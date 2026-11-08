@@ -134,4 +134,25 @@ public sealed class PlayersController : ControllerBase
 
         return Ok(result);
     }
+
+    [Authorize]
+    [HttpGet("online")]
+    [ProducesResponseType(
+        typeof(PagedResult<OnlinePlayerReadModel>),
+        StatusCodes.Status200OK)]
+    public async Task<
+        ActionResult<PagedResult<OnlinePlayerReadModel>>>
+        GetOnlinePlayers(
+            [FromQuery] PageQuery query,
+            [FromQuery] bool friendsOnly,
+            CancellationToken cancellationToken)
+    {
+        var result =
+            await _playerService.GetOnlinePlayersAsync(
+                query.ToPageRequest(),
+                friendsOnly,
+                cancellationToken);
+
+        return Ok(result);
+    }
 }

@@ -13,4 +13,8 @@ public interface IPresenceReader
         IEnumerable<Guid> userIds,
         CancellationToken cancellationToken = default
     );
+
+    Task<IReadOnlyList<Guid>> GetOnlineUserIdsAsync(
+        CancellationToken cancellationToken = default);
 }
+

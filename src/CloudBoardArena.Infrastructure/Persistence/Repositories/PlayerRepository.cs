@@ -367,4 +367,53 @@ public sealed class PlayerRepository : IPlayerRepository
             activity => activity.UserId,
             activity => activity);
     }
+
+    public Task<long> CountOnlinePlayersAsync(
+        IReadOnlyCollection<Guid> onlineUserIds,
+        CancellationToken cancellationToken = default)
+    {
+        var ids = onlineUserIds.ToArray();
+
+        return _dbContext.Users
+            .AsNoTracking()
+            .LongCountAsync(
+                user => ids.Contains(user.Id),
+                cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<OnlinePlayerReadModel>>
+        GetOnlinePlayersAsync(
+            IReadOnlyCollection<Guid> onlineUserIds,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default)
+    {
+        var ids = onlineUserIds.ToArray();
+
+        var query =
+            from user in _dbContext.Users.AsNoTracking()
+
+            where ids.Contains(user.Id)
+
+            join profile in
+                _dbContext.PlayerProfiles.AsNoTracking()
+                on user.Id equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            orderby user.UserName, user.Id
+
+            select new OnlinePlayerReadModel(
+                user.Id,
+                user.UserName ?? string.Empty,
+                profile == null ? null : profile.DisplayName,
+                profile == null ? null : profile.AvatarUrl);
+
+        return await query
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+
 }

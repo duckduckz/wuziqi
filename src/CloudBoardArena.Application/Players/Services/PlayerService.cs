@@ -7,6 +7,8 @@ public sealed class PlayerService : IPlayerService
     private readonly ICurrentUser _currentUser;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
+    private readonly IPresenceReader _presenceReader;
+    private readonly ISocialRepository _socialRepository;
 
 
     public PlayerService(
@@ -14,13 +16,17 @@ public sealed class PlayerService : IPlayerService
         IIdentityService identityService,
         ICurrentUser currentUser,
         IUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IPresenceReader presenceReader,
+        ISocialRepository socialRepository)
     {
         _playerRepository = playerRepository;
         _identityService = identityService;
         _currentUser = currentUser;
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
+        _presenceReader = presenceReader;
+        _socialRepository = socialRepository;
     }
 
 
@@ -128,7 +134,6 @@ public sealed class PlayerService : IPlayerService
 
 
         // in here null means keep existing value.
-        // empty string means clear the field.
         profile.Update(
             command.DisplayName ?? profile.DisplayName,
             command.Bio ?? profile.Bio,
@@ -287,7 +292,7 @@ public sealed class PlayerService : IPlayerService
             page.Take,
             cancellationToken);
 
-        
+
         var activities =
             await _playerRepository.GetPlayerActivitiesAsync(
                 items.Select(item => item.UserId).ToArray(),
@@ -335,14 +340,14 @@ public sealed class PlayerService : IPlayerService
         PlayerActivityReadModel activity,
         Guid playerUserId)
     {
-    
+
         if (_currentUser.IsAuthenticated
             && _currentUser.UserId == playerUserId)
         {
             return true;
         }
 
-       
+
         return activity.RoomVisibility == RoomVisibility.Public
             && activity.AllowSpectators;
     }
@@ -396,7 +401,6 @@ public sealed class PlayerService : IPlayerService
         if (profile is null || stats is null || rating is null)
         {
             // registration create all three records.
-            // missing record means inconsistent stored data.
             throw new InvalidOperationException(
                 "Player profile, statistics or rating record is missing.");
         }
@@ -418,5 +422,84 @@ public sealed class PlayerService : IPlayerService
             Math.Round(
                 stats.GetWinRate() * 100,
                 2));
+    }
+
+    public async Task<PagedResult<OnlinePlayerReadModel>>
+        GetOnlinePlayersAsync(
+            PageRequest page,
+            bool friendsOnly,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+
+        var currentUserId = GetAuthenticatedUserId();
+
+        var connectedIds =
+            await _presenceReader.GetOnlineUserIdsAsync(
+                cancellationToken);
+
+        var onlineIds = connectedIds
+            .Where(id => id != currentUserId)
+            .Distinct()
+            .ToArray();
+
+        if (friendsOnly)
+        {
+            var friends = await _socialRepository.GetFriendsAsync(
+                currentUserId,
+                cancellationToken);
+
+            var friendIds = friends
+                .Select(friend => friend.UserId)
+                .ToHashSet();
+
+            onlineIds = onlineIds
+                .Where(friendIds.Contains)
+                .ToArray();
+        }
+
+        if (onlineIds.Length == 0)
+        {
+            return new PagedResult<OnlinePlayerReadModel>(
+                Array.Empty<OnlinePlayerReadModel>(),
+                page.Page,
+                page.PageSize,
+                0);
+        }
+
+        var totalCount =
+            await _playerRepository.CountOnlinePlayersAsync(
+                onlineIds,
+                cancellationToken);
+
+        var players =
+            await _playerRepository.GetOnlinePlayersAsync(
+                onlineIds,
+                page.Skip,
+                page.Take,
+                cancellationToken);
+
+        var statuses = await _presenceReader.GetStatusesAsync(
+            players.Select(player => player.UserId),
+            cancellationToken);
+
+        var items = players.Select(player =>
+        {
+            statuses.TryGetValue(
+                player.UserId,
+                out var presence);
+
+            return player with
+            {
+                PresenceStatus =
+                    presence?.Status ?? PresenceStatus.Offline
+            };
+        }).ToArray();
+
+        return new PagedResult<OnlinePlayerReadModel>(
+            items,
+            page.Page,
+            page.PageSize,
+            totalCount);
     }
 }

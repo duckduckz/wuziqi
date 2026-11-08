@@ -67,4 +67,17 @@ public interface IPlayerRepository
         GetPlayerActivitiesAsync(
             IReadOnlyCollection<Guid> userIds,
             CancellationToken cancellationToken = default);
+
+    Task<long> CountOnlinePlayersAsync(
+        IReadOnlyCollection<Guid> onlineUserIds,
+        CancellationToken cancellationToken = default);
+        
+
+    Task<IReadOnlyList<OnlinePlayerReadModel>>
+        GetOnlinePlayersAsync(
+            IReadOnlyCollection<Guid> onlineUserIds,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default
+        );
 }

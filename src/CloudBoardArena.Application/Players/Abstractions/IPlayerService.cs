@@ -37,4 +37,10 @@ public interface IPlayerService
             string searchTerm,
             PageRequest page,
             CancellationToken cancellationToken = default);
+
+    Task<PagedResult<OnlinePlayerReadModel>>
+        GetOnlinePlayersAsync(
+            PageRequest page,
+            bool friendsOnly,
+            CancellationToken cancellationToken = default);
 }

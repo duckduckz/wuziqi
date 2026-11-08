@@ -8,6 +8,7 @@ public sealed class SocialService : ISocialService
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUser _currentUser;
     private readonly TimeProvider _timeProvider;
+    private readonly IPresenceReader _presenceReader;
 
 
     public SocialService(
@@ -16,7 +17,8 @@ public sealed class SocialService : ISocialService
         INotificationRepository notificationRepository,
         IUnitOfWork unitOfWork,
         ICurrentUser currentUser,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IPresenceReader presenceReader)
     {
         _socialRepository = socialRepository;
         _identityService = identityService;
@@ -24,15 +26,46 @@ public sealed class SocialService : ISocialService
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
         _timeProvider = timeProvider;
+        _presenceReader = presenceReader;
     }
 
 
-    public Task<IReadOnlyList<FriendReadModel>> GetFriendsAsync(
-        CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<FriendReadModel>>
+        GetFriendsAsync(
+            CancellationToken cancellationToken = default)
     {
-        return _socialRepository.GetFriendsAsync(
-            GetCurrentUserId(),
+        var userId = GetCurrentUserId();
+
+        // get friendship data from PostgreSQL.
+        var friends = await _socialRepository.GetFriendsAsync(
+            userId,
             cancellationToken);
+
+        if (friends.Count == 0)
+        {
+            return Array.Empty<FriendReadModel>();
+        }
+
+        // presence from the realtime registry.
+        var statuses = await _presenceReader.GetStatusesAsync(
+            friends.Select(friend => friend.UserId),
+            cancellationToken);
+
+        // combine both sources into API read models.
+        return friends.Select(friend =>
+        {
+            statuses.TryGetValue(
+                friend.UserId,
+                out var presence);
+
+            return friend with
+            {
+                PresenceStatus =
+                    presence?.Status ?? PresenceStatus.Offline,
+
+                LastSeenAt = presence?.LastSeenAt
+            };
+        }).ToArray();
     }
 
 
