@@ -122,4 +122,16 @@ public abstract class RealtimeHubBase : Hub
             Console.Error.WriteLine(ex);
         }
     }
+
+    protected void RequireHubCallBudget()
+    {
+        RequireHubCallBudget();
+        if (!Registry.TryConsumeHubCall(
+            Context.ConnectionId))
+        {
+            throw new HubException(
+                "Too many realtime subscription calls. "
+                + "Please retry shortly.");
+        }
+    }
 }

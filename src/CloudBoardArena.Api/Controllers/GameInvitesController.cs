@@ -17,6 +17,7 @@ public sealed class GameInvitesController : ControllerBase
     }
 
     [HttpPost]
+    [EnableRateLimiting(RateLimitPolicies.Invites)]
     public async Task<ActionResult<GameInviteResult>>
         Send(
             [FromBody] SendGameInviteRequest request,

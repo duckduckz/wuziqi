@@ -34,7 +34,6 @@ builder.Services
     });
 
 
-// OpenAPI + Scalar
 builder.Services.AddOpenApi();
 
 
@@ -106,6 +105,9 @@ builder.Services.AddCors(options =>
             .AllowCredentials();
     });
 });
+
+builder.Services.AddApiRateLimiting(
+    builder.Configuration);
 
 var app = builder.Build();
 
@@ -185,11 +187,13 @@ app.UseStatusCodePages(async statusCodeContext =>
 
 
 app.UseHttpsRedirection();
+app.UseRouting();
 app.UseCors("Frontend");
 
 app.UseAuthentication();
-
+app.UseRateLimiter();
 app.UseAuthorization();
+
 
 app.MapHub<PresenceHub>("/hubs/presence");
 app.MapHub<LobbyHub>("/hubs/lobby");

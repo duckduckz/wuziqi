@@ -1,9 +1,3 @@
-using CloudBoardArena.Api.Contracts.Authentication;
-using CloudBoardArena.Application.Authentication.Abstractions;
-using CloudBoardArena.Application.Authentication.Models;
-using CloudBoardArena.Application.Authentication.Services;
-using Microsoft.AspNetCore.Authorization;
-
 namespace CloudBoardArena.Api.Controllers;
 
 [ApiController]
@@ -19,6 +13,7 @@ public sealed class AuthController : ControllerBase
 
     [AllowAnonymous]
     [HttpPost("register")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
     public async Task<ActionResult<AuthResponse>> Register(
         RegisterRequest request,
         CancellationToken cancellationToken
@@ -48,6 +43,7 @@ public sealed class AuthController : ControllerBase
 
     [AllowAnonymous]
     [HttpPost("login")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
     public async Task<ActionResult<AuthResponse>> Login(
         LoginRequest request,
         CancellationToken cancellationToken)
@@ -72,6 +68,7 @@ public sealed class AuthController : ControllerBase
 
     [AllowAnonymous]
     [HttpPost("refresh")]
+    [EnableRateLimiting(RateLimitPolicies.Refresh)]
     public async Task<ActionResult<AuthResponse>> Refresh(CancellationToken cancellationToken)
     {
         Request.Cookies.TryGetValue(

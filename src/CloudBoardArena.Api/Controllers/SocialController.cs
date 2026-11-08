@@ -65,6 +65,7 @@ public sealed class SocialController : ControllerBase
 
     // POST /api/social/friend-requests
     [HttpPost("friend-requests")]
+    [EnableRateLimiting(RateLimitPolicies.Social)]
     public async Task<ActionResult<FriendRequestResult>>
         SendRequest(
             [FromBody] SendFriendRequestRequest request,

@@ -10,7 +10,7 @@ using Npgsql;
 
 namespace CloudBoardArena.IntegrationTests.Infrastructure;
 
-public sealed class CbaWebFactory
+public class CbaWebFactory
     : WebApplicationFactory<Program>
 {
     private readonly string _connectionString;
@@ -68,6 +68,8 @@ public sealed class CbaWebFactory
         db.Database.Migrate();
     }
 
+    protected virtual int TestAuthRequestsPerMinute => 10000;
+
     // =====================================================
     // IMPORTANT: CONFIGURATION BEFORE PROGRAM STARTUP
     // =====================================================
@@ -102,7 +104,16 @@ public sealed class CbaWebFactory
                         = "1",
 
                     ["Cors:AllowedOrigins:0"]
-                        = "http://localhost:5173"
+                        = "http://localhost:5173",
+                        
+                    ["RateLimits:GeneralRequestsPerMinute"] = "10000",
+                    ["RateLimits:AuthRequestsPerMinute"] =
+    TestAuthRequestsPerMinute.ToString(),
+                    ["RateLimits:RefreshRequestsPerMinute"] = "10000",
+                    ["RateLimits:ChatRequestsPerTenSeconds"] = "10000",
+                    ["RateLimits:DirectMessagesPerThirtySeconds"] = "10000",
+                    ["RateLimits:SocialRequestsPerMinute"] = "10000",
+                    ["RateLimits:InvitesPerMinute"] = "10000"
                 });
         });
 

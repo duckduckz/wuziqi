@@ -32,6 +32,7 @@ public sealed class MessagingController : ControllerBase
     }
 
     [HttpPost("messages/lobby")]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(RateLimitPolicies.Chat)]
     public async Task<ActionResult<LobbyMessageReadModel>>
         SendLobby(
             [FromBody] SendLobbyMessageRequest request,
@@ -61,6 +62,7 @@ public sealed class MessagingController : ControllerBase
     }
 
     [HttpPost("games/{gameId:guid}/chat")]
+    [EnableRateLimiting(RateLimitPolicies.Chat)]
     public async Task<ActionResult<GameMessageReadModel>>
         SendGameChat(
             Guid gameId,

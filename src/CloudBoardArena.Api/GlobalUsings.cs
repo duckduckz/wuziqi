@@ -64,3 +64,7 @@ global using FluentValidation;
 global using Microsoft.AspNetCore.Mvc.Filters;
 global using Microsoft.AspNetCore.Mvc.ModelBinding;
 global using Microsoft.AspNetCore.SignalR;
+global using System.Globalization;
+global using System.Threading.RateLimiting;
+global using CloudBoardArena.Api.Extensions;
+global using Microsoft.AspNetCore.RateLimiting;

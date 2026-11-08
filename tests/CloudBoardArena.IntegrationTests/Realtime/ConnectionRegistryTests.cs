@@ -233,4 +233,30 @@ public sealed class ConnectionRegistryTests
             0,
             registry.CountSpectators(gameId));
     }
+
+    [Fact]
+    public void RepeatedHubCalls_AreLimited()
+    {
+        var registry = new ConnectionRegistry(
+            TimeProvider.System);
+
+        var userId = Guid.NewGuid();
+
+        registry.Connect("rate-test", userId);
+
+        for (var i = 0; i < 8; i++)
+        {
+            Assert.True(
+                registry.TryConsumeHubCall("rate-test"));
+        }
+
+        // 9th call within the same window is rejected.
+        Assert.False(
+            registry.TryConsumeHubCall("rate-test"));
+
+        registry.Disconnect("rate-test");
+
+        Assert.False(
+            registry.TryConsumeHubCall("rate-test"));
+    }
 }

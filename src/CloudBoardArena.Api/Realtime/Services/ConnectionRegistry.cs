@@ -28,6 +28,9 @@ public sealed class ConnectionRegistry :
 
     private readonly TimeProvider _clock;
 
+    private readonly Dictionary<string, Queue<DateTimeOffset>>
+        _hubCalls = new();
+
     public ConnectionRegistry(TimeProvider clock)
     {
         _clock = clock;
@@ -88,6 +91,8 @@ public sealed class ConnectionRegistry :
 
     public ConnectionExit? Disconnect(string connectionId)
     {
+
+
         lock (_sync)
         {
             if (!_connections.Remove(
@@ -95,6 +100,8 @@ public sealed class ConnectionRegistry :
             {
                 return null;
             }
+
+            _hubCalls.Remove(connectionId);
 
             var stillOnline = _connections.Values.Any(
                 x => x.UserId == removed.UserId);
@@ -269,6 +276,45 @@ public sealed class ConnectionRegistry :
                 connection.UserId == userId
                 && connection.GameId == gameId
                 && connection.IsSpectator);
+        }
+    }
+
+    public bool TryConsumeHubCall(string connectionId)
+    {
+        lock (_sync)
+        {
+            if (!_connections.ContainsKey(connectionId))
+            {
+                return false;
+            }
+
+            var now = _clock.GetUtcNow();
+
+            if (!_hubCalls.TryGetValue(
+                connectionId,
+                out var calls))
+            {
+                calls = new Queue<DateTimeOffset>();
+
+                _hubCalls[connectionId] = calls;
+            }
+
+            // remove calls older than 10 seconds.
+            while (calls.Count > 0
+                && now - calls.Peek()
+                    >= TimeSpan.FromSeconds(10))
+            {
+                calls.Dequeue();
+            }
+
+            if (calls.Count >= 8)
+            {
+                return false;
+            }
+
+            calls.Enqueue(now);
+
+            return true;
         }
     }
 }
