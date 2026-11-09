@@ -173,4 +173,73 @@ public sealed class GameLifecycleTests
             await db.Games.CountAsync(
                 game => game.RoomId == roomId));
     }
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task ConcurrentResign_OnlySettlesGameOnce()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var alice = await TestApi.RegisterAsync(client);
+        var bob = await TestApi.RegisterAsync(client);
+
+        var (_, gameId) = await TestApi.CreateActiveGameAsync(
+            client, alice, bob);
+
+        // bob sends two resignation requests concurrently.
+        var responses = await Task.WhenAll(
+            TestApi.PostAuthorizedAsync(
+                client,
+                $"/api/games/{gameId}/resign",
+                bob.AccessToken),
+
+            TestApi.PostAuthorizedAsync(
+                client,
+                $"/api/games/{gameId}/resign",
+                bob.AccessToken));
+
+        try
+        {
+            Assert.Single(
+                responses,
+                result => result.StatusCode == HttpStatusCode.OK);
+
+            Assert.Single(
+                responses,
+                result => result.StatusCode == HttpStatusCode.Conflict);
+        }
+        finally
+        {
+            foreach (var response in responses)
+            {
+                response.Dispose();
+            }
+        }
+
+        // statistics and Elo will updated once only.
+        using var aliceResponse = await client.GetAsync(
+            $"/api/players/{alice.UserId}/stats");
+
+        using var bobResponse = await client.GetAsync(
+            $"/api/players/{bob.UserId}/stats");
+
+        var aliceStats = await TestApi.ReadJsonAsync(aliceResponse);
+        var bobStats = await TestApi.ReadJsonAsync(bobResponse);
+
+        Assert.Equal(
+            1,
+            aliceStats.GetProperty("gamesPlayed").GetInt32());
+
+        Assert.Equal(
+            1,
+            bobStats.GetProperty("gamesPlayed").GetInt32());
+
+        Assert.Equal(
+            1216,
+            aliceStats.GetProperty("rating").GetInt32());
+
+        Assert.Equal(
+            1184,
+            bobStats.GetProperty("rating").GetInt32());
+    }
 }
