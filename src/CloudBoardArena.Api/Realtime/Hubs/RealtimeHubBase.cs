@@ -125,7 +125,6 @@ public abstract class RealtimeHubBase : Hub
 
     protected void RequireHubCallBudget()
     {
-        RequireHubCallBudget();
         if (!Registry.TryConsumeHubCall(
             Context.ConnectionId))
         {
