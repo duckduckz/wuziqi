@@ -1,6 +1,7 @@
 global using System.Security.Claims;
 
 global using CloudBoardArena.Infrastructure;
+global using CloudBoardArena.Infrastructure.Persistence;
 
 global using CloudBoardArena.Application.Common.Abstractions;
 global using CloudBoardArena.Application.Authentication;
@@ -52,6 +53,7 @@ global using CloudBoardArena.Application.Common.Models;
 global using CloudBoardArena.Api.Realtime.Services;
 global using CloudBoardArena.Api.Realtime.Hubs;
 global using CloudBoardArena.Api.Security;
+global using CloudBoardArena.Api.Extensions;
 
 
 
@@ -59,6 +61,10 @@ global using Scalar.AspNetCore;
 global using Microsoft.AspNetCore.Mvc;
 global using Microsoft.AspNetCore.Authorization;
 global using Microsoft.AspNetCore.WebUtilities;
+global using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+global using Microsoft.AspNetCore.RateLimiting;
+global using Microsoft.OpenTelemetry;
+
 global using Microsoft.EntityFrameworkCore;
 global using Npgsql;
 global using FluentValidation;
@@ -67,5 +73,7 @@ global using Microsoft.AspNetCore.Mvc.ModelBinding;
 global using Microsoft.AspNetCore.SignalR;
 global using System.Globalization;
 global using System.Threading.RateLimiting;
-global using CloudBoardArena.Api.Extensions;
-global using Microsoft.AspNetCore.RateLimiting;
+global using System.Diagnostics;
+
+global using Microsoft.Extensions.Diagnostics.HealthChecks;
+

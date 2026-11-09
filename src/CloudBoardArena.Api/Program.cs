@@ -1,5 +1,27 @@
 var builder = WebApplication.CreateBuilder(args);
 
+var applicationInsightsConnection =
+    builder.Configuration[
+        "APPLICATIONINSIGHTS_CONNECTION_STRING"];
+
+if (!string.IsNullOrWhiteSpace(
+        applicationInsightsConnection))
+{
+    builder.UseMicrosoftOpenTelemetry(options =>
+    {
+        options.Exporters = ExportTarget.AzureMonitor;
+
+        options.AzureMonitor.ConnectionString =
+            applicationInsightsConnection;
+    });
+}
+
+builder.Logging.AddSimpleConsole(options =>
+{
+    options.IncludeScopes = true;
+    options.SingleLine = true;
+    options.TimestampFormat = "yyyy-MM-dd HH:mm:ss ";
+});
 
 // Controllers and global request validation
 builder.Services
@@ -102,12 +124,15 @@ builder.Services.AddCors(options =>
             .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()
-            .AllowCredentials();
+            .AllowCredentials()
+            .WithExposedHeaders("X-Correlation-ID");
     });
 });
 
 builder.Services.AddApiRateLimiting(
     builder.Configuration);
+
+builder.Services.AddApiHealthChecks();
 
 var app = builder.Build();
 
@@ -129,6 +154,7 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+app.UseMiddleware<RequestCorrelationMiddleware>();
 
 // Handle unexpected exceptions and application errors
 app.UseMiddleware<ApiExceptionMiddleware>();
@@ -200,6 +226,7 @@ app.MapHub<LobbyHub>("/hubs/lobby");
 app.MapHub<GameHub>("/hubs/game");
 app.MapHub<UserHub>("/hubs/user");
 app.MapControllers();
+app.MapApiHealthChecks();
 
 
 app.Run();

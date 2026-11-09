@@ -41,6 +41,7 @@ global using CloudBoardArena.Domain.Player;
 global using CloudBoardArena.Domain.Identity;
 
 global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.Logging;
 
 
 
