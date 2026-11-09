@@ -1,11 +1,3 @@
-using System.Net;
-using System.Net.Http.Json;
-using CloudBoardArena.IntegrationTests.Infrastructure;
-using CloudBoardArena.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Xunit;
-
 namespace CloudBoardArena.IntegrationTests.Security;
 
 [Collection("CBA Database")]

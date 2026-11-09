@@ -1,7 +1,3 @@
-using System.Net;
-using CloudBoardArena.IntegrationTests.Infrastructure;
-using Xunit;
-
 namespace CloudBoardArena.IntegrationTests.Security;
 
 [Collection("CBA Database")]

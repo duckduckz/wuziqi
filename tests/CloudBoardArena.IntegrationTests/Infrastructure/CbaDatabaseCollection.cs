@@ -1,5 +1,3 @@
-using Xunit;
-
 namespace CloudBoardArena.IntegrationTests.Infrastructure;
 
 [CollectionDefinition(

@@ -1,8 +1,3 @@
-using System.Net;
-using System.Text.Json;
-using CloudBoardArena.IntegrationTests.Infrastructure;
-using Xunit;
-
 namespace CloudBoardArena.IntegrationTests;
 
 [Collection("CBA Database")]

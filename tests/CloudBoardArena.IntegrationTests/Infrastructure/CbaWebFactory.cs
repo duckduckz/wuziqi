@@ -1,13 +1,3 @@
-
-using System.Security.Cryptography;
-using CloudBoardArena.Infrastructure.Persistence;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
-using Npgsql;
-
 namespace CloudBoardArena.IntegrationTests.Infrastructure;
 
 public class CbaWebFactory
@@ -18,7 +8,6 @@ public class CbaWebFactory
 
     public CbaWebFactory()
     {
-        // 1. Get the dedicated integration-test database.
         _connectionString =
             Environment.GetEnvironmentVariable(
                 "CBA_TEST_CONNECTION")
@@ -30,8 +19,6 @@ public class CbaWebFactory
             new NpgsqlConnectionStringBuilder(
                 _connectionString);
 
-        // 2. Prevent tests from accidentally writing
-        // to the development or production database.
         if (!string.Equals(
                 connectionBuilder.Database,
                 "cloudboardarena_test",
@@ -42,8 +29,6 @@ public class CbaWebFactory
                 + "the cloudboardarena_test database.");
         }
 
-        // Restrict this tutorial's test factory to
-        // a database on the local machine.
         if (connectionBuilder.Host is not
             ("localhost" or "127.0.0.1"))
         {
@@ -52,12 +37,9 @@ public class CbaWebFactory
                 + "a local PostgreSQL host.");
         }
 
-        // 3. Generate a separate JWT key for this test host.
         _signingKey = Convert.ToBase64String(
             RandomNumberGenerator.GetBytes(48));
 
-        // 4. Apply migrations before the API starts.
-        // Program.cs seeds Identity roles during startup.
         var options =
             new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseNpgsql(_connectionString)
@@ -70,16 +52,10 @@ public class CbaWebFactory
 
     protected virtual int TestAuthRequestsPerMinute => 10000;
 
-    // =====================================================
-    // IMPORTANT: CONFIGURATION BEFORE PROGRAM STARTUP
-    // =====================================================
-
+    // CONFIGURATION BEFORE PROGRAM STARTUP
     protected override IHost CreateHost(
         IHostBuilder builder)
     {
-        // Unlike ConfigureWebHost.ConfigureAppConfiguration,
-        // host configuration is available when Program.cs
-        // calls WebApplication.CreateBuilder(args).
         builder.ConfigureHostConfiguration(config =>
         {
             config.AddInMemoryCollection(
@@ -120,20 +96,14 @@ public class CbaWebFactory
         return base.CreateHost(builder);
     }
 
-    // =====================================================
     // TEST ENVIRONMENT
-    // =====================================================
-
     protected override void ConfigureWebHost(
         IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
     }
 
-    // =====================================================
     // HTTPS TEST CLIENT
-    // =====================================================
-
     public HttpClient CreateApiClient()
     {
         return CreateClient(

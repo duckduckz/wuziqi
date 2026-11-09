@@ -1,6 +1,3 @@
-using CloudBoardArena.Api.Realtime.Services;
-using CloudBoardArena.Application.Common.Models;
-
 namespace CloudBoardArena.IntegrationTests.Realtime;
 
 public sealed class ConnectionRegistryTests

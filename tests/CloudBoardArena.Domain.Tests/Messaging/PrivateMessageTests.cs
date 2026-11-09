@@ -1,5 +1,3 @@
-using CloudBoardArena.Domain.Messaging;
-
 namespace CloudBoardArena.Domain.Tests.Messaging;
 
 public sealed class PrivateMessageTests

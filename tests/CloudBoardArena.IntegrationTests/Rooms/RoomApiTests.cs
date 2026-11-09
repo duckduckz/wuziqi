@@ -1,11 +1,3 @@
-
-using System.Net;
-using System.Text.Json;
-using CloudBoardArena.IntegrationTests.Infrastructure;
-using Microsoft.AspNetCore.Http.Connections;
-using Microsoft.AspNetCore.SignalR.Client;
-using Xunit;
-
 namespace CloudBoardArena.IntegrationTests.Rooms;
 
 [Collection("CBA Database")]

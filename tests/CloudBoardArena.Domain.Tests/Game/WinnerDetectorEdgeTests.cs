@@ -1,5 +1,3 @@
-using CloudBoardArena.Domain.Games;
-
 namespace CloudBoardArena.Domain.Tests.Games;
 
 public sealed class WinnerDetectorEdgeTests

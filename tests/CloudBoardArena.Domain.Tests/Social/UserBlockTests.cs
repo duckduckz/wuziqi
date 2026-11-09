@@ -1,5 +1,3 @@
-using CloudBoardArena.Domain.Social;
-
 namespace CloudBoardArena.Domain.Tests.Social;
 
 public sealed class UserBlockTests

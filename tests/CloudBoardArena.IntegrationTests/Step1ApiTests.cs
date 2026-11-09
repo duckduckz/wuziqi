@@ -1,13 +1,3 @@
-
-using System.Net;
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using System.Text.Json;
-using CloudBoardArena.IntegrationTests.Infrastructure;
-using Microsoft.AspNetCore.Http.Connections;
-using Microsoft.AspNetCore.SignalR.Client;
-using Xunit;
-
 namespace CloudBoardArena.IntegrationTests;
 
 [Collection("CBA Database")]

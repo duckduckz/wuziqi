@@ -1,5 +1,3 @@
-using CloudBoardArena.Domain.Player;
-
 namespace CloudBoardArena.Domain.Tests.Player;
 
 public sealed class PlayerProfileTests

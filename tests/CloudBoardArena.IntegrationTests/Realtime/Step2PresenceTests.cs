@@ -1,12 +1,3 @@
-using System.Net;
-using System.Text.Json;
-using CloudBoardArena.Api.Realtime.Services;
-using CloudBoardArena.IntegrationTests.Infrastructure;
-using Microsoft.AspNetCore.Http.Connections;
-using Microsoft.AspNetCore.SignalR.Client;
-using Microsoft.Extensions.DependencyInjection;
-using Xunit;
-
 namespace CloudBoardArena.IntegrationTests.Realtime;
 
 [Collection("CBA Database")]

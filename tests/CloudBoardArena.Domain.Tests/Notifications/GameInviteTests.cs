@@ -1,5 +1,3 @@
-using CloudBoardArena.Domain.Notifications;
-
 namespace CloudBoardArena.Domain.Tests.Notifications;
 
 public sealed class GameInviteTests
