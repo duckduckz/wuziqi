@@ -95,6 +95,8 @@ public sealed class RoomEnrollmentService
             joiningUserId,
             now);
 
+        await _rooms.AddPlayerAsync(membership, ct);
+
         // var game = new Game(
         //     Guid.NewGuid(),
         //     roomId,
