@@ -128,4 +128,51 @@ public static class TestApi
 
         return (roomId, gameId);
     }
+
+    public static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response)
+    {
+        using var document = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync()
+        );
+
+        return document.RootElement.Clone();
+    }
+
+    public static async Task<Guid> BecomeFriendsAsync(
+        HttpClient client,
+        TestPlayer sender,
+        TestPlayer receiver
+    )
+    {
+        using var request = await PostAuthorizedAsync(
+            client,
+            "/api/social/friend-requests",
+            sender.AccessToken,
+            new { receiverUserId = receiver.UserId}
+        );
+
+        Assert.Equal(
+            HttpStatusCode.Created,
+            request.StatusCode
+        );
+
+        var json = await ReadJsonAsync(request);
+
+        var requestId = json    
+            .GetProperty("requestId")
+            .GetGuid();
+
+        using var accept = await PostAuthorizedAsync(
+            client,
+            $"/api/social/friend-requests/{requestId}/accept",
+            receiver.AccessToken
+        );
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            accept.StatusCode
+        );
+
+        return requestId;
+    }
 }
