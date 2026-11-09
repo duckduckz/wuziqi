@@ -80,12 +80,13 @@ public sealed class RealtimeEventPublisher
                 room.CreatedAt));
     }
 
+    // notify when a guest enters a waiting room
     public async Task RoomJoinedAsync(
         RoomDetailsResult room,
         Guid joiningUserId)
     {
         var member = room.Players.Single(
-            x => x.UserId == joiningUserId);
+            player => player.UserId == joiningUserId);
 
         await _notifier.PlayerJoinedAsync(
             new PlayerJoinedEventDto(
@@ -95,23 +96,49 @@ public sealed class RealtimeEventPublisher
 
         await RoomUpdatedAsync(room);
 
-        if (room.GameId is Guid gameId)
-        {
-            var game = await _games.GetByIdAsync(gameId)
-                ?? throw new InvalidOperationException(
-                    "Room game is missing.");
 
-            await _notifier.GameStartedAsync(
-                new GameStartedEventDto(
-                    game.Id,
-                    room.Id,
-                    await UserAsync(game.BlackPlayerId),
-                    await UserAsync(game.WhitePlayerId),
-                    game.CurrentTurnUserId!.Value,
-                    game.StartedAt));
-        }
     }
 
+    // notify when the host starts the match
+    public async Task RoomStartedAsync(
+        RoomDetailsResult room)
+    {
+        if (room.Status != RoomStatus.Playing
+            || room.GameId is not Guid gameId)
+        {
+            throw new InvalidOperationException(
+                "The room does not have a started game.");
+        }
+
+        var game = await _games.GetByIdAsync(gameId);
+
+        if (game is null)
+        {
+            throw new InvalidOperationException(
+                "The started game was not found.");
+        }
+
+        if (!game.CurrentTurnUserId.HasValue)
+        {
+            throw new InvalidOperationException(
+                "The started game has no current player.");
+        }
+
+        // update the lobby room list and waiting room
+        await RoomUpdatedAsync(room);
+
+        // tell both players to open the game page
+        await _notifier.GameStartedAsync(
+            new GameStartedEventDto(
+                game.Id,
+                room.Id,
+                await UserAsync(game.BlackPlayerId),
+                await UserAsync(game.WhitePlayerId),
+                game.CurrentTurnUserId.Value,
+                game.StartedAt));
+    }
+
+    
     public async Task RoomLeftAsync(
         RoomDetailsResult before,
         RoomDetailsResult after,

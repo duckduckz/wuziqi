@@ -311,7 +311,7 @@ public sealed class Step1ApiTests
                 .GetProperty("totalCount")
                 .GetInt64());
 
-        // Bob accepts. The room starts its game.
+        // Bob accepts. The room starts its game. but the host has not started the game yet.
         using var accept = await TestApi.PostAuthorizedAsync(
             client,
             $"/api/invites/{bobInviteId}/accept",

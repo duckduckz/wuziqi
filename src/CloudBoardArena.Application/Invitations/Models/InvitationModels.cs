@@ -14,4 +14,4 @@ public sealed record GameInviteResult(
 public sealed record AcceptedInviteResult(
     Guid InviteId,
     Guid RoomId,
-    Guid GameId);
+    Guid? GameId);

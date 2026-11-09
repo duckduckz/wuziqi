@@ -268,6 +268,33 @@ public sealed class ConnectionRegistry :
         }
     }
 
+    // remove all signalr subscriptions when a room closes
+    public IReadOnlyList<string> RemoveAllRoomSubscriptions(
+        Guid roomId)
+    {
+        lock (_sync)
+        {
+            var connectionIds = _connections
+                .Where(entry =>
+                    entry.Value.RoomId == roomId)
+                .Select(entry => entry.Key)
+                .ToArray();
+
+            foreach (var connectionId in connectionIds)
+            {
+                var current = _connections[connectionId];
+
+                _connections[connectionId] = current with
+                {
+                    RoomId = null,
+                    Status = PresenceStatus.InLobby
+                };
+            }
+
+            return connectionIds;
+        }
+    }
+
     public bool IsSpectating(Guid userId, Guid gameId)
     {
         lock (_sync)

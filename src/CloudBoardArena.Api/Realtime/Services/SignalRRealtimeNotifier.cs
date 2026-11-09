@@ -51,13 +51,43 @@ public sealed class SignalRRealtimeNotifier
         CancellationToken ct = default)
         => Deliver("RoomClosed", async () =>
         {
-            await _lobby.Clients.Group(
-                RealtimeGroups.Lobby)
-                .SendAsync("RoomClosed", value);
+            var group = RealtimeGroups.Room(value.RoomId);
 
-            await _lobby.Clients.Group(
-                RealtimeGroups.Room(value.RoomId))
-                .SendAsync("RoomClosed", value);
+            try
+            {
+                // notify lobby subscribers
+                await _lobby.Clients.Group(
+                    RealtimeGroups.Lobby)
+                    .SendAsync("RoomClosed", value, ct);
+
+                // notify room members before removing subscriptions
+                await _lobby.Clients.Group(group)
+                    .SendAsync("RoomClosed", value, ct);
+            }
+            finally
+            {
+                // clean up both host and guest connections
+                var connectionIds =
+                    _registry.RemoveAllRoomSubscriptions(
+                        value.RoomId);
+
+                foreach (var connectionId in connectionIds)
+                {
+                    try
+                    {
+                        await _lobby.Groups.RemoveFromGroupAsync(
+                            connectionId,
+                            group,
+                            CancellationToken.None);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(
+                            ex,
+                            "Failed to remove a closed room subscription.");
+                    }
+                }
+            }
         });
 
     public Task PlayerJoinedAsync(

@@ -372,6 +372,115 @@ public sealed class RoomService : IRoomService
             roomId, cancellationToken);
     }
 
+    // start the game manually
+    public async Task<RoomDetailsResult> StartGameAsync(
+        Guid roomId,
+        CancellationToken cancellationToken = default)
+    {
+        var currentUserId = GetCurrentUserId();
+
+        await _unitOfWork.ExecuteInTransactionAsync(
+            async ct =>
+            {
+                // serialize start, join and leave operations
+                await _roomRepository.LockRoomAsync(
+                    roomId,
+                    ct);
+
+                var room = await _roomRepository.GetByIdAsync(
+                    roomId,
+                    ct);
+
+                if (room is null)
+                {
+                    throw AppException.NotFound(
+                        ErrorCodes.RoomNotFound,
+                        "Room was not found.");
+                }
+
+                // only the room host may start the game
+                if (room.HostUserId != currentUserId)
+                {
+                    throw AppException.Forbidden(
+                        ErrorCodes.NotRoomHost,
+                        "Only the room host can start the game.");
+                }
+
+                // prevent starting an already active or closed room
+                if (room.Status != RoomStatus.Waiting)
+                {
+                    throw AppException.Conflict(
+                        ErrorCodes.RoomNotJoinable,
+                        "This room cannot start a new game.");
+                }
+
+                var players =
+                    await _roomRepository.GetActivePlayersAsync(
+                        roomId,
+                        ct);
+
+                // both seats must be occupied
+                if (players.Count != Room.MaxPlayers)
+                {
+                    throw AppException.Conflict(
+                        ErrorCodes.RoomNotJoinable,
+                        "Two players are required to start the game.");
+                }
+
+                // verify the host still occupies a seat
+                if (!players.Any(player =>
+                        player.UserId == room.HostUserId))
+                {
+                    throw AppException.Conflict(
+                        ErrorCodes.RoomNotJoinable,
+                        "The host is not an active room player.");
+                }
+
+                // identify the guest
+                var guest = players.Single(player =>
+                    player.UserId != room.HostUserId);
+
+                // an existing game must never be started twice
+                var existingGame =
+                    await _gameRepository.GetByRoomIdAsync(
+                        roomId,
+                        ct);
+
+                if (existingGame is not null)
+                {
+                    throw AppException.Conflict(
+                        ErrorCodes.RoomNotJoinable,
+                        "A game already exists for this room.");
+                }
+
+                var now = _timeProvider.GetUtcNow();
+
+                // host plays black; guest plays white
+                var game = new Game(
+                    Guid.NewGuid(),
+                    roomId,
+                    room.HostUserId,
+                    guest.UserId,
+                    now);
+
+                await _gameRepository.AddAsync(
+                    game,
+                    ct);
+
+                // this is the only point where the room starts playing
+                room.MarkPlaying(now);
+
+                // save game and room transition atomically
+                await _unitOfWork.SaveChangesAsync(ct);
+            },
+            cancellationToken);
+
+        // return the authoritative state after commit
+        return await GetRoomAsync(
+            roomId,
+            cancellationToken);
+    }
+
     // 5. LEAVE ROOM
     public async Task LeaveRoomAsync(
         Guid roomId,
@@ -423,23 +532,40 @@ public sealed class RoomService : IRoomService
                 {
                     case RoomStatus.Waiting:
                         {
-                            // there should only be the host in a valid waiting room.
-                            if (room.HostUserId != userId)
+                            if (room.HostUserId == userId)
                             {
-                                throw AppException.Conflict(
-                                    ErrorCodes.RoomNotJoinable,
-                                    "Only the host may leave a waiting room.");
+                                var activePlayers =
+                                    await _roomRepository.GetActivePlayersAsync(
+                                        roomId,
+                                        ct
+                                    );
+
+                                foreach (var player in activePlayers)
+                                {
+                                    var activeMembership =
+                                        await _roomRepository.GetActivePlayerAsync(
+                                            roomId,
+                                            player.UserId,
+                                            ct
+                                        );
+                                    
+                                    activeMembership?.Leave(now);
+                                }
+
+                                room.Close(now);
+
+                                await _gameInviteRepository.CancelPendingForRoomAsync(
+                                    roomId,
+                                    now,
+                                    excludeInviteId: null,
+                                    ct: ct
+                                );
                             }
-
-                            membership.Leave(now);
-                            room.Close(now);
-
-                            await _gameInviteRepository.CancelPendingForRoomAsync(
-                                roomId,
-                                now,
-                                excludeInviteId: null,
-                                ct: ct
-                            );
+                            else
+                            {
+                                membership.Leave(now);
+                            }
+ 
 
                             break;
                         }

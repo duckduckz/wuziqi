@@ -34,4 +34,10 @@ public interface IRoomService
     Task<RoomDetailsResult> GetRoomForViewerAsync(
         Guid roomId,
         CancellationToken cancellationToken = default);
+
+    // only host can start a full waiting room
+    Task<RoomDetailsResult> StartGameAsync(
+        Guid roomId,
+        CancellationToken cancellationToken = default
+    );
 }

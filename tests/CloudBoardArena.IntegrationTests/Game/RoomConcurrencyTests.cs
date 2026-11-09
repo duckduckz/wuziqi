@@ -74,12 +74,23 @@ public sealed class RoomConcurrencyTests
         var db = scope.ServiceProvider
             .GetRequiredService<ApplicationDbContext>();
 
+        // joining fills the room but does not start a game
         Assert.Equal(
-            2,
-            await db.RoomPlayers.CountAsync(player =>
-                player.RoomId == roomId
-                && player.LeftAt == null));
+            0,
+            await db.Games.CountAsync(game =>
+                game.RoomId == roomId));
 
+        // the host starts the game
+        using var start = await TestApi.PostAuthorizedAsync(
+            client,
+            $"/api/rooms/{roomId}/start",
+            host.AccessToken);
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            start.StatusCode);
+
+        // exactly one game is created
         Assert.Equal(
             1,
             await db.Games.CountAsync(game =>

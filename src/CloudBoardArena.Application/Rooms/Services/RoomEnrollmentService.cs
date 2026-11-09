@@ -4,23 +4,23 @@ public sealed class RoomEnrollmentService
     : IRoomEnrollmentService
 {
     private readonly IRoomRepository _rooms;
-    private readonly IGameRepository _games;
+    // private readonly IGameRepository _games;
     private readonly IRoomPasswordService _passwords;
     private readonly TimeProvider _clock;
 
     public RoomEnrollmentService(
         IRoomRepository rooms,
-        IGameRepository games,
+        // IGameRepository games,
         IRoomPasswordService passwords,
         TimeProvider clock)
     {
         _rooms = rooms;
-        _games = games;
+        // _games = games;
         _passwords = passwords;
         _clock = clock;
     }
 
-    public async Task<Guid> JoinLockedAsync(
+    public async Task JoinLockedAsync(
         Guid roomId,
         Guid joiningUserId,
         string password,
@@ -79,7 +79,7 @@ public sealed class RoomEnrollmentService
         {
             if (!_passwords.VerifyPassword(
                     room.PasswordHash,
-                    password))
+                    password ?? string.Empty))
             {
                 throw AppException.BadRequest(
                     ErrorCodes.InvalidRoomPassword,
@@ -95,18 +95,18 @@ public sealed class RoomEnrollmentService
             joiningUserId,
             now);
 
-        var game = new Game(
-            Guid.NewGuid(),
-            roomId,
-            room.HostUserId,
-            joiningUserId,
-            now);
+        // var game = new Game(
+        //     Guid.NewGuid(),
+        //     roomId,
+        //     room.HostUserId,
+        //     joiningUserId,
+        //     now);
 
-        await _rooms.AddPlayerAsync(membership, ct);
-        await _games.AddAsync(game, ct);
+        // await _rooms.AddPlayerAsync(membership, ct);
+        // await _games.AddAsync(game, ct);
 
-        room.MarkPlaying(now);
+        // room.MarkPlaying(now);
 
-        return game.Id;
+        // return game.Id;
     }
 }

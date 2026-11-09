@@ -94,6 +94,18 @@ public sealed class InvitationService : IInvitationService
                         ErrorCodes.GameInviteRoomUnavailable,
                         "Room is no longer waiting for a player.");
                 }
+                var playerCount = await _rooms.GetActivePlayerCountAsync(
+                    roomId,
+                    token
+                );
+
+                if (playerCount != 1)
+                {
+                    throw AppException.Conflict(
+                        ErrorCodes.GameInviteRoomUnavailable,
+                        "the room has no available player sear"
+                    );
+                }
 
                 if (await _social.IsBlockedAsync(
                         inviterId, inviteeUserId, token))
@@ -270,7 +282,7 @@ public sealed class InvitationService : IInvitationService
                 }
 
                 // join implementation.No nested transaction is opened.
-                var gameId = await _enrollment.JoinLockedAsync(
+                await _enrollment.JoinLockedAsync(
                     invite.RoomId,
                     actorId,
                     password: null,
@@ -303,7 +315,7 @@ public sealed class InvitationService : IInvitationService
                 return new AcceptedInviteResult(
                     invite.Id,
                     invite.RoomId,
-                    gameId);
+                    GameId: null);
             }, ct);
     }
 

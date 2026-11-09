@@ -136,6 +136,33 @@ public sealed class RoomsController : ControllerBase
         return Ok(result);
     }
 
+    // POST /api/rooms/{roomId}/start
+    [Authorize]
+    [HttpPost("{roomId:guid}/start")]
+    [ProducesResponseType(
+        typeof(RoomDetailsResult),
+        StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<RoomDetailsResult>> StartGame(
+        Guid roomId,
+        CancellationToken cancellationToken)
+    {
+        // start the game in one database transaction
+        var result = await _roomService.StartGameAsync(
+            roomId,
+            cancellationToken);
+
+        // notify connected players after commit
+        await _events.TryPublishAsync(
+            () => _events.RoomStartedAsync(result),
+            "GameStarted");
+
+        return Ok(result);
+    }
+
 
     // POST /api/rooms/{roomId}/leave
     [Authorize]

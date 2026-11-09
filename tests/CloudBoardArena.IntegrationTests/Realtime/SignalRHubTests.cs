@@ -151,11 +151,28 @@ public sealed class SignalRHubTests
             HttpStatusCode.OK,
             join.StatusCode);
 
-        using var joined = JsonDocument.Parse(
-            await join.Content.ReadAsStringAsync());
+        // here confirm joining no longer creates an active game
+        var waiting = await TestApi.ReadJsonAsync(join);
 
-        var gameId = joined.RootElement
-            .GetProperty("gameId").GetGuid();
+        Assert.Equal(
+            JsonValueKind.Null,
+            waiting.GetProperty("gameId").ValueKind);
+
+        // host starts the private game
+        using var start = await TestApi.PostAuthorizedAsync(
+            client,
+            $"/api/rooms/{roomId}/start",
+            alice.AccessToken);
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            start.StatusCode);
+
+        var started = await TestApi.ReadJsonAsync(start);
+
+        var gameId = started
+            .GetProperty("gameId")
+            .GetGuid();
 
         await using var connection =
             CreateGameConnection(outsider.AccessToken);

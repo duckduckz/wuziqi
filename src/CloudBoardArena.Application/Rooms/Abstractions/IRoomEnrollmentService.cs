@@ -3,7 +3,7 @@ namespace CloudBoardArena.Application.Rooms.Abstractions;
 public interface IRoomEnrollmentService
 {
 
-    Task<Guid> JoinLockedAsync(
+    Task JoinLockedAsync(
         Guid roomId,
         Guid joiningUserId,
         string password,

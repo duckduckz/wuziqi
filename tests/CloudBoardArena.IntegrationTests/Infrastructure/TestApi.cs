@@ -87,6 +87,7 @@ public static class TestApi
             TestPlayer host,
             TestPlayer guest)
     {
+        // host creates a waiting room
         using var create = await PostAuthorizedAsync(
             client,
             "/api/rooms",
@@ -102,13 +103,13 @@ public static class TestApi
             HttpStatusCode.Created,
             create.StatusCode);
 
-        using var created = JsonDocument.Parse(
-            await create.Content.ReadAsStringAsync());
+        var created = await ReadJsonAsync(create);
 
-        var roomId = created.RootElement
+        var roomId = created
             .GetProperty("id")
             .GetGuid();
 
+        // guest joins without starting the game
         using var join = await PostAuthorizedAsync(
             client,
             $"/api/rooms/{roomId}/join",
@@ -119,10 +120,37 @@ public static class TestApi
             HttpStatusCode.OK,
             join.StatusCode);
 
-        using var joined = JsonDocument.Parse(
-            await join.Content.ReadAsStringAsync());
+        var waiting = await ReadJsonAsync(join);
 
-        var gameId = joined.RootElement
+        Assert.Equal(
+            0,
+            waiting.GetProperty("status").GetInt32());
+
+        Assert.Equal(
+            2,
+            waiting.GetProperty("playerCount").GetInt32());
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            waiting.GetProperty("gameId").ValueKind);
+
+        // host manually starts the game
+        using var start = await PostAuthorizedAsync(
+            client,
+            $"/api/rooms/{roomId}/start",
+            host.AccessToken);
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            start.StatusCode);
+
+        var started = await ReadJsonAsync(start);
+
+        Assert.Equal(
+            1,
+            started.GetProperty("status").GetInt32());
+
+        var gameId = started
             .GetProperty("gameId")
             .GetGuid();
 
