@@ -45,3 +45,16 @@ public sealed record LeaderboardPlayerResult(
     int Wins,
     int Losses,
     int Draws);
+
+
+public sealed record PeriodLeaderboardPlayerResult(
+    int Position,
+    Guid UserId,
+    string Username,
+    string DisplayName,
+    string AvatarUrl,
+    int CurrentRating,
+    int GamesPlayed,
+    int Wins,
+    int Losses,
+    int Draws);

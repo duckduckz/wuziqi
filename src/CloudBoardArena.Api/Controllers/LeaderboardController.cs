@@ -32,4 +32,22 @@ public sealed class LeaderboardController : ControllerBase
 
         return Ok(result);
     }
+
+    [AllowAnonymous]
+    [HttpGet("period")]
+    public async Task<ActionResult<
+        PagedResult<PeriodLeaderboardPlayerResult>>>
+        GetPeriodLeaderboard(
+            [FromQuery] string period,
+            [FromQuery] PageQuery query,
+            CancellationToken ct)
+    {
+        var result =
+            await _playerService.GetPeriodLeaderboardAsync(
+                period,
+                query.ToPageRequest(),
+                ct);
+
+        return Ok(result);
+    }
 }

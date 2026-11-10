@@ -92,4 +92,17 @@ public interface IPlayerRepository
             DateTimeOffset? to,
             int take,
             CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<PeriodLeaderboardEntryReadModel>>
+        GetPeriodLeaderboardAsync(
+            DateTimeOffset from,
+            DateTimeOffset to,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default);
+
+    Task<long> CountPeriodLeaderboardAsync(
+        DateTimeOffset from,
+        DateTimeOffset to,
+        CancellationToken cancellationToken = default);
 }

@@ -466,4 +466,120 @@ public sealed class PlayerRepository : IPlayerRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<PeriodLeaderboardEntryReadModel>>
+        GetPeriodLeaderboardAsync(
+            DateTimeOffset from,
+            DateTimeOffset to,
+            int skip,
+            int take,
+            CancellationToken ct = default)
+    {
+        var finished = _dbContext.Games
+            .AsNoTracking()
+            .Where(game =>
+                game.FinishedAt >= from
+                && game.FinishedAt < to);
+
+        // One row per black player's completed match.
+        var black = finished.Select(game => new
+        {
+            UserId = game.BlackPlayerId,
+            Wins = game.WinnerUserId == game.BlackPlayerId
+                ? 1 : 0,
+            Losses = game.WinnerUserId == game.WhitePlayerId
+                ? 1 : 0,
+            Draws = game.Result == GameResult.Draw
+                ? 1 : 0
+        });
+
+        // One row per white player's completed match.
+        var white = finished.Select(game => new
+        {
+            UserId = game.WhitePlayerId,
+            Wins = game.WinnerUserId == game.WhitePlayerId
+                ? 1 : 0,
+            Losses = game.WinnerUserId == game.BlackPlayerId
+                ? 1 : 0,
+            Draws = game.Result == GameResult.Draw
+                ? 1 : 0
+        });
+
+        var combined = black.Concat(white);
+
+        // Aggregate all games played by each user in this period.
+        var totals = combined
+            .GroupBy(x => x.UserId)
+            .Select(group => new
+            {
+                UserId = group.Key,
+                Wins = group.Sum(x => x.Wins),
+                Losses = group.Sum(x => x.Losses),
+                Draws = group.Sum(x => x.Draws)
+            });
+
+        var query =
+            from total in totals
+
+            join rating in _dbContext.PlayerRatings.AsNoTracking()
+                on total.UserId equals rating.UserId
+
+            join user in _dbContext.Users.AsNoTracking()
+                on total.UserId equals user.Id
+
+            join profile in _dbContext.PlayerProfiles.AsNoTracking()
+                on total.UserId equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            orderby total.Wins descending,
+                total.Draws descending,
+                total.Losses ascending,
+                rating.Rating descending,
+                total.UserId
+
+            select new PeriodLeaderboardEntryReadModel(
+                total.UserId,
+                user.UserName ?? string.Empty,
+                profile == null
+                    ? string.Empty
+                    : profile.DisplayName,
+                profile == null
+                    ? string.Empty
+                    : profile.AvatarUrl,
+                rating.Rating,
+                total.Wins + total.Losses + total.Draws,
+                total.Wins,
+                total.Losses,
+                total.Draws);
+
+        return await query
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(ct);
+    }
+
+    public async Task<long> CountPeriodLeaderboardAsync(
+        DateTimeOffset from,
+        DateTimeOffset to,
+        CancellationToken ct = default)
+    {
+        var finished = _dbContext.Games
+            .AsNoTracking()
+            .Where(game =>
+                game.FinishedAt >= from
+                && game.FinishedAt < to);
+
+        var black = finished.Select(game =>
+            game.BlackPlayerId);
+
+        var white = finished.Select(game =>
+            game.WhitePlayerId);
+
+        return await black
+            .Concat(white)
+            .Distinct()
+            .LongCountAsync(ct);
+    }
+
 }

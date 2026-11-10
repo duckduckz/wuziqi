@@ -535,4 +535,90 @@ public sealed class PlayerService : IPlayerService
             take,
             cancellationToken);
     }
+
+    public async Task<PagedResult<PeriodLeaderboardPlayerResult>>
+        GetPeriodLeaderboardAsync(
+            string period,
+            PageRequest page,
+            CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+
+        var now = _timeProvider.GetUtcNow();
+        var today = now.UtcDateTime.Date;
+
+        DateTimeOffset from;
+        DateTimeOffset to;
+
+        switch (period?.Trim().ToLowerInvariant())
+        {
+            case "week":
+                {
+                    // ISO-style week beginning on Monday.
+                    var daysFromMonday =
+                        ((int)today.DayOfWeek + 6) % 7;
+
+                    from = new DateTimeOffset(
+                        today.AddDays(-daysFromMonday),
+                        TimeSpan.Zero);
+
+                    to = from.AddDays(7);
+                    break;
+                }
+
+            case "month":
+                {
+                    from = new DateTimeOffset(
+                        today.Year,
+                        today.Month,
+                        1,
+                        0,
+                        0,
+                        0,
+                        TimeSpan.Zero);
+
+                    to = from.AddMonths(1);
+                    break;
+                }
+
+            default:
+                throw AppException.BadRequest(
+                    ErrorCodes.ValidationFailed,
+                    "Period must be 'week' or 'month'.");
+        }
+
+        var count =
+            await _playerRepository.CountPeriodLeaderboardAsync(
+                from,
+                to,
+                ct);
+
+        var entries =
+            await _playerRepository.GetPeriodLeaderboardAsync(
+                from,
+                to,
+                page.Skip,
+                page.Take,
+                ct);
+
+        var results = entries.Select((entry, index) =>
+            new PeriodLeaderboardPlayerResult(
+                page.Skip + index + 1,
+                entry.UserId,
+                entry.Username,
+                entry.DisplayName,
+                entry.AvatarUrl,
+                entry.CurrentRating,
+                entry.GamesPlayed,
+                entry.Wins,
+                entry.Losses,
+                entry.Draws))
+            .ToArray();
+
+        return new PagedResult<PeriodLeaderboardPlayerResult>(
+            results,
+            page.Page,
+            page.PageSize,
+            count);
+    }
 }

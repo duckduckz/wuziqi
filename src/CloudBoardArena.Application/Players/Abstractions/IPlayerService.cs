@@ -51,4 +51,10 @@ public interface IPlayerService
             DateTimeOffset? to,
             int take,
             CancellationToken cancellationToken = default);
+
+    Task<PagedResult<PeriodLeaderboardPlayerResult>>
+        GetPeriodLeaderboardAsync(
+            string period,
+            PageRequest page,
+            CancellationToken cancellationToken = default);
 }
