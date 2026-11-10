@@ -177,4 +177,20 @@ public sealed class PlayersController : ControllerBase
 
         return Ok(history);
     }
+
+    [AllowAnonymous]
+    [HttpGet("{userId:guid}/achievements")]
+    public async Task<ActionResult<
+        IReadOnlyList<PlayerAchievement>>>
+        GetAchievements(
+            Guid userId,
+            CancellationToken ct)
+    {
+        var achievements =
+            await _playerService.GetAchievementsAsync(
+                userId,
+                ct);
+
+        return Ok(achievements);
+    }
 }

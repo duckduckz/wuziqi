@@ -582,4 +582,25 @@ public sealed class PlayerRepository : IPlayerRepository
             .LongCountAsync(ct);
     }
 
+    public async Task<IReadOnlyList<PlayerAchievement>>
+        GetAchievementsAsync(
+            Guid userId,
+            CancellationToken ct = default)
+    {
+        return await _dbContext.PlayerAchievements
+            .AsNoTracking()
+            .Where(x => x.UserId == userId)
+            .OrderBy(x => x.UnlockedAt)
+            .ToListAsync(ct);
+    }
+
+    public async Task AddAchievementAsync(
+        PlayerAchievement achievement,
+        CancellationToken ct = default)
+    {
+        await _dbContext.PlayerAchievements.AddAsync(
+            achievement,
+            ct);
+    }
+
 }

@@ -125,6 +125,20 @@ public sealed class GameSettlementService
                 now),
             cancellationToken);
 
+        await AwardAchievementsAsync(
+            finishedGame.BlackPlayerId,
+            blackStats,
+            change.PlayerANewRating,
+            now,
+            cancellationToken);
+
+        await AwardAchievementsAsync(
+            finishedGame.WhitePlayerId,
+            whiteStats,
+            change.PlayerBNewRating,
+            now,
+            cancellationToken);
+
         return new GameSettlementResult(
             new RatingChangeDto(
                 finishedGame.BlackPlayerId,
@@ -134,5 +148,62 @@ public sealed class GameSettlementService
                 finishedGame.WhitePlayerId,
                 change.PlayerBOldRating,
                 change.PlayerBNewRating));
+    }
+
+    private async Task AwardAchievementsAsync(
+        Guid userId,
+        PlayerStats stats,
+        int newRating,
+        DateTimeOffset now,
+        CancellationToken ct)
+    {
+        var existing =
+            await _playerRepository.GetAchievementsAsync(
+                userId,
+                ct);
+
+        var earned = existing
+            .Select(x => x.Code)
+            .ToHashSet();
+
+        var eligible = new List<AchievementCode>();
+
+        if (stats.GamesPlayed >= 1)
+            eligible.Add(AchievementCode.FirstGame);
+
+        if (stats.Wins >= 10)
+            eligible.Add(AchievementCode.TenWins);
+
+        if (stats.Wins >= 100)
+            eligible.Add(AchievementCode.HundredWins);
+
+        if (stats.GamesPlayed >= 50)
+            eligible.Add(AchievementCode.FiftyGames);
+
+        if (stats.GamesPlayed >= 500)
+            eligible.Add(AchievementCode.FiveHundredGames);
+
+        if (newRating >= 1800)
+            eligible.Add(AchievementCode.Rating1800);
+
+        if (newRating >= 2000)
+            eligible.Add(AchievementCode.Rating2000);
+
+        if (stats.Draws >= 1)
+            eligible.Add(AchievementCode.FirstDraw);
+
+        foreach (var code in eligible)
+        {
+            if (earned.Contains(code))
+                continue;
+
+            await _playerRepository.AddAchievementAsync(
+                new PlayerAchievement(
+                    Guid.NewGuid(),
+                    userId,
+                    code,
+                    now),
+                ct);
+        }
     }
 }

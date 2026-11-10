@@ -57,4 +57,9 @@ public interface IPlayerService
             string period,
             PageRequest page,
             CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<PlayerAchievement>>
+        GetAchievementsAsync(
+            Guid userId,
+            CancellationToken cancellationToken = default);
 }

@@ -45,6 +45,9 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser, Id
     public DbSet<PlayerRatingHistory> PlayerRatingHistories
         => Set<PlayerRatingHistory>();
 
+    public DbSet<PlayerAchievement> PlayerAchievements
+        => Set<PlayerAchievement>();
+
     // operations
     public DbSet<Report> Reports => Set<Report>();
 

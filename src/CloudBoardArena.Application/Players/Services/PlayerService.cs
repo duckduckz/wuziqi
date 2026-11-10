@@ -621,4 +621,16 @@ public sealed class PlayerService : IPlayerService
             page.PageSize,
             count);
     }
+
+    public async Task<IReadOnlyList<PlayerAchievement>>
+        GetAchievementsAsync(
+            Guid userId,
+            CancellationToken ct = default)
+    {
+        await FindRequiredUserAsync(userId, ct);
+
+        return await _playerRepository.GetAchievementsAsync(
+            userId,
+            ct);
+    }
 }

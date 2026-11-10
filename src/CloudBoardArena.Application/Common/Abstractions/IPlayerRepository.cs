@@ -105,4 +105,13 @@ public interface IPlayerRepository
         DateTimeOffset from,
         DateTimeOffset to,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<PlayerAchievement>>
+        GetAchievementsAsync(
+            Guid userId,
+            CancellationToken cancellationToken = default);
+
+    Task AddAchievementAsync(
+        PlayerAchievement achievement,
+        CancellationToken cancellationToken = default);
 }
