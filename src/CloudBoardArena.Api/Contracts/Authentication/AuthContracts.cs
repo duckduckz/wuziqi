@@ -23,3 +23,11 @@ public sealed record AuthResponse(
     string AccessToken,
     DateTimeOffset ExpiresAt
 );
+
+public sealed record ForgotPasswordRequest(
+    string Email);
+
+public sealed record ResetPasswordRequest(
+    string Email,
+    string Token,
+    string NewPassword);

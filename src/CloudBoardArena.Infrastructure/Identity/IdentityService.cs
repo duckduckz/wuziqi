@@ -332,4 +332,52 @@ public sealed class IdentityService : IIdentityService
                         error.Description)));
     }
 
+    public async Task<string> GeneratePasswordResetTokenAsync(
+        Guid userId,
+        CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var user = await _userManager.FindByIdAsync(
+            userId.ToString());
+
+        if (user is null)
+        {
+            throw new InvalidOperationException(
+                "Cannot generate a token for a missing user.");
+        }
+
+        return await _userManager.GeneratePasswordResetTokenAsync(
+            user);
+    }
+
+    public async Task<IdentityOperationResult> ResetPasswordAsync(
+        Guid userId,
+        string token,
+        string newPassword,
+        CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var user = await _userManager.FindByIdAsync(
+            userId.ToString());
+
+        if (user is null)
+        {
+            return IdentityOperationResult.Failure(
+            [
+                new IdentityOperationError(
+                "InvalidToken",
+                "Invalid or expired reset token.")
+            ]);
+        }
+
+        var result = await _userManager.ResetPasswordAsync(
+            user,
+            token,
+            newPassword);
+
+        return MapResult(result);
+    }
+
 }

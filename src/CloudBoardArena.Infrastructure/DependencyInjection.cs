@@ -1,5 +1,3 @@
-
-
 namespace CloudBoardArena.Infrastructure;
 
 public static class DependencyInjection
@@ -89,6 +87,12 @@ public static class DependencyInjection
             IUserPresenceWriter,
             UserPresenceWriter>();
 
+        services.Configure<PasswordResetMailOptions>(
+            configuration.GetSection("PasswordResetMail"));
+
+        services.AddTransient<
+            IPasswordResetEmailSender,
+            SmtpPasswordResetEmailSender>();
 
         return services;
     }
@@ -101,41 +105,36 @@ public static class DependencyInjection
             .AddIdentityCore<ApplicationUser>(
                 options =>
                 {
-                    options.User.RequireUniqueEmail =
-                        true;
+                    options.User.RequireUniqueEmail = true;
 
+                    // password requirements
+                    options.Password.RequiredLength = 8;
+                    options.Password.RequiredUniqueChars = 1;
 
-                    options.Password.RequiredLength =
-                        8;
+                    options.Password.RequireDigit = false;
+                    options.Password.RequireLowercase = false;
+                    options.Password.RequireUppercase = false;
+                    options.Password.RequireNonAlphanumeric = false;
 
-                    options.Password.RequiredUniqueChars =
-                        1;
+                    // account lockout
+                    options.Lockout.AllowedForNewUsers = true;
 
-                    options.Password.RequireDigit =
-                        false;
-
-                    options.Password.RequireLowercase =
-                        false;
-
-                    options.Password.RequireUppercase =
-                        false;
-
-                    options.Password.RequireNonAlphanumeric =
-                        false;
-
-
-                    options.Lockout.AllowedForNewUsers =
-                        true;
-
-                    options.Lockout.MaxFailedAccessAttempts =
-                        5;
+                    options.Lockout.MaxFailedAccessAttempts = 5;
 
                     options.Lockout.DefaultLockoutTimeSpan =
                         TimeSpan.FromMinutes(5);
                 })
             .AddRoles<IdentityRole<Guid>>()
             .AddSignInManager()
-            .AddEntityFrameworkStores<ApplicationDbContext>();
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+
+        // password reset token lifetime
+        services.Configure<DataProtectionTokenProviderOptions>(
+            options =>
+            {
+                options.TokenLifespan = TimeSpan.FromHours(1);
+            });
     }
 
 

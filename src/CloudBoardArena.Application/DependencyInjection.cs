@@ -58,6 +58,10 @@ public static class DependencyInjection
             IReportService,
             ReportService>();
 
+        services.AddScoped<
+            IPasswordRecoveryService,
+            PasswordRecoveryService>();
+
         return services;
     }
 }

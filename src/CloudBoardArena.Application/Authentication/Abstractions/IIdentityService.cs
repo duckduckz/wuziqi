@@ -46,4 +46,14 @@ public interface IIdentityService
         Guid userId,
         string role,
         CancellationToken cancellationToken = default);
+
+    Task<string> GeneratePasswordResetTokenAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
+
+    Task<IdentityOperationResult> ResetPasswordAsync(
+        Guid userId,
+        string token,
+        string newPassword,
+        CancellationToken cancellationToken = default);
 }

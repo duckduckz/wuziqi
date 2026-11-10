@@ -5,10 +5,14 @@ namespace CloudBoardArena.Api.Controllers;
 public sealed class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
+    private readonly IPasswordRecoveryService _passwordRecovery;
 
-    public AuthController(IAuthService authService)
+    public AuthController(
+        IAuthService authService, 
+        IPasswordRecoveryService passwordRecovery)
     {
         _authService = authService;
+        _passwordRecovery = passwordRecovery;
     }
 
     [AllowAnonymous]
@@ -66,6 +70,39 @@ public sealed class AuthController : ControllerBase
         return Ok(MapAuthResponse(result));
     }
 
+    [AllowAnonymous]
+    [HttpPost("forgot-password")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    public async Task<IActionResult> ForgotPassword(
+        [FromBody] ForgotPasswordRequest request,
+        CancellationToken ct)
+    {
+        await _passwordRecovery.RequestResetAsync(
+            request.Email,
+            ct);
+
+        return Accepted(new
+        {
+            message =
+                "If this email is registered, a reset link will be sent."
+        });
+    }
+
+    [AllowAnonymous]
+    [HttpPost("reset-password")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    public async Task<IActionResult> ResetPassword(
+        [FromBody] ResetPasswordRequest request,
+        CancellationToken ct)
+    {
+        await _passwordRecovery.ResetPasswordAsync(
+            request.Email,
+            request.Token,
+            request.NewPassword,
+            ct);
+
+        return NoContent();
+    }
     [AllowAnonymous]
     [HttpPost("refresh")]
     [EnableRateLimiting(RateLimitPolicies.Refresh)]
