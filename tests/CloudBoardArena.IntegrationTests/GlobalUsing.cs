@@ -11,6 +11,8 @@ global using CloudBoardArena.Infrastructure.Persistence;
 global using CloudBoardArena.Api.Realtime.Services;
 global using CloudBoardArena.Application.Common.Models;
 global using CloudBoardArena.IntegrationTests.Infrastructure;
+global using CloudBoardArena.Domain.Player;
+global using CloudBoardArena.Domain.Games;
 
 
 global using Microsoft.AspNetCore.Hosting;
