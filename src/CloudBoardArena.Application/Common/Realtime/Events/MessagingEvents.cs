@@ -25,3 +25,10 @@ public sealed record PrivateMessageEventItemDto(
 public sealed record PrivateMessageReceivedEventDto(
     Guid ConversationId,
     PrivateMessageEventItemDto Message);
+
+public sealed record RoomMessageReceivedEventDto(
+    Guid Id,
+    Guid RoomId,
+    RealtimeUserDto Sender,
+    string Content,
+    DateTimeOffset CreatedAt);

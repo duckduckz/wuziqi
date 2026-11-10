@@ -17,6 +17,7 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser, Id
     // messaging
     public DbSet<LobbyMessage> LobbyMessages => Set<LobbyMessage>();
     public DbSet<GameMessage> GameMessages => Set<GameMessage>();
+    public DbSet<RoomMessage> RoomMessages => Set<RoomMessage>();
 
     public DbSet<Conversation> Conversations => Set<Conversation>();
 

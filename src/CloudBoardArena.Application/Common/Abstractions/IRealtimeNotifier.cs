@@ -62,6 +62,10 @@ public interface IRealtimeNotifier
         PrivateMessageReceivedEventDto eventData,
         CancellationToken cancellationToken = default);
 
+    Task RoomMessageReceivedAsync(
+        RoomMessageReceivedEventDto eventData,
+        CancellationToken cancellationToken = default);
+
 
     // Notifications
 

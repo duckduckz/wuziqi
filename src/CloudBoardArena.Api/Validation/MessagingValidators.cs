@@ -39,6 +39,19 @@ public sealed class SendPrivateMessageValidator
     }
 }
 
+public sealed class SendRoomMessageValidator
+    : AbstractValidator<SendRoomMessageRequest>
+{
+    public SendRoomMessageValidator()
+    {
+        RuleFor(x => x.Content)
+            .Must(x => !string.IsNullOrWhiteSpace(x))
+            .WithMessage("Message cannot be empty.")
+            .MaximumLength(RoomMessage.MaxContentLength)
+            .OverridePropertyName("content");
+    }
+}
+
 public sealed class CreateConversationValidator
     : AbstractValidator<CreateConversationRequest>
 {

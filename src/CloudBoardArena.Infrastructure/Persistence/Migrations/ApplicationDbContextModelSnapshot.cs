@@ -397,6 +397,35 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
                     b.ToTable("PrivateMessages", (string)null);
                 });
 
+            modelBuilder.Entity("CloudBoardArena.Domain.Messaging.RoomMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SenderUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderUserId");
+
+                    b.HasIndex("RoomId", "CreatedAt", "Id");
+
+                    b.ToTable("RoomMessages", (string)null);
+                });
+
             modelBuilder.Entity("CloudBoardArena.Domain.Notifications.GameInvite", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1025,6 +1054,21 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
                     b.HasOne("CloudBoardArena.Domain.Messaging.Conversation", null)
                         .WithMany()
                         .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CloudBoardArena.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("SenderUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CloudBoardArena.Domain.Messaging.RoomMessage", b =>
+                {
+                    b.HasOne("CloudBoardArena.Domain.Lobby.Room", null)
+                        .WithMany()
+                        .HasForeignKey("RoomId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

@@ -200,6 +200,16 @@ public sealed class SignalRRealtimeNotifier
                 RealtimeGroups.User(recipientUserId))
                 .SendAsync("PrivateMessageReceived", value));
 
+    public Task RoomMessageReceivedAsync(
+        RoomMessageReceivedEventDto value,
+        CancellationToken ct = default)
+        => Deliver("RoomMessageReceived", () =>
+            _lobby.Clients.Group(
+                RealtimeGroups.Room(value.RoomId))
+                .SendAsync(
+                    "RoomMessageReceived",
+                    value,
+                    ct));
 
     // NOTIFICATIONS
     public Task NotificationReceivedAsync(

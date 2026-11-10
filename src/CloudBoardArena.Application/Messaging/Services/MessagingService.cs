@@ -84,6 +84,141 @@ public sealed class MessagingService : IMessagingService
             message.CreatedAt);
     }
 
+    // read room chat history
+    public async Task<IReadOnlyList<RoomMessageReadModel>>
+        GetRoomMessagesAsync(
+            Guid roomId,
+            DateTimeOffset? before,
+            int take,
+            CancellationToken ct = default)
+    {
+        var userId = GetCurrentUserId();
+
+        ValidateTake(take);
+
+        var room = await _rooms.GetByIdAsync(
+            roomId,
+            ct);
+
+        if (room is null)
+        {
+            throw AppException.NotFound(
+                ErrorCodes.RoomNotFound,
+                "Room was not found.");
+        }
+
+        // room messages are private
+        var isMember = await _rooms.IsUserInRoomAsync(
+            roomId,
+            userId,
+            ct);
+
+        if (!isMember)
+        {
+            throw AppException.Forbidden(
+                ErrorCodes.NotInRoom,
+                "Only current room players can read room chat.");
+        }
+
+        if (room.Status == RoomStatus.Closed)
+        {
+            throw AppException.Conflict(
+                ErrorCodes.RoomNotJoinable,
+                "This room has been closed.");
+        }
+
+        return await _messages.GetRoomMessagesAsync(
+            roomId,
+            before,
+            take,
+            ct);
+    }
+
+    // send a message while the room is waiting
+    public async Task<RoomMessageReadModel>
+        SendRoomMessageAsync(
+            Guid roomId,
+            string content,
+            CancellationToken ct = default)
+    {
+        var senderId = GetCurrentUserId();
+
+        // reuse existing content normalization
+        content = NormalizeContent(
+            content,
+            RoomMessage.MaxContentLength);
+
+        var message = await _unitOfWork.ExecuteInTransactionAsync(
+            async token =>
+            {
+                // use the same room lock as join, leave and start
+                await _rooms.LockRoomAsync(
+                    roomId,
+                    token);
+
+                var room = await _rooms.GetByIdAsync(
+                    roomId,
+                    token);
+
+                if (room is null)
+                {
+                    throw AppException.NotFound(
+                        ErrorCodes.RoomNotFound,
+                        "Room was not found.");
+                }
+
+                var isMember = await _rooms.IsUserInRoomAsync(
+                    roomId,
+                    senderId,
+                    token);
+
+                if (!isMember)
+                {
+                    throw AppException.Forbidden(
+                        ErrorCodes.NotInRoom,
+                        "You are not an active player in this room.");
+                }
+
+                // only waiting rooms accept room chat messages
+                if (room.Status != RoomStatus.Waiting)
+                {
+                    throw AppException.Conflict(
+                        ErrorCodes.RoomNotJoinable,
+                        "Room chat is closed after the game starts.");
+                }
+
+                var entity = new RoomMessage(
+                    Guid.NewGuid(),
+                    roomId,
+                    senderId,
+                    content,
+                    _clock.GetUtcNow());
+
+                await _messages.AddRoomMessageAsync(
+                    entity,
+                    token);
+
+                // save in the same transaction
+                await _unitOfWork.SaveChangesAsync(token);
+
+                return entity;
+            },
+            ct);
+
+        var sender = await GetSenderAsync(
+            senderId,
+            ct);
+
+        return new RoomMessageReadModel(
+            message.Id,
+            message.RoomId,
+            message.SenderUserId,
+            sender.UserName,
+            sender.DisplayName,
+            message.Content,
+            message.CreatedAt);
+    }
+
     // 3. GAME CHAT HISTORY
     public async Task<IReadOnlyList<GameMessageReadModel>>
         GetGameMessagesAsync(

@@ -51,6 +51,21 @@ public interface IMessagingService
         string content,
         CancellationToken ct = default);
 
+    // room chat history
+    Task<IReadOnlyList<RoomMessageReadModel>>
+        GetRoomMessagesAsync(
+            Guid roomId,
+            DateTimeOffset? before,
+            int take,
+            CancellationToken ct = default);
+
+    // send a room chat message
+    Task<RoomMessageReadModel>
+        SendRoomMessageAsync(
+            Guid roomId,
+            string content,
+            CancellationToken ct = default);
+
     Task<int> MarkConversationReadAsync(
         Guid conversationId,
         CancellationToken ct = default);

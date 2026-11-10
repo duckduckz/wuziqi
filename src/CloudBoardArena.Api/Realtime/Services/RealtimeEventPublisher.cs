@@ -241,6 +241,18 @@ public sealed class RealtimeEventPublisher
         await UnreadCountsChangedAsync(recipientId);
     }
 
+    public async Task RoomMessageAsync(
+        RoomMessageReadModel message)
+    {
+        await _notifier.RoomMessageReceivedAsync(
+            new RoomMessageReceivedEventDto(
+                message.Id,
+                message.RoomId,
+                await UserAsync(message.SenderUserId),
+                message.Content,
+                message.CreatedAt));
+    }
+
 
     // SOCIAL
 

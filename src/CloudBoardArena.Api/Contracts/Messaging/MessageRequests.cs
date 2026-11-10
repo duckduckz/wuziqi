@@ -15,6 +15,11 @@ public sealed class SendPrivateMessageRequest
     public string Content { get; set; } = string.Empty;
 }
 
+public sealed class SendRoomMessageRequest
+{
+    public string Content { get; set; } = string.Empty;
+}
+
 public sealed class CreateConversationRequest
 {
     public Guid OtherUserId { get; set; }

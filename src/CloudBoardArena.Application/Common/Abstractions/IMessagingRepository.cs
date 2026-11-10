@@ -27,6 +27,18 @@ public interface IMessagingRepository
         int take,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<RoomMessageReadModel>>
+        GetRoomMessagesAsync(
+            Guid roomId,
+            DateTimeOffset? before,
+            int take,
+            CancellationToken cancellationToken = default
+        );
+
+    Task AddRoomMessageAsync(
+        RoomMessage message,
+        CancellationToken cancellationToken = default);
+
     Task AddConversationAsync(
         Conversation conversation,
         CancellationToken cancellationToken = default);

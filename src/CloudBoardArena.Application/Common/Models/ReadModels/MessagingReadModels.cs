@@ -20,6 +20,15 @@ public sealed record GameMessageReadModel(
     string Content,
     DateTimeOffset CreatedAt);
 
+public sealed record RoomMessageReadModel(
+    Guid Id,
+    Guid RoomId,
+    Guid SenderUserId,
+    string SenderUsername,
+    string SenderDisplayName,
+    string Content,
+    DateTimeOffset CreatedAt);
+
 
 public sealed record PrivateMessageReadModel(
     Guid Id,

@@ -67,6 +67,66 @@ public sealed class MessagingRepository : IMessagingRepository
             cancellationToken);
     }
 
+    // read messages from a particular waiting room
+    public async Task<IReadOnlyList<RoomMessageReadModel>>
+        GetRoomMessagesAsync(
+            Guid roomId,
+            DateTimeOffset? before,
+            int take,
+            CancellationToken cancellationToken = default)
+    {
+        var messages = _dbContext.RoomMessages
+            .AsNoTracking()
+            .Where(message => message.RoomId == roomId);
+
+        if (before.HasValue)
+        {
+            messages = messages.Where(
+                message => message.CreatedAt < before.Value);
+        }
+
+        var query =
+            from message in messages
+
+            join user in _dbContext.Users.AsNoTracking()
+                on message.SenderUserId equals user.Id
+
+            join profile in _dbContext.PlayerProfiles.AsNoTracking()
+                on message.SenderUserId equals profile.UserId
+                into profileJoin
+
+            from profile in profileJoin.DefaultIfEmpty()
+
+            orderby message.CreatedAt descending,
+                message.Id descending
+
+            select new RoomMessageReadModel(
+                message.Id,
+                message.RoomId,
+                message.SenderUserId,
+                user.UserName ?? string.Empty,
+                profile == null
+                    ? user.UserName ?? string.Empty
+                    : profile.DisplayName,
+                message.Content,
+                message.CreatedAt);
+
+        return await query
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+
+
+    // add a room messager
+    public async Task AddRoomMessageAsync(
+        RoomMessage message,
+        CancellationToken cancellationToken = default)
+    {
+        await _dbContext.RoomMessages.AddAsync(
+            message,
+            cancellationToken);
+    }
+
 
     public async Task<Conversation?> GetConversationAsync(
         Guid conversationId,
