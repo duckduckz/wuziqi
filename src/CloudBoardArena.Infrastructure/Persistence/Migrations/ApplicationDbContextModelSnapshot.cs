@@ -22,6 +22,91 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CloudBoardArena.Domain.Games.AiMatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("LastMoveNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Result")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "StartedAt");
+
+                    b.ToTable("AiMatches", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AiMatches_LastMoveNumber", "\"LastMoveNumber\" >= 0 AND \"LastMoveNumber\" <= 225");
+                        });
+                });
+
+            modelBuilder.Entity("CloudBoardArena.Domain.Games.AiMove", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AiMatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Column")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsBot")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MoveNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Row")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AiMatchId", "MoveNumber")
+                        .IsUnique();
+
+                    b.HasIndex("AiMatchId", "Row", "Column")
+                        .IsUnique();
+
+                    b.ToTable("AiMoves", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AiMoves_Column", "\"Column\" >= 0 AND \"Column\" <= 14");
+
+                            t.HasCheckConstraint("CK_AiMoves_MoveNumber", "\"MoveNumber\" >= 1 AND \"MoveNumber\" <= 225");
+
+                            t.HasCheckConstraint("CK_AiMoves_Row", "\"Row\" >= 0 AND \"Row\" <= 14");
+                        });
+                });
+
             modelBuilder.Entity("CloudBoardArena.Domain.Games.Game", b =>
                 {
                     b.Property<Guid>("Id")
@@ -986,6 +1071,24 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("CloudBoardArena.Domain.Games.AiMatch", b =>
+                {
+                    b.HasOne("CloudBoardArena.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CloudBoardArena.Domain.Games.AiMove", b =>
+                {
+                    b.HasOne("CloudBoardArena.Domain.Games.AiMatch", null)
+                        .WithMany()
+                        .HasForeignKey("AiMatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CloudBoardArena.Domain.Games.Game", b =>

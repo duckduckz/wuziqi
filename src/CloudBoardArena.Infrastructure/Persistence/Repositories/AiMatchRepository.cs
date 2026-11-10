@@ -29,11 +29,11 @@ public sealed class AiMatchRepository : IAiMatchRepository
     {
         return await _dbContext.AiMatches
             .FromSqlInterpolated($"""
-                SELECT *
-                FROM "AiMatches"
-                WHERE "Id" = {id}
-                FOR UPDATE
-                """)
+            SELECT *, xmin
+            FROM "AiMatches"
+            WHERE "Id" = {id}
+            FOR UPDATE
+            """)
             .SingleOrDefaultAsync(ct);
     }
 
