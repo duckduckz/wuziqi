@@ -2,8 +2,7 @@ namespace CloudBoardArena.Application.Games.Services;
 
 public sealed class AiGameService : IAiGameService
 {
-    // Used only for WinnerDetector.
-    // No bot user is created in AspNetUsers.
+
     private static readonly Guid BotId =
         Guid.Parse("ffffffff-ffff-ffff-ffff-ffffffffffff");
 
@@ -24,10 +23,8 @@ public sealed class AiGameService : IAiGameService
         _clock = clock;
     }
 
-    // --------------------------------------------------
-    // 1. CREATE AI MATCH
-    // --------------------------------------------------
 
+    // 1. CREATE AI MATCH
     public async Task<AiMatchReadModel> CreateAsync(
         AiDifficulty difficulty,
         CancellationToken ct = default)
@@ -53,10 +50,8 @@ public sealed class AiGameService : IAiGameService
         return Map(match, Array.Empty<AiMove>());
     }
 
-    // --------------------------------------------------
-    // 2. GET EXISTING AI MATCH
-    // --------------------------------------------------
 
+    // 2. GET EXISTING AI MATCH
     public async Task<AiMatchReadModel> GetAsync(
         Guid aiMatchId,
         CancellationToken ct = default)
@@ -86,10 +81,8 @@ public sealed class AiGameService : IAiGameService
         return Map(match, moves);
     }
 
-    // --------------------------------------------------
-    // 3. PLACE A HUMAN MOVE AND GENERATE AN AI MOVE
-    // --------------------------------------------------
 
+    // 3. PLACE A HUMAN MOVE AND GENERATE AN AI MOVE
     public async Task<AiMatchReadModel> PlaceMoveAsync(
         Guid aiMatchId,
         int row,
@@ -152,9 +145,7 @@ public sealed class AiGameService : IAiGameService
                         "Game state changed. Refresh before moving.");
                 }
 
-                // Human is always black and plays first.
-                // At the beginning of every active human
-                // turn, the move count must be even.
+                // Human is always black and plays first.At the beginning of every active human turn, the move count must be even.
                 if (match.LastMoveNumber % 2 != 0)
                 {
                     throw new InvalidOperationException(
@@ -182,7 +173,7 @@ public sealed class AiGameService : IAiGameService
 
                 var now = _clock.GetUtcNow();
 
-                // ------------- HUMAN MOVE -------------
+                // HUMAN MOVE
 
                 var humanMove = new AiMove(
                     Guid.NewGuid(),
@@ -225,7 +216,7 @@ public sealed class AiGameService : IAiGameService
                 }
                 else
                 {
-                    // -------------- AI MOVE ------------
+                    // AI MOVE
 
                     var (botRow, botColumn) =
                         AiMoveSelector.ChooseMove(
@@ -276,8 +267,7 @@ public sealed class AiGameService : IAiGameService
                     }
                 }
 
-                // Save the human move, bot move and
-                // match state in one PostgreSQL transaction.
+                // Save the human move, bot move and match state in one PostgreSQL transaction.
                 await _unitOfWork.SaveChangesAsync(ct);
 
                 return Map(match, allMoves);
@@ -285,9 +275,8 @@ public sealed class AiGameService : IAiGameService
             cancellationToken);
     }
 
-    // --------------------------------------------------
+
     // 4. RESIGN AI MATCH
-    // --------------------------------------------------
 
     public async Task<AiMatchReadModel> ResignAsync(
         Guid aiMatchId,
@@ -336,9 +325,8 @@ public sealed class AiGameService : IAiGameService
         return await GetAsync(aiMatchId, ct);
     }
 
-    // --------------------------------------------------
+
     // 5. GET RECENT AI MATCHES
-    // --------------------------------------------------
 
     public Task<IReadOnlyList<AiMatchSummaryReadModel>>
         GetRecentAsync(
@@ -358,9 +346,8 @@ public sealed class AiGameService : IAiGameService
             userId, take, ct);
     }
 
-    // --------------------------------------------------
+
     // 6. BUILD THE BOARD FROM SAVED MOVES
-    // --------------------------------------------------
 
     private static int[,] BuildBoard(
         IReadOnlyList<AiMove> moves)
@@ -377,8 +364,7 @@ public sealed class AiGameService : IAiGameService
                     "AI move sequence is inconsistent.");
             }
 
-            // Odd moves belong to the human.
-            // Even moves belong to the bot.
+            // Odd moves belong to the human. even moves belong to the bot.
             var shouldBeBot = expectedNumber % 2 == 0;
 
             if (move.IsBot != shouldBeBot)
@@ -402,9 +388,8 @@ public sealed class AiGameService : IAiGameService
         return board;
     }
 
-    // --------------------------------------------------
+
     // 7. CHECK FOR FIVE IN A ROW
-    // --------------------------------------------------
 
     private static bool HasFive(
         Guid aiMatchId,
@@ -414,9 +399,7 @@ public sealed class AiGameService : IAiGameService
         int column,
         bool isBot)
     {
-        // Convert AI moves into the existing domain's
-        // Move objects for winner detection.
-        // These objects are never saved to the Moves table.
+        // Convert AI moves into the existing domain's move objects for winner detection.these objects are never saved to the Moves table.
         var gameMoves = moves.Select(move =>
             new Move(
                 move.Id,
@@ -435,9 +418,8 @@ public sealed class AiGameService : IAiGameService
             column);
     }
 
-    // --------------------------------------------------
+
     // 8. MAP ENTITY TO API READ MODEL
-    // --------------------------------------------------
 
     private static AiMatchReadModel Map(
         AiMatch match,
@@ -466,10 +448,8 @@ public sealed class AiGameService : IAiGameService
             moveResults);
     }
 
-    // --------------------------------------------------
-    // 9. AUTHENTICATED USER
-    // --------------------------------------------------
 
+    // 9. AUTHENTICATED USER
     private Guid GetUserId()
     {
         if (!_currentUser.IsAuthenticated
