@@ -372,6 +372,78 @@ public sealed class RoomService : IRoomService
             roomId, cancellationToken);
     }
 
+    public async Task<RoomDetailsResult>
+        UpdateRoomSettingsAsync(
+            Guid roomId,
+            UpdateRoomSettingsCommand command,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var userId = GetCurrentUserId();
+
+        // reuse existing validation.
+        ValidateCreateCommand(
+            new CreateRoomCommand(
+                command.Name,
+                command.Visibility,
+                command.AllowSpectators,
+                command.Password));
+
+        await _unitOfWork.ExecuteInTransactionAsync(
+            async ct =>
+            {
+                await _roomRepository.LockRoomAsync(
+                    roomId,
+                    ct);
+
+                var room = await _roomRepository.GetByIdAsync(
+                    roomId,
+                    ct);
+
+                if (room is null)
+                {
+                    throw AppException.NotFound(
+                        ErrorCodes.RoomNotFound,
+                        "Room was not found.");
+                }
+
+                if (room.HostUserId != userId)
+                {
+                    throw AppException.Forbidden(
+                        ErrorCodes.NotRoomHost,
+                        "Only the room host can edit settings.");
+                }
+
+                if (room.Status != RoomStatus.Waiting)
+                {
+                    throw AppException.Conflict(
+                        ErrorCodes.RoomNotJoinable,
+                        "Room settings are locked after game start.");
+                }
+
+                // no plaintext password.
+                var passwordHash =
+                    command.Visibility == RoomVisibility.Private
+                        ? _passwordService.HashPassword(
+                            command.Password!)
+                        : null;
+
+                room.UpdateSettings(
+                    command.Name,
+                    command.Visibility,
+                    command.AllowSpectators,
+                    passwordHash);
+
+                await _unitOfWork.SaveChangesAsync(ct);
+            },
+            cancellationToken);
+
+        return await GetRoomAsync(
+            roomId,
+            cancellationToken);
+    }
+
     // start the game manually
     public async Task<RoomDetailsResult> StartGameAsync(
         Guid roomId,

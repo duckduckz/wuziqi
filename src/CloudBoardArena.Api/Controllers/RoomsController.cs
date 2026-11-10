@@ -194,4 +194,34 @@ public sealed class RoomsController : ControllerBase
 
         return NoContent();
     }
+
+    // PUT /api/rooms/{roomId}/settings
+    [Authorize]
+    [HttpPut("{roomId:guid}/settings")]
+    [ProducesResponseType(
+        typeof(RoomDetailsResult),
+        StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<RoomDetailsResult>>
+        UpdateSettings(
+            Guid roomId,
+            [FromBody] UpdateRoomSettingsRequest request,
+            CancellationToken ct)
+    {
+        var result = await _roomService.UpdateRoomSettingsAsync(
+            roomId,
+            new UpdateRoomSettingsCommand(
+                request.Name,
+                request.Visibility,
+                request.AllowSpectators,
+                request.Password),
+            ct);
+
+        await _events.TryPublishAsync(
+            () => _events.RoomUpdatedAsync(result),
+            "RoomUpdated");
+
+        return Ok(result);
+    }
 }

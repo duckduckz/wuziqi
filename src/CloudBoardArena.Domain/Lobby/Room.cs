@@ -232,4 +232,53 @@ public sealed class Room
         }
         AllowSpectators = allowSpectators;
     }
+
+    public void UpdateSettings(
+        string name,
+        RoomVisibility visibility,
+        bool allowSpectators,
+        string passwordHash
+    )
+    {
+        if (Status != RoomStatus.Waiting)
+        {
+            throw new InvalidOperationException(
+                "room settings can only be changed while waiting"
+            );
+        }
+
+        if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > MaxNameLength)
+        {
+            throw new ArgumentException(
+                "room name must contain 1 to 100 characters",
+                nameof(name)
+            );
+        }
+
+        if (!Enum.IsDefined(visibility))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(visibility)
+            );
+        }
+        if (visibility == RoomVisibility.Private && string.IsNullOrWhiteSpace(passwordHash))
+        {
+            throw new ArgumentException(
+                "private rooms require a password hash."
+            );
+        }
+
+        if (passwordHash?.Length > MaxPasswordHashLength)
+        {
+            throw new ArgumentException(
+                "password hash is too long"
+            );
+        }
+
+        Name = name.Trim();
+        Visibility = visibility;
+        AllowSpectators = allowSpectators;
+
+        PasswordHash = visibility == RoomVisibility.Private ? passwordHash : null;
+    }
 }

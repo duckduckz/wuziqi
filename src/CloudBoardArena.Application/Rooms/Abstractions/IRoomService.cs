@@ -40,4 +40,9 @@ public interface IRoomService
         Guid roomId,
         CancellationToken cancellationToken = default
     );
+
+    Task<RoomDetailsResult> UpdateRoomSettingsAsync(
+        Guid roomId,
+        UpdateRoomSettingsCommand command,
+        CancellationToken cancellationToken = default);
 }
