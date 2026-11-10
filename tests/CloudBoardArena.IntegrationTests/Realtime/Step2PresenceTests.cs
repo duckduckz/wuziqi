@@ -191,10 +191,18 @@ public sealed class Step2PresenceTests
 
         await secondTab.StopAsync();
 
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+        while (registry.CountSpectators(gameId) != 0
+               && stopwatch.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            await Task.Delay(50);
+        }
+
+        // verify that all spectator connections were removed.
         Assert.Equal(
             0,
             registry.CountSpectators(gameId));
-
         using var rejectedAgain =
             await TestApi.PostAuthorizedAsync(
                 client,
