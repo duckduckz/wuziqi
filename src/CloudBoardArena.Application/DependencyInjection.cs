@@ -38,6 +38,11 @@ public static class DependencyInjection
             IGameService,
             GameService>();
 
+        // Play vs AI
+        services.AddScoped<
+            IAiGameService,
+            AiGameService>();
+
         services.AddScoped<
             IMessagingService,
             MessagingService>();
@@ -62,6 +67,10 @@ public static class DependencyInjection
             IPasswordRecoveryService,
             PasswordRecoveryService>();
 
+
+
+
         return services;
     }
+
 }

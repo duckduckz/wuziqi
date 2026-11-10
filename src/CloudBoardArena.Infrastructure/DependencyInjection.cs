@@ -52,6 +52,10 @@ public static class DependencyInjection
             GameRepository>();
 
         services.AddScoped<
+            IAiMatchRepository,
+            AiMatchRepository>();
+
+        services.AddScoped<
             IMessagingRepository,
             MessagingRepository>();
 

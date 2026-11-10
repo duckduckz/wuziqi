@@ -48,6 +48,8 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser, Id
     public DbSet<PlayerAchievement> PlayerAchievements
         => Set<PlayerAchievement>();
 
+
+
     // operations
     public DbSet<Report> Reports => Set<Report>();
 
@@ -60,5 +62,10 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser, Id
         builder.ApplyConfigurationsFromAssembly(
             typeof(ApplicationDbContext).Assembly);
     }
+
+    // ai
+    public DbSet<AiMatch> AiMatches => Set<AiMatch>();
+
+    public DbSet<AiMove> AiMoves => Set<AiMove>();
 
 }
