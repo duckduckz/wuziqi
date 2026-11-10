@@ -155,4 +155,26 @@ public sealed class PlayersController : ControllerBase
 
         return Ok(result);
     }
+
+    [AllowAnonymous]
+    [HttpGet("{userId:guid}/rating-history")]
+    public async Task<ActionResult<
+        IReadOnlyList<RatingHistoryPointReadModel>>>
+        GetRatingHistory(
+            Guid userId,
+            [FromQuery] DateTimeOffset? from,
+            [FromQuery] DateTimeOffset? to,
+            [FromQuery] int take = 50,
+            CancellationToken ct = default)
+    {
+        var history =
+            await _playerService.GetRatingHistoryAsync(
+                userId,
+                from,
+                to,
+                take,
+                ct);
+
+        return Ok(history);
+    }
 }

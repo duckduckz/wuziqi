@@ -104,6 +104,27 @@ public sealed class GameSettlementService
             change.PlayerBNewRating,
             now);
 
+        // save a permanent rating snapshot for both players.
+        await _playerRepository.AddRatingHistoryAsync(
+            new PlayerRatingHistory(
+                Guid.NewGuid(),
+                finishedGame.BlackPlayerId,
+                finishedGame.Id,
+                change.PlayerAOldRating,
+                change.PlayerANewRating,
+                now),
+            cancellationToken);
+
+        await _playerRepository.AddRatingHistoryAsync(
+            new PlayerRatingHistory(
+                Guid.NewGuid(),
+                finishedGame.WhitePlayerId,
+                finishedGame.Id,
+                change.PlayerBOldRating,
+                change.PlayerBNewRating,
+                now),
+            cancellationToken);
+
         return new GameSettlementResult(
             new RatingChangeDto(
                 finishedGame.BlackPlayerId,

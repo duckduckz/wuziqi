@@ -73,6 +73,56 @@ public sealed class PlayerRepository : IPlayerRepository
             cancellationToken);
     }
 
+    public async Task AddRatingHistoryAsync(
+        PlayerRatingHistory history,
+        CancellationToken ct = default)
+    {
+        await _dbContext.PlayerRatingHistories.AddAsync(
+            history,
+            ct);
+    }
+
+    public async Task<IReadOnlyList<RatingHistoryPointReadModel>>
+        GetRatingHistoryAsync(
+            Guid userId,
+            DateTimeOffset? from,
+            DateTimeOffset? to,
+            int take,
+            CancellationToken ct = default)
+    {
+        var query = _dbContext.PlayerRatingHistories
+            .AsNoTracking()
+            .Where(x => x.UserId == userId);
+
+        if (from.HasValue)
+        {
+            query = query.Where(x =>
+                x.ChangedAt >= from.Value);
+        }
+
+        if (to.HasValue)
+        {
+            query = query.Where(x =>
+                x.ChangedAt < to.Value);
+        }
+
+        var recent = await query
+            .OrderByDescending(x => x.ChangedAt)
+            .ThenByDescending(x => x.Id)
+            .Take(take)
+            .Select(x => new RatingHistoryPointReadModel(
+                x.GameId,
+                x.OldRating,
+                x.NewRating,
+                x.NewRating - x.OldRating,
+                x.ChangedAt))
+            .ToListAsync(ct);
+
+        recent.Reverse();
+
+        return recent;
+    }
+
 
     public async Task<IReadOnlyList<GameHistoryItemReadModel>>
         GetGameHistoryAsync(

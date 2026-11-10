@@ -17,7 +17,7 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -608,6 +608,37 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
                     b.ToTable("PlayerRatings", (string)null);
                 });
 
+            modelBuilder.Entity("CloudBoardArena.Domain.Player.PlayerRatingHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GameId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("NewRating")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OldRating")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameId", "UserId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "ChangedAt");
+
+                    b.ToTable("PlayerRatingHistories", (string)null);
+                });
+
             modelBuilder.Entity("CloudBoardArena.Domain.Player.PlayerStats", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1150,6 +1181,21 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
                     b.HasOne("CloudBoardArena.Infrastructure.Identity.ApplicationUser", null)
                         .WithOne()
                         .HasForeignKey("CloudBoardArena.Domain.Player.PlayerRating", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CloudBoardArena.Domain.Player.PlayerRatingHistory", b =>
+                {
+                    b.HasOne("CloudBoardArena.Domain.Games.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CloudBoardArena.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

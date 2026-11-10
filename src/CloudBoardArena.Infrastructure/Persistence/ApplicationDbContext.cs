@@ -42,6 +42,9 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser, Id
 
     public DbSet<PlayerRating> PlayerRatings => Set<PlayerRating>();
 
+    public DbSet<PlayerRatingHistory> PlayerRatingHistories
+        => Set<PlayerRatingHistory>();
+
     // operations
     public DbSet<Report> Reports => Set<Report>();
 

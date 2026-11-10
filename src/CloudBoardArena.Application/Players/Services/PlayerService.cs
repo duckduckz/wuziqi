@@ -502,4 +502,37 @@ public sealed class PlayerService : IPlayerService
             page.PageSize,
             totalCount);
     }
+
+    public async Task<IReadOnlyList<RatingHistoryPointReadModel>>
+        GetRatingHistoryAsync(
+            Guid userId,
+            DateTimeOffset? from,
+            DateTimeOffset? to,
+            int take,
+            CancellationToken cancellationToken = default)
+    {
+        await FindRequiredUserAsync(userId, cancellationToken);
+
+        if (take < 1 || take > 100)
+        {
+            throw AppException.BadRequest(
+                ErrorCodes.InvalidPagination,
+                "Take must be between 1 and 100.");
+        }
+
+        if (from.HasValue && to.HasValue
+            && from.Value >= to.Value)
+        {
+            throw AppException.BadRequest(
+                ErrorCodes.ValidationFailed,
+                "From must be earlier than To.");
+        }
+
+        return await _playerRepository.GetRatingHistoryAsync(
+            userId,
+            from,
+            to,
+            take,
+            cancellationToken);
+    }
 }

@@ -80,4 +80,16 @@ public interface IPlayerRepository
             int take,
             CancellationToken cancellationToken = default
         );
+
+    Task AddRatingHistoryAsync(
+        PlayerRatingHistory history,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<RatingHistoryPointReadModel>>
+        GetRatingHistoryAsync(
+            Guid userId,
+            DateTimeOffset? from,
+            DateTimeOffset? to,
+            int take,
+            CancellationToken cancellationToken = default);
 }

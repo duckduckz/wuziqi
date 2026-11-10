@@ -43,4 +43,12 @@ public interface IPlayerService
             PageRequest page,
             bool friendsOnly,
             CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<RatingHistoryPointReadModel>>
+        GetRatingHistoryAsync(
+            Guid userId,
+            DateTimeOffset? from,
+            DateTimeOffset? to,
+            int take,
+            CancellationToken cancellationToken = default);
 }
