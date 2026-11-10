@@ -26,6 +26,8 @@ public sealed class Game
     public DateTimeOffset? FinishedAt { get; private set; }
 
     public int LastMoveNumber { get; private set; }
+    public Guid? PendingDrawOfferedByUserId { get; private set;}
+    public DateTimeOffset? PendingDrawOfferedAt { get; private set; }
 
 
     private Game()
@@ -155,6 +157,81 @@ public sealed class Game
             "Current turn does not belong to either game player.");
     }
 
+    public void OfferDraw(
+        Guid offeringUserId,
+        DateTimeOffset now)
+    {
+        EnsureActive();
+
+        if (!IsPlayer(offeringUserId))
+        {
+            throw new InvalidOperationException(
+                "Only game players can offer a draw.");
+        }
+
+        if (PendingDrawOfferedByUserId.HasValue)
+        {
+            throw new InvalidOperationException(
+                "A draw offer is already pending.");
+        }
+
+        PendingDrawOfferedByUserId = offeringUserId;
+        PendingDrawOfferedAt = now;
+    }
+
+    public void AcceptDraw(
+        Guid acceptingUserId,
+        DateTimeOffset now)
+    {
+        EnsureActive();
+
+        if (!IsPlayer(acceptingUserId)
+            || PendingDrawOfferedByUserId is null
+            || PendingDrawOfferedByUserId == acceptingUserId)
+        {
+            throw new InvalidOperationException(
+                "You cannot accept this draw offer.");
+        }
+
+        Finish(
+            GameResult.Draw,
+            null,
+            now);
+    }
+
+    public void DeclineDraw(Guid decliningUserId)
+    {
+        EnsureActive();
+
+        if (!IsPlayer(decliningUserId)
+            || PendingDrawOfferedByUserId is null
+            || PendingDrawOfferedByUserId == decliningUserId)
+        {
+            throw new InvalidOperationException(
+                "You cannot decline this draw offer.");
+        }
+
+        ClearDrawOffer();
+    }
+
+    public void CancelDraw(Guid offeringUserId)
+    {
+        EnsureActive();
+
+        if (PendingDrawOfferedByUserId != offeringUserId)
+        {
+            throw new InvalidOperationException(
+                "Only the offering player can cancel.");
+        }
+
+        ClearDrawOffer();
+    }
+
+    public void ClearDrawOffer()
+    {
+        PendingDrawOfferedByUserId = null;
+        PendingDrawOfferedAt = null;
+    }
 
     public void Finish(
         GameResult result,
@@ -180,6 +257,7 @@ public sealed class Game
         FinishedAt = finishedAt;
 
         CurrentTurnUserId = null;
+        ClearDrawOffer();
     }
 
 
@@ -272,4 +350,7 @@ public sealed class Game
                     "Unknown game result.");
         }
     }
+
+
+
 }

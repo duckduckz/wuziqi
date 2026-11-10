@@ -75,7 +75,11 @@ public sealed class GameRepository : IGameRepository
             game.StartedAt,
             game.FinishedAt,
             game.LastMoveNumber,
-            moves);
+            moves)
+        {
+            PendingDrawOfferedByUserId = game.PendingDrawOfferedByUserId,
+            PendingDrawOfferedAt = game.PendingDrawOfferedAt
+        };
     }
 
 

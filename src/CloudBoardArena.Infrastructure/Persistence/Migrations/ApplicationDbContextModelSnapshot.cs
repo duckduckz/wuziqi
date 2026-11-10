@@ -40,6 +40,12 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
                     b.Property<int>("LastMoveNumber")
                         .HasColumnType("integer");
 
+                    b.Property<DateTimeOffset?>("PendingDrawOfferedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PendingDrawOfferedByUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<int?>("Result")
                         .HasColumnType("integer");
 
@@ -69,6 +75,8 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
                     b.HasIndex("BlackPlayerId");
 
                     b.HasIndex("CurrentTurnUserId");
+
+                    b.HasIndex("PendingDrawOfferedByUserId");
 
                     b.HasIndex("RoomId")
                         .IsUnique();
@@ -937,6 +945,11 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
                     b.HasOne("CloudBoardArena.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("CurrentTurnUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CloudBoardArena.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("PendingDrawOfferedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("CloudBoardArena.Domain.Lobby.Room", null)

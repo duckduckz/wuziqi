@@ -33,3 +33,9 @@ public sealed record GameEndedEventDto(
     DateTimeOffset FinishedAt,
     RatingChangeDto BlackPlayer,
     RatingChangeDto WhitePlayer);
+
+public sealed record DrawOfferChangedEventDto(
+    Guid GameId,
+    Guid? OfferedByUserId,
+    DateTimeOffset? OfferedAt,
+    string Action);

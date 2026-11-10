@@ -104,4 +104,44 @@ public sealed class GamesController : ControllerBase
 
         return Ok(result);
     }
+
+    [HttpPost("{gameId:guid}/draw-offer")]
+    public async Task<ActionResult<GameDetailsReadModel>>
+        OfferDraw(
+            Guid gameId,
+            CancellationToken ct)
+    {
+        return Ok(
+            await _gameService.OfferDrawAsync(gameId, ct));
+    }
+
+    [HttpPost("{gameId:guid}/draw-offer/accept")]
+    public async Task<ActionResult<GameDetailsReadModel>>
+        AcceptDraw(
+            Guid gameId,
+            CancellationToken ct)
+    {
+        return Ok(
+            await _gameService.AcceptDrawAsync(gameId, ct));
+    }
+
+    [HttpPost("{gameId:guid}/draw-offer/decline")]
+    public async Task<ActionResult<GameDetailsReadModel>>
+        DeclineDraw(
+            Guid gameId,
+            CancellationToken ct)
+    {
+        return Ok(
+            await _gameService.DeclineDrawAsync(gameId, ct));
+    }
+
+    [HttpPost("{gameId:guid}/draw-offer/cancel")]
+    public async Task<ActionResult<GameDetailsReadModel>>
+        CancelDraw(
+            Guid gameId,
+            CancellationToken ct)
+    {
+        return Ok(
+            await _gameService.CancelDrawAsync(gameId, ct));
+    }
 }

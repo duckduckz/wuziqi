@@ -139,4 +139,9 @@ public interface IRealtimeNotifier
     Task SpectatorLeftAsync(
         SpectatorLeftEventDto eventData,
         CancellationToken cancellationToken = default);
+
+    // draw
+    Task DrawOfferChangedAsync(
+        DrawOfferChangedEventDto eventData,
+        CancellationToken cancellationToken = default);
 }

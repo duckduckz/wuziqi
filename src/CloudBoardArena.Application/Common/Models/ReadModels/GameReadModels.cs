@@ -22,4 +22,9 @@ public sealed record GameDetailsReadModel(
     DateTimeOffset? FinishedAt,
     int LastMoveNumber,
     IReadOnlyList<MoveReadModel> Moves
-);
+)
+{
+    public Guid? PendingDrawOfferedByUserId { get; init; }
+
+    public DateTimeOffset? PendingDrawOfferedAt { get; init; }
+}

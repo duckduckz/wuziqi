@@ -69,5 +69,10 @@ public sealed class GameConfiguration
 
         builder.Property<uint>("Version")
             .IsRowVersion();
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(x => x.PendingDrawOfferedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

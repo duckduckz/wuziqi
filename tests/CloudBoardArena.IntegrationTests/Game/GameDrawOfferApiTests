@@ -1,0 +1,713 @@
+using CloudBoardArena.Domain.Games;
+
+namespace CloudBoardArena.IntegrationTests.Games;
+
+[Collection("CBA Database")]
+public sealed class GameDrawOfferApiTests
+{
+    private readonly CbaWebFactory _factory;
+
+    public GameDrawOfferApiTests(CbaWebFactory factory)
+    {
+        _factory = factory;
+    }
+
+    // test 1
+    // alice offers, bob accepts, game settles exactly once
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task AcceptDraw_SettlesMatchAndUpdatesBothPlayers()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var match = await CreateMatchAsync(client);
+
+        // Alice offers a draw.
+        using var offer = await PostDrawActionAsync(
+            client,
+            match.GameId,
+            match.Alice);
+
+        Assert.Equal(HttpStatusCode.OK, offer.StatusCode);
+
+        // Confirm the offer is visible through the API.
+        var offeredGame = await ReadGameAsync(
+            client,
+            match.GameId,
+            match.Alice);
+
+        Assert.Equal(
+            match.Alice.UserId,
+            offeredGame.GetProperty(
+                "pendingDrawOfferedByUserId").GetGuid());
+
+        Assert.NotEqual(
+            JsonValueKind.Null,
+            offeredGame.GetProperty(
+                "pendingDrawOfferedAt").ValueKind);
+
+        // Bob accepts.
+        using var accept = await PostDrawActionAsync(
+            client,
+            match.GameId,
+            match.Bob,
+            "/accept");
+
+        Assert.Equal(HttpStatusCode.OK, accept.StatusCode);
+
+        // Verify the finished game through REST.
+        var finished = await ReadGameAsync(
+            client,
+            match.GameId,
+            match.Alice);
+
+        Assert.Equal(
+            1, // GameStatus.Finished
+            finished.GetProperty("status").GetInt32());
+
+        Assert.Equal(
+            2, // GameResult.Draw
+            finished.GetProperty("result").GetInt32());
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            finished.GetProperty("winnerUserId").ValueKind);
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            finished.GetProperty(
+                "pendingDrawOfferedByUserId").ValueKind);
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            finished.GetProperty(
+                "pendingDrawOfferedAt").ValueKind);
+
+        Assert.NotEqual(
+            JsonValueKind.Null,
+            finished.GetProperty("finishedAt").ValueKind);
+
+        // The room should also be finished.
+        using var roomResponse =
+            await TestApi.GetAuthorizedAsync(
+                client,
+                $"/api/rooms/{match.RoomId}",
+                match.Alice.AccessToken);
+
+        Assert.Equal(HttpStatusCode.OK, roomResponse.StatusCode);
+
+        var room = await TestApi.ReadJsonAsync(roomResponse);
+
+        Assert.Equal(
+            2, // RoomStatus.Finished
+            room.GetProperty("status").GetInt32());
+
+        // Check the statistics exposed by REST.
+        var aliceStats = await ReadStatsAsync(
+            client, match.Alice);
+
+        var bobStats = await ReadStatsAsync(
+            client, match.Bob);
+
+        foreach (var stats in new[] { aliceStats, bobStats })
+        {
+            Assert.Equal(
+                1,
+                stats.GetProperty("gamesPlayed").GetInt32());
+
+            Assert.Equal(
+                0,
+                stats.GetProperty("wins").GetInt32());
+
+            Assert.Equal(
+                0,
+                stats.GetProperty("losses").GetInt32());
+
+            Assert.Equal(
+                1,
+                stats.GetProperty("draws").GetInt32());
+
+            // Two new players have equal initial ratings.
+            // Therefore, a draw changes neither rating.
+            Assert.Equal(
+                1200,
+                stats.GetProperty("rating").GetInt32());
+        }
+
+        // Verify the actual PostgreSQL records as well.
+        using var scope = _factory.Services.CreateScope();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        var storedGame = await db.Games
+            .AsNoTracking()
+            .SingleAsync(g => g.Id == match.GameId);
+
+        Assert.Equal(
+            GameStatus.Finished,
+            storedGame.Status);
+
+        Assert.Equal(
+            GameResult.Draw,
+            storedGame.Result);
+
+        Assert.Null(storedGame.PendingDrawOfferedByUserId);
+        Assert.Null(storedGame.PendingDrawOfferedAt);
+
+        Assert.Equal(
+            1,
+            await db.Games.CountAsync(
+                g => g.RoomId == match.RoomId));
+
+        Assert.Equal(
+            0,
+            await db.Moves.CountAsync(
+                m => m.GameId == match.GameId));
+
+        foreach (var player in new[] { match.Alice, match.Bob })
+        {
+            var stats = await db.PlayerStats
+                .AsNoTracking()
+                .SingleAsync(x => x.UserId == player.UserId);
+
+            Assert.Equal(1, stats.GamesPlayed);
+            Assert.Equal(1, stats.Draws);
+            Assert.Equal(0, stats.Wins);
+            Assert.Equal(0, stats.Losses);
+
+            var rating = await db.PlayerRatings
+                .AsNoTracking()
+                .SingleAsync(x => x.UserId == player.UserId);
+
+            Assert.Equal(1200, rating.Rating);
+        }
+    }
+
+    // test 2
+    // bob declines, so the match continues
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task DeclineDraw_KeepsGameActive()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var match = await CreateMatchAsync(client);
+
+        using var offer = await PostDrawActionAsync(
+            client,
+            match.GameId,
+            match.Alice);
+
+        Assert.Equal(HttpStatusCode.OK, offer.StatusCode);
+
+        using var decline = await PostDrawActionAsync(
+            client,
+            match.GameId,
+            match.Bob,
+            "/decline");
+
+        Assert.Equal(HttpStatusCode.OK, decline.StatusCode);
+
+        var game = await ReadGameAsync(
+            client, match.GameId, match.Alice);
+
+        Assert.Equal(
+            0, // GameStatus.Active
+            game.GetProperty("status").GetInt32());
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            game.GetProperty("result").ValueKind);
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            game.GetProperty(
+                "pendingDrawOfferedByUserId").ValueKind);
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            game.GetProperty("finishedAt").ValueKind);
+
+        var aliceStats = await ReadStatsAsync(
+            client, match.Alice);
+
+        Assert.Equal(
+            0,
+            aliceStats.GetProperty("gamesPlayed").GetInt32());
+
+        // No settlement should occur for a declined offer.
+        using var scope = _factory.Services.CreateScope();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        var stored = await db.Games
+            .AsNoTracking()
+            .SingleAsync(g => g.Id == match.GameId);
+
+        Assert.Equal(GameStatus.Active, stored.Status);
+        Assert.Null(stored.PendingDrawOfferedByUserId);
+    }
+
+    // test 3
+    // alice cancels her own offer
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task CancelDraw_KeepsGameActive()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var match = await CreateMatchAsync(client);
+
+        using var offer = await PostDrawActionAsync(
+            client,
+            match.GameId,
+            match.Alice);
+
+        Assert.Equal(HttpStatusCode.OK, offer.StatusCode);
+
+        using var cancel = await PostDrawActionAsync(
+            client,
+            match.GameId,
+            match.Alice,
+            "/cancel");
+
+        Assert.Equal(HttpStatusCode.OK, cancel.StatusCode);
+
+        var game = await ReadGameAsync(
+            client, match.GameId, match.Alice);
+
+        Assert.Equal(
+            0,
+            game.GetProperty("status").GetInt32());
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            game.GetProperty(
+                "pendingDrawOfferedByUserId").ValueKind);
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            game.GetProperty("result").ValueKind);
+    }
+
+    // test 4
+    // an authenticated outsider cannot negotiate a draw
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task Outsider_CannotOfferOrAcceptDraw()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var match = await CreateMatchAsync(client);
+        var outsider = await TestApi.RegisterAsync(client);
+
+        // Outsider attempts to offer.
+        using var unauthorizedOffer =
+            await PostDrawActionAsync(
+                client,
+                match.GameId,
+                outsider);
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            unauthorizedOffer.StatusCode);
+
+        // Alice creates a valid offer.
+        using var aliceOffer = await PostDrawActionAsync(
+            client,
+            match.GameId,
+            match.Alice);
+
+        Assert.Equal(HttpStatusCode.OK, aliceOffer.StatusCode);
+
+        // Outsider attempts to accept Alice's offer.
+        using var unauthorizedAccept =
+            await PostDrawActionAsync(
+                client,
+                match.GameId,
+                outsider,
+                "/accept");
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            unauthorizedAccept.StatusCode);
+
+        // The offer remains pending.
+        var game = await ReadGameAsync(
+            client, match.GameId, match.Alice);
+
+        Assert.Equal(
+            match.Alice.UserId,
+            game.GetProperty(
+                "pendingDrawOfferedByUserId").GetGuid());
+
+        Assert.Equal(
+            0,
+            game.GetProperty("status").GetInt32());
+    }
+
+    // test 5
+    // concurrent accept requests settle only once
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task ConcurrentAccept_OnlyOneRequestSucceeds()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var match = await CreateMatchAsync(client);
+
+        using var offer = await PostDrawActionAsync(
+            client,
+            match.GameId,
+            match.Alice);
+
+        Assert.Equal(HttpStatusCode.OK, offer.StatusCode);
+
+        // Simulate Bob clicking Accept twice simultaneously.
+        var responses = await Task.WhenAll(
+            PostDrawActionAsync(
+                client,
+                match.GameId,
+                match.Bob,
+                "/accept"),
+
+            PostDrawActionAsync(
+                client,
+                match.GameId,
+                match.Bob,
+                "/accept"));
+
+        try
+        {
+            Assert.Single(
+                responses,
+                r => r.StatusCode == HttpStatusCode.OK);
+
+            Assert.Single(
+                responses,
+                r => r.StatusCode == HttpStatusCode.Conflict);
+        }
+        finally
+        {
+            foreach (var response in responses)
+            {
+                response.Dispose();
+            }
+        }
+
+        // Only one game and one settlement should exist.
+        using var scope = _factory.Services.CreateScope();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        Assert.Equal(
+            1,
+            await db.Games.CountAsync(
+                g => g.RoomId == match.RoomId));
+
+        foreach (var player in new[] { match.Alice, match.Bob })
+        {
+            var stats = await db.PlayerStats
+                .AsNoTracking()
+                .SingleAsync(x => x.UserId == player.UserId);
+
+            Assert.Equal(1, stats.GamesPlayed);
+            Assert.Equal(1, stats.Draws);
+            Assert.Equal(0, stats.Wins);
+            Assert.Equal(0, stats.Losses);
+
+            var rating = await db.PlayerRatings
+                .AsNoTracking()
+                .SingleAsync(x => x.UserId == player.UserId);
+
+            Assert.Equal(1200, rating.Rating);
+        }
+    }
+
+    // test 6
+    // no move can be placed after the accepted draw
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task AcceptedDraw_RejectsFurtherMoves()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var match = await CreateMatchAsync(client);
+
+        using (var offer = await PostDrawActionAsync(
+            client, match.GameId, match.Alice))
+        {
+            Assert.Equal(HttpStatusCode.OK, offer.StatusCode);
+        }
+
+        using (var accept = await PostDrawActionAsync(
+            client, match.GameId, match.Bob, "/accept"))
+        {
+            Assert.Equal(HttpStatusCode.OK, accept.StatusCode);
+        }
+
+        // Alice tries to play after the game finished.
+        using var move = await PostMoveAsync(
+            client,
+            match.GameId,
+            match.Alice,
+            7,
+            7);
+
+        Assert.Equal(
+            HttpStatusCode.Conflict,
+            move.StatusCode);
+
+        using var scope = _factory.Services.CreateScope();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        Assert.Equal(
+            0,
+            await db.Moves.CountAsync(
+                m => m.GameId == match.GameId));
+    }
+
+    // test 7
+    // a valid move automatically clears a pending offer
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task ValidMove_ClearsPendingDrawOffer()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var match = await CreateMatchAsync(client);
+
+        // Alice (black) makes the first move.
+        using (var firstMove = await PostMoveAsync(
+            client, match.GameId, match.Alice, 7, 7))
+        {
+            Assert.Equal(
+                HttpStatusCode.Created,
+                firstMove.StatusCode);
+        }
+
+        // Bob offers a draw on his turn.
+        using (var offer = await PostDrawActionAsync(
+            client, match.GameId, match.Bob))
+        {
+            Assert.Equal(HttpStatusCode.OK, offer.StatusCode);
+        }
+
+        var pending = await ReadGameAsync(
+            client, match.GameId, match.Bob);
+
+        Assert.Equal(
+            match.Bob.UserId,
+            pending.GetProperty(
+                "pendingDrawOfferedByUserId").GetGuid());
+
+        // Bob places a valid stone.
+        using var secondMove = await PostMoveAsync(
+            client,
+            match.GameId,
+            match.Bob,
+            8,
+            8);
+
+        Assert.Equal(
+            HttpStatusCode.Created,
+            secondMove.StatusCode);
+
+        var game = await ReadGameAsync(
+            client, match.GameId, match.Alice);
+
+        Assert.Equal(
+            0,
+            game.GetProperty("status").GetInt32());
+
+        Assert.Equal(
+            2,
+            game.GetProperty("lastMoveNumber").GetInt32());
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            game.GetProperty(
+                "pendingDrawOfferedByUserId").ValueKind);
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            game.GetProperty(
+                "pendingDrawOfferedAt").ValueKind);
+
+        // Confirm the offer was cleared in PostgreSQL.
+        using var scope = _factory.Services.CreateScope();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        var stored = await db.Games
+            .AsNoTracking()
+            .SingleAsync(g => g.Id == match.GameId);
+
+        Assert.Null(stored.PendingDrawOfferedByUserId);
+        Assert.Null(stored.PendingDrawOfferedAt);
+
+        Assert.Equal(
+            2,
+            await db.Moves.CountAsync(
+                m => m.GameId == match.GameId));
+    }
+
+    // test 8
+    // an invalid move must NOT cancel the pending offer
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task InvalidMove_PreservesPendingDrawOffer()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var match = await CreateMatchAsync(client);
+
+        // Alice occupies (7, 7).
+        using (var firstMove = await PostMoveAsync(
+            client, match.GameId, match.Alice, 7, 7))
+        {
+            Assert.Equal(
+                HttpStatusCode.Created,
+                firstMove.StatusCode);
+        }
+
+        // Bob offers a draw.
+        using (var offer = await PostDrawActionAsync(
+            client, match.GameId, match.Bob))
+        {
+            Assert.Equal(HttpStatusCode.OK, offer.StatusCode);
+        }
+
+        // Bob attempts to place a stone on an occupied cell.
+        using var invalidMove = await PostMoveAsync(
+            client,
+            match.GameId,
+            match.Bob,
+            7,
+            7);
+
+        Assert.Equal(
+            HttpStatusCode.Conflict,
+            invalidMove.StatusCode);
+
+        // The draw offer must still exist.
+        var game = await ReadGameAsync(
+            client, match.GameId, match.Bob);
+
+        Assert.Equal(
+            match.Bob.UserId,
+            game.GetProperty(
+                "pendingDrawOfferedByUserId").GetGuid());
+
+        Assert.Equal(
+            1,
+            game.GetProperty("lastMoveNumber").GetInt32());
+
+        using var scope = _factory.Services.CreateScope();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        var stored = await db.Games
+            .AsNoTracking()
+            .SingleAsync(g => g.Id == match.GameId);
+
+        Assert.Equal(
+            match.Bob.UserId,
+            stored.PendingDrawOfferedByUserId);
+
+        Assert.Equal(
+            1,
+            await db.Moves.CountAsync(
+                m => m.GameId == match.GameId));
+    }
+
+    // ---------------------------------------------------
+    // Helpers: reuse the existing TestApi implementation.
+    // ---------------------------------------------------
+
+    private sealed record Match(
+        Guid RoomId,
+        Guid GameId,
+        TestPlayer Alice,
+        TestPlayer Bob);
+
+    private static async Task<Match> CreateMatchAsync(
+        HttpClient client)
+    {
+        var alice = await TestApi.RegisterAsync(client);
+        var bob = await TestApi.RegisterAsync(client);
+
+        // Creates waiting room, joins Bob, starts game.
+        var (roomId, gameId) =
+            await TestApi.CreateActiveGameAsync(
+                client, alice, bob);
+
+        return new Match(roomId, gameId, alice, bob);
+    }
+
+    private static Task<HttpResponseMessage>
+        PostDrawActionAsync(
+            HttpClient client,
+            Guid gameId,
+            TestPlayer player,
+            string suffix = "")
+    {
+        return TestApi.PostAuthorizedAsync(
+            client,
+            $"/api/games/{gameId}/draw-offer{suffix}",
+            player.AccessToken);
+    }
+
+    private static Task<HttpResponseMessage>
+        PostMoveAsync(
+            HttpClient client,
+            Guid gameId,
+            TestPlayer player,
+            int row,
+            int column)
+    {
+        return TestApi.PostAuthorizedAsync(
+            client,
+            $"/api/games/{gameId}/moves",
+            player.AccessToken,
+            new { row, column });
+    }
+
+    private static async Task<JsonElement> ReadGameAsync(
+        HttpClient client,
+        Guid gameId,
+        TestPlayer player)
+    {
+        using var response = await TestApi.GetAuthorizedAsync(
+            client,
+            $"/api/games/{gameId}",
+            player.AccessToken);
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            response.StatusCode);
+
+        return await TestApi.ReadJsonAsync(response);
+    }
+
+    private static async Task<JsonElement> ReadStatsAsync(
+        HttpClient client,
+        TestPlayer player)
+    {
+        using var response = await client.GetAsync(
+            $"/api/players/{player.UserId}/stats");
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            response.StatusCode);
+
+        return await TestApi.ReadJsonAsync(response);
+    }
+}

@@ -331,6 +331,18 @@ public sealed class SignalRRealtimeNotifier
                 RealtimeGroups.Game(value.GameId))
                 .SendAsync("SpectatorLeft", value));
 
+    //DRAW
+    public Task DrawOfferChangedAsync(
+        DrawOfferChangedEventDto value,
+        CancellationToken ct = default)
+        => Deliver("DrawOfferChanged", () =>
+            _game.Clients.Group(
+                RealtimeGroups.Game(value.GameId))
+                .SendAsync(
+                    "DrawOfferChanged",
+                    value,
+                    ct));
+
 
     // BEST-EFFORT DELIVERY
     private async Task Deliver(

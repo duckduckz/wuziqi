@@ -18,4 +18,20 @@ public interface IGameService
     Task<GameDetailsReadModel> ResignAsync(
         Guid gameId,
         CancellationToken cancellationToken = default);
+
+    Task<GameDetailsReadModel> OfferDrawAsync(
+        Guid gameId,
+        CancellationToken cancellationToken = default);
+
+    Task<GameDetailsReadModel> AcceptDrawAsync(
+        Guid gameId,
+        CancellationToken cancellationToken = default);
+
+    Task<GameDetailsReadModel> DeclineDrawAsync(
+        Guid gameId,
+        CancellationToken cancellationToken = default);
+
+    Task<GameDetailsReadModel> CancelDrawAsync(
+        Guid gameId,
+        CancellationToken cancellationToken = default);
 }
