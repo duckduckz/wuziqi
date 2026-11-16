@@ -32,38 +32,40 @@ export function Tabs({
         items.find((item) => item.id === value) ??
         items[0];
 
-    function handleKeyDown(
-        event: KeyboardEvent<HTMLButtonElement>,
-        index: number
-    ) {
-        let nextIndex = index;
 
-        if (event.key === 'ArrowRight') {
-            nextIndex = (index + 1) % items.length;
-        } 
-        else if (event.key === 'ArrowLeft') {
-            nextIndex = (index - 1 + items.length) % items.length;
-        } 
-        else if (event.key === 'Home') {
-            nextIndex = 0;
-        } 
-        else if (event.key === 'End') {
-            nextIndex = items.length - 1;
-        } 
-        else {
-            return;
-        }
+function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>,index: number) {
+    let nextIndex: number;
 
-        event.preventDefault();
-        onValueChange(items[nextIndex].id);
-
-        const buttons = event.currentTarget.parentElement
-                ?.querySelectorAll<HTMLButtonElement>(
-                    '[role="tab"]'
-                );
-
-        buttons?.[nextIndex]?.focus();
+    if (event.key === 'ArrowRight') {
+        nextIndex = (index + 1) % items.length;
+    } 
+    else if (event.key === 'ArrowLeft') {
+        nextIndex =
+        (index - 1 + items.length) % items.length;
+    } 
+    else if (event.key === 'Home') {
+        nextIndex = 0;
+    } 
+    else if (event.key === 'End') {
+        nextIndex = items.length - 1;
+    } 
+    else {
+        return;
     }
+
+    event.preventDefault();
+
+    onValueChange(items[nextIndex].id);
+
+    const buttons =
+        event.currentTarget.parentElement
+        ?.querySelectorAll<HTMLButtonElement>(
+            '[role="tab"]'
+        );
+
+    buttons?.[nextIndex]?.focus();
+}
+
 
     return (
         <div className={className}>
