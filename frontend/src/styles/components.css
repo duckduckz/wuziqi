@@ -1,0 +1,208 @@
+/* full page nightime background */
+.arena-backdrop {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+
+    background: radial-gradient(
+        ellipse at 60% 20%,
+        rgba(0, 110, 180, 0.32)
+        transparent 48%
+    ),
+    radial-gradient(
+        ellipse at 90% 90%,
+        rgba(100, 37, 184, 0.3),
+        transparent 45%
+    ),
+
+    linear-gradient(
+        180deg,
+        #06132d 0%,
+        #091c3c 50%,
+        #080e29 100%
+    );
+}
+
+.arena-backdrop--illustrated {
+    background-image:  
+        linear-gradient(
+            rgba(4, 12, 32, 0.35),
+            rgba(4, 12, 32, 0.65)
+        ),
+        url("/assets/backgrounds/lobby-night.webp");
+
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+}
+
+/* soft ambient light */
+.arena-backdrop::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+
+    top: 3rem;
+    left: 35%;
+
+    width: min(50vw, 600px);
+    height: 300px;
+
+    border-radius: 50%;
+
+    background: rgba(0, 174, 255, 0.12);
+    filter: blur(85px);
+
+    pointer-events: none;
+}
+
+.arena-content {
+    position: relative;
+    z-index: 1;
+}
+
+/* resuable glass panels */
+.arena-glass-panel {
+    border: 1px solid var(--arena-border);
+    border-radius: var(--arena-radius-lg);
+
+    background: var(--arena-surface);
+
+    box-shadow: var(--arena-shadow-panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.arena-glass-panel--strong {
+    background: var(--arena-surface-strong);
+}
+
+.arena-glass-panel--glow {
+    border-color: var(--arena-border-strong);
+
+    box-shadow:
+        var(--arena-shadow-panel),
+        var(--arena-shadow-cyan);
+}
+
+/* small scenic cards */
+.arena-scene {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    min-height: 145px;
+    border-radius: 0.75rem;
+
+    background:
+        linear-gradient(160deg,
+            #19397b 0%,
+            #7143b4 55%,
+            #e48cb9 100%);
+}
+
+.arena-scene--blue {
+    background:
+        linear-gradient(150deg,
+            #0c3066,
+            #0965a1 55%,
+            #2f8ed4);
+}
+
+.arena-scene--purple {
+    background:
+        linear-gradient(150deg,
+            #29195d,
+            #7043b1 55%,
+            #e07cb5);
+}
+
+.arena-scene--night {
+    background:
+        linear-gradient(150deg,
+            #091c45,
+            #12447c 60%,
+            #1d9aa9);
+}
+
+/* decorative moon */
+.arena-scene::before {
+    content: "";
+    position: absolute;
+
+    top: 18%;
+    right: 16%;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: 50%;
+    background: #dffaff;
+
+    box-shadow:
+        0 0 35px rgba(145, 237, 255, 0.65);
+}
+
+/* mountains styled */
+.arena-scene::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+
+    height: 55%;
+
+    background: rgba(7, 20, 50, 0.45);
+
+    clip-path: polygon(0 100%,
+            0 78%,
+            16% 35%,
+            34% 80%,
+            55% 12%,
+            78% 74%,
+            92% 40%,
+            100% 65%,
+            100% 100%);
+}
+
+/* native modal dialog */
+.arena-dialog {
+    position: fixed;
+    inset: 0;
+
+    width: min(92vw, 540px);
+    max-height: min(85vh, 800px);
+    margin: auto;
+    padding: 0;
+
+    overflow: auto;
+    color: var(--arena-text);
+
+    border: 1px solid var(--arena-border-strong);
+    border-radius: var(--arena-radius-xl);
+
+    background: var(--arena-surface-strong);
+
+    box-shadow:
+        0 24px 80px rgba(0, 0, 0, 0.65),
+        var(--arena-shadow-cyan);
+}
+
+.arena-dialog::backdrop {
+    background: rgba(2, 7, 20, 0.78);
+    backdrop-filter: blur(5px);
+}
+
+/* responsive behavior */
+@media (max-width: 767px) {
+    .arena-backdrop--illustrated {
+        background-attachment: scroll;
+    }
+
+    .arena-glass-panel {
+        backdrop-filter: blur(8px);
+    }
+
+    .arena-scene {
+        min-height: 120px;
+    }
+}

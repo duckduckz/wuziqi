@@ -1,0 +1,59 @@
+:root {
+    /* backgrounds */
+    --arena-bg: #071227;
+    --arena-bg-deep: #050c1d;
+
+    /* panels */
+    --arena-surface: rgba(9, 26, 57, 0.88);
+    --arena-surface-strong: rgba(6, 18, 42, 0.96);
+    --arena-surface-soft: rgba(24, 49, 88, 0.65);
+
+    /* brand colors */
+    --arena-cyan: #00dcf5;
+    --arena-blue: #1267ff;
+    --arena-purple: #a449f9;
+
+    /* semantic colors */
+    --arena-success: #17e68c;
+    --arena-warning: #ffcd56;
+    --arena-danger: #ff5578;
+
+    /* text */
+    --arena-text: #f4f8ff;
+    --arena-muted: #a8bddc;
+
+    /* borders */
+    --arena-border: rgba(83, 174, 255, 0.35);
+    --arena-border-strong: rgba(0, 220, 245, 0.7);
+
+    /* shape */
+    --arena-radius-sm: 0.5rem;
+    --arena-radius-md: 0.875rem;
+    --arena-radius-lg: 1.25rem;
+    --arena-radius-xl: 1.5rem;
+
+    /* shadows */
+    --arena-shadow-panel:
+        0 16px 42px rgba(0, 0, 0, 0.36);
+
+    --arena-shadow-cyan:
+        0 0 22px rgba(0, 220, 245, 0.25);
+
+    /* motion */
+    --arena-transition: 180ms ease;
+}
+
+/* theme available to Tailwind utilities. */
+
+@theme inline {
+    --color-arena-bg: var(--arena-bg);
+    --color-arena-surface: var(--arena-surface);
+    --color-arena-cyan: var(--arena-cyan);
+    --color-arena-blue: var(--arena-blue);
+    --color-arena-purple: var(--arena-purple);
+    --color-arena-success: var(--arena-success);
+    --color-arena-warning: var(--arena-warning);
+    --color-arena-danger: var(--arena-danger);
+    --color-arena-muted: var(--arena-muted);
+    --color-arena-border: var(--arena-border);
+}
