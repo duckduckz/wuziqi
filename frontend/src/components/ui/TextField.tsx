@@ -1,0 +1,74 @@
+import { useId, type InputHTMLAttributes } from "react";
+import { cn } from '@/lib/utils/cn';
+
+interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
+    label: string,
+    error: string,
+    hint: string
+}
+
+export function TextField({
+    label,
+    error,
+    hint,
+    id,
+    className,
+    ...props
+}: TextFieldProps) {
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
+    const descriptionIds = [
+        hint ? `${inputId}-hint` : null,
+        error ? `${inputId}-error` : null,
+    ]
+    .filter(Boolean)
+    .join(' ');
+
+    return (
+        <div className="flex flex-col gap-2">
+            <label
+                htmlFor={inputId}
+                className="text-sm font-medium text-slate-200"
+            >
+                {label}
+            </label>
+
+        <input
+            {...props}
+            id={inputId}
+            aria-invalid={Boolean(error)}
+            aria-describedby={descriptionIds || undefined}
+            className={cn(
+                'min-h-11 w-full rounded-xl',
+                'border bg-slate-900/75',
+                'px-4 py-2.5 text-sm text-white',
+                'placeholder:text-slate-500',
+                'outline-none transition-colors',
+                'focus:border-arena-cyan',
+            error
+                ? 'border-red-400'
+                : 'border-arena-border',
+            className
+            )}
+        />
+
+        {hint && (
+            <p
+                id={`${inputId}-hint`}
+                className="text-xs text-slate-400"
+            >
+                {hint}
+            </p>
+        )}
+
+        {error && (
+            <p
+                id={`${inputId}-error`}
+                className="text-xs text-red-300"
+            >
+                {error}
+            </p>
+        )}
+        </div>
+    );
+}
