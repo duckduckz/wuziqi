@@ -48,7 +48,7 @@ export default function App() {
         const [apiHealthy, databaseHealthy] = 
             await Promise.all([
                 checkEndpoint('/health/live'),
-                checkEndpoint('health/ready'),
+                checkEndpoint('/health/ready'),
             ]);
         
         setApiStatus( apiHealthy ? 'healthy' : 'unavailable');
