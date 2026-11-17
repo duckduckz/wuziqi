@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { authApi } from '@/lib/api/authApi';
 import { useAuthStore } from '../store/authStore';
+import type { LoginRequest } from '@/types/api';
 
 export function useLogin() {
     const queryClient = useQueryClient();
@@ -9,9 +10,9 @@ export function useLogin() {
     );
 
     return useMutation({
-        mutationFn: authApi.login,
+        mutationFn: (request: LoginRequest) =>
+            authApi.login(request),
         onSuccess: (session) => {
-            // prevent data from previous account shows in the new account
             queryClient.clear();
 
             setAuthenticated(session);

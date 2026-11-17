@@ -65,12 +65,12 @@ export function LoginForm() {
             noValidate
             className='space-y-5'
         >
-            <TextField 
-                label='Emal or Username'
-                placeholder='Enter email or username'
-                autoComplete='username'
-                error={errors.userNameOrEmail?.message}
-                {...register('userNameOrEmail')}
+            <TextField
+            label="Email or Username"
+            placeholder="Enter email or username"
+            autoComplete="username"
+            error={errors.userNameOrEmail?.message}
+            {...register('userNameOrEmail')}
             />
 
             <PasswordField
