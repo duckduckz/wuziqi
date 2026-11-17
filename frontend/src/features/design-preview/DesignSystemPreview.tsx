@@ -124,7 +124,7 @@ export function DesignSystemPreview() {
     ];
 
   return (
-    <PageBackground variant="lobby" showDecorations>
+    <PageBackground variant="lobby">
       <div className="arena-content mx-auto max-w-[1600px] px-4 pb-12 sm:px-6">
         {/* Header preview */}
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-cyan-400/20 py-5">

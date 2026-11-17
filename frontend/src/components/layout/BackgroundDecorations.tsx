@@ -14,7 +14,7 @@ export function BackgroundDecorations() {
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="arena-decoration arena-decoration--sakura-righ"
+                className="arena-decoration arena-decoration--sakura-right"
             />
 
             <img
