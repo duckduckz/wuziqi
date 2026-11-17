@@ -23,8 +23,6 @@ const noRefreshPaths = new Set([
     '/auth/refresh',
     '/auth/forgot-password',
     '/auth/reset-password',
-    '/auth/logout',
-    '/auth/logout-all',
 ]);
 
 let refreshPromise: Promise<AuthResponse> | null = null;
@@ -50,6 +48,8 @@ httpClient.interceptors.request.use((config) => {
     
     if (accessToken) {
         config.headers.set('Authorization', `Bearer ${accessToken}`);
+    } else {
+        config.headers.delete('Authorization');
     }
     return config;
 });
