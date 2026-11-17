@@ -16,8 +16,6 @@ import { toApiError } from '@/lib/api/apiError';
 import { AuthLayout } from '../components/AuthLayout';
 import { AuthCard } from '../components/AuthCard';
 import { PasswordField } from '../components/PasswordField';
-import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
-import { ResetPasswordFormValues } from '../schemas/passwordRecoverySchema';
 
 import {
   resetPasswordSchema,
@@ -92,7 +90,6 @@ export function ResetPasswordPage() {
 
                         <Link 
                             to="/login" 
-                            replace="" 
                             className="text-arena-cyan hover:underline"
                         >
                             Return to Login
