@@ -36,8 +36,9 @@ export function Avatar({
     className,    
 }: AvatarProps) {
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
+    const resolvedSrc = src ?? '/assets/avatars/default-avatar-full.png'
 
-    const showImage = Boolean(src && src !== failedSrc);
+    const showImage = Boolean(resolvedSrc && resolvedSrc !== failedSrc);
 
     return (
         <span
@@ -57,13 +58,15 @@ export function Avatar({
             <span className="absolute inset-0 overflow-hidden rounded-full">
                 {showImage ? (
                     <img
-                        src={src ?? undefined}
+                        src={resolvedSrc ?? undefined}
                         alt=""
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                         onError={() =>
-                            setFailedSrc(src ?? null)
+                            setFailedSrc(resolvedSrc ?? null)
                         }
-                />
+                    />
                 ):(
                     <span className="flex h-full w-full items-center justify-center">
                         {getInitials(name)}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import {Bell, Cloud, Home, MessageCircle, Plus, Sparkles, Trophy, Users} from 'lucide-react';
-
+import { Bell, Cloud, Home, MessageCircle, Plus, Sparkles, Trophy, Users} from 'lucide-react';
+import { BrandLogo } from '@/components/branding/BrandLogo';
+import { PageBackground } from '@/components/layout/PageBackground';
 import {
   Avatar,
   Badge,
@@ -23,7 +24,7 @@ const sampleRooms = [
         name: 'Casual Practice',
         host: 'ZenMaster',
         players: '1 / 2',
-        scene: 'arena-scene--purple',
+        image: '/assets/room-themes/sakura-temple.webp',
         status: 'Waiting',
     },
     {
@@ -31,7 +32,7 @@ const sampleRooms = [
         name: 'Ranked Grind',
         host: 'Mochi',
         players: '2 / 2',
-        scene: 'arena-scene--blue',
+        image: '/assets/room-themes/mount-fuji.webp',
         status: 'Playing',
     },
     {
@@ -39,7 +40,7 @@ const sampleRooms = [
         name: 'New Player Welcome',
         host: 'Haru',
         players: '1 / 2',
-        scene: 'arena-scene--night',
+        image: '/assets/room-themes/moonlit-lake.webp',
         status: 'Waiting',
     },
 ] as const;
@@ -123,20 +124,12 @@ export function DesignSystemPreview() {
     ];
 
   return (
-    <div className="arena-backdrop">
+    <PageBackground variant="lobby" showDecorations>
       <div className="arena-content mx-auto max-w-[1600px] px-4 pb-12 sm:px-6">
         {/* Header preview */}
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-cyan-400/20 py-5">
-          <div className="flex items-center gap-3">
-            <Cloud
-              size={34}
-              className="text-arena-cyan"
-            />
+            <BrandLogo variant="full" />
 
-            <h1 className="text-2xl font-bold tracking-tight text-white">
-              CloudBoard Arena
-            </h1>
-          </div>
 
           <nav
             aria-label="Preview navigation"
@@ -261,21 +254,36 @@ export function DesignSystemPreview() {
                       key={room.id}
                       className="overflow-hidden rounded-2xl border border-arena-border bg-slate-950/60"
                     >
-                      <div
-                        className={`arena-scene ${room.scene}`}
-                      >
-                        <div className="absolute top-3 left-3 z-10">
-                          <Badge
-                            tone={
-                              room.status === 'Waiting'
-                                ? 'success'
-                                : 'danger'
-                            }
-                          >
-                            {room.status}
-                          </Badge>
+
+                        <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-950">
+                            <img
+                                src={room.image}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                className="absolute inset-0 h-full w-full object-cover"
+                            />
+
+                            {/* dark overlay for readable status badges */}
+                            <div
+                                className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-black/20"
+                                aria-hidden="true"
+                            />
+
+                            {/* Room status */}
+                            <div className="absolute top-3 left-3 z-10">
+                                <Badge
+                                tone={
+                                    room.status === 'Waiting'
+                                    ? 'success'
+                                    : 'danger'
+                                }
+                                >
+                                {room.status}
+                                </Badge>
+                            </div>
                         </div>
-                      </div>
+
 
                       <div className="space-y-3 p-3">
                         <h3 className="font-semibold text-white">
@@ -451,6 +459,6 @@ export function DesignSystemPreview() {
           in Phase 08.
         </p>
       </Modal>
-    </div>
+    </PageBackground>
   );
 }
