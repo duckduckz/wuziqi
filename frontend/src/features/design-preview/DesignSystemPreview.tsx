@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, Cloud, Home, MessageCircle, Plus, Sparkles, Trophy, Users} from 'lucide-react';
+import { Bell, Home, MessageCircle, Plus, Sparkles, Trophy, Users} from 'lucide-react';
 import { BrandLogo } from '@/components/branding/BrandLogo';
 import { PageBackground } from '@/components/layout/PageBackground';
 import {
