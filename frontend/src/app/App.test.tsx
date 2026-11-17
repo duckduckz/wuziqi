@@ -1,27 +1,116 @@
-import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import {
+  beforeEach,
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import {
+  render,
+  screen,
+} from '@testing-library/react';
+
+import {
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
+
+import { tokenStore } from '@/lib/auth/tokenStore';
+import { useAuthStore } from
+  '@/features/auth/store/authStore';
 
 import App from './App';
 
-describe('App', () => {
-  it('renders the CloudBoard Arena heading', () => {
-    render(<App />);
 
-    const heading = screen.getByRole('heading', {
-      name: 'CloudBoard Arena',
-    });
+vi.mock(
+  '@/features/auth/components/AuthBootstrap',
+  () => ({
+    AuthBootstrap: () => null,
+  })
+);
 
-    expect(heading).toBeInTheDocument();
+function renderAppAt(path: string) {
+  window.history.replaceState({}, '', path);
+
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+      mutations: { retry: false },
+    },
   });
 
-  it('renders the backend connection button', () => {
-    render(<App />);
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <App />
+    </QueryClientProvider>
+  );
+}
 
-    const button = screen.getByRole('button', {
-      name: 'Check Backend Connection',
+describe('App routing', () => {
+  beforeEach(() => {
+    tokenStore.clearSession();
+
+    useAuthStore.setState({
+      status: 'anonymous',
+      user: null,
     });
+  });
 
-    expect(button).toBeInTheDocument();
+  afterEach(() => {
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('renders the design preview', () => {
+    renderAppAt('/design-preview');
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'CloudBoard Arena',
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Visual Component Preview',
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('preserves the backend connection button', () => {
+    renderAppAt('/design-preview');
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Check Backend Connection',
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('renders the login page for anonymous users', () => {
+    renderAppAt('/login');
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Log In to Your Account',
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Log In',
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('redirects anonymous users from the lobby', async () => {
+    renderAppAt('/lobby');
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Log In to Your Account',
+      })
+    ).toBeInTheDocument();
   });
 });
