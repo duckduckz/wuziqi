@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { ApiProblemDetails } from './common';
+import type { ApiProblemDetails } from '../../types/api/common';
 
 export interface ApiErrorOptions {
     status: number | null;
