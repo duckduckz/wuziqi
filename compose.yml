@@ -7,11 +7,7 @@ services:
       POSTGRES_DB: cloudboardarena_dev
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
-      PasswordResetMail__Host: mailpit
-      PasswordResetMail__Port: "1025"
-      PasswordResetMail__FromEmail: no-reply@cloudboardarena.local
-      PasswordResetMail__FrontendBaseUrl: https://localhost:5173
-      PasswordResetMail__RequireStartTls: "false"
+
 
     ports:
       - "127.0.0.1:55432:5432"
@@ -56,6 +52,13 @@ services:
 
       Cors__AllowedOrigins__0: https://localhost:5173
       Cors__AllowedOrigins__1: http://localhost:5173
+
+      # Password recovery email settings
+      PasswordResetMail__Host: mailpit
+      PasswordResetMail__Port: "1025"
+      PasswordResetMail__FromEmail: no-reply@cloudboardarena.local
+      PasswordResetMail__FrontendBaseUrl: https://localhost:5173
+      PasswordResetMail__RequireStartTls: "false"
 
     ports:
       - "127.0.0.1:8080:8080"

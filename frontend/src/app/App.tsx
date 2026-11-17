@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Navigate,
@@ -18,6 +17,12 @@ import { LoginPage } from
 import { RegisterPage } from
   '@/features/auth/pages/RegisterPage';
 
+import { ForgotPasswordPage } from
+  '@/features/auth/pages/ForgotPasswordPage';
+
+import { ResetPasswordPage } from
+  '@/features/auth/pages/ResetPasswordPage';
+
 import { AuthenticatedHomePage } from
   '@/features/auth/pages/AuthenticatedHomePage';
 
@@ -36,7 +41,7 @@ export default function App() {
           element={<Navigate to="/lobby" replace />}
         />
 
-        {/* Guest-only authentication pages */}
+        {/* Login and registration for guests */}
         <Route element={<GuestOnlyRoute />}>
           <Route
             path="/login"
@@ -48,6 +53,17 @@ export default function App() {
             element={<RegisterPage />}
           />
         </Route>
+
+        {/* Password recovery - accessible to everyone */}
+        <Route
+          path="/forgot-password"
+          element={<ForgotPasswordPage />}
+        />
+
+        <Route
+          path="/reset-password"
+          element={<ResetPasswordPage />}
+        />
 
         {/* Authenticated pages */}
         <Route element={<ProtectedRoute />}>
