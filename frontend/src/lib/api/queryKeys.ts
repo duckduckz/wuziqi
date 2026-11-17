@@ -1,0 +1,95 @@
+
+import type {
+    Guid,
+    LeaderboardQuery,
+    MessageHistoryQuery,
+    NotificationListQuery,
+    OnlinePlayersQuery,
+    PageQuery,
+    PeriodLeaderboardQuery,
+    PlayerSearchQuery,
+    RoomListQuery,
+} from '@/types/api';
+
+
+// center TanStack Query keys.
+
+export const queryKeys = {
+    auth: {
+        me: ['auth', 'me'] as const,
+    },
+
+    rooms: {
+        all: ['rooms'] as const,
+
+        list: (filters: RoomListQuery = {}) => ['rooms', 'list', filters] as const,
+
+        detail: (roomId: Guid) => ['rooms', 'detail', roomId] as const,
+    },
+
+    games: {
+        all: ['games'] as const,
+
+        detail: (gameId: Guid) => ['games', 'detail', gameId] as const,
+
+        moves: (gameId: Guid) => ['games', 'moves', gameId] as const,
+    },
+
+    players: {
+        profile: (userId: Guid) => ['players', 'profile', userId] as const,
+
+        stats: (userId: Guid) => ['players', 'stats', userId] as const,
+
+        history: (userId: Guid, pagination: PageQuery = {}) => [
+            'players',
+            'history',
+            userId,
+            pagination,
+        ] as const,
+
+        search: (filters: PlayerSearchQuery) => ['players', 'search', filters] as const,
+
+        online: (filters: OnlinePlayersQuery = {}) => ['players', 'online', filters] as const,
+    },
+
+    leaderboard: {
+        all: ['leaderboard'] as const,
+
+        list: (filters: LeaderboardQuery = {}) => ['leaderboard', 'list', filters] as const,
+
+        period: (filters: PeriodLeaderboardQuery) => ['leaderboard', 'period', filters] as const,
+    },
+
+    social: {
+        friends: ['social', 'friends'] as const,
+
+        receivedRequests: ['social', 'friend-requests', 'received'] as const,
+
+        sentRequests: ['social', 'friend-requests', 'sent'] as const,
+
+        blockedUsers: ['social', 'blocks'] as const,
+    },
+
+    messages: {
+        lobby: (filters: MessageHistoryQuery = {}) => ['messages', 'lobby', filters] as const,
+
+        game: (gameId: Guid, filters: MessageHistoryQuery = {}) => ['messages', 'game', gameId, filters] as const,
+
+        conversations: (pagination: PageQuery = {}) => ['messages', 'conversations', pagination] as const,
+
+        conversation: (conversationId: Guid, filters: MessageHistoryQuery = {}) => [
+            'messages',
+            'conversation',
+            conversationId,
+            filters,
+        ] as const,
+    },
+
+    notifications: {
+        all: ['notifications'] as const,
+
+        list: (filters: NotificationListQuery = {}) => ['notifications', 'list', filters] as const,
+
+        unreadCount: ['notifications', 'unread-count'] as const,
+    },
+};
