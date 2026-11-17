@@ -27,7 +27,7 @@ export interface PeriodLeaderboardPlayer {
     draws: number;
 }
 
-export interface LeaderboardQuery extends PageQuery {}
+export type LeaderboardQuery = PageQuery;
 
 export interface PeriodLeaderboardQuery extends PageQuery {
     period: string;

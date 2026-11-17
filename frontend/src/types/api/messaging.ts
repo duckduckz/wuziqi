@@ -40,7 +40,7 @@ export interface MessageHistoryQuery {
     take?: number;
 }
 
-export interface ConversationListQuery extends PageQuery {}
+export type ConversationListQuery = PageQuery;
 
 export interface SendMessageRequest {
     content: string;
