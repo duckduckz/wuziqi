@@ -2,6 +2,7 @@ import axios, { type InternalAxiosRequestConfig } from 'axios';
 import type { AuthResponse } from '@/types/api';
 import { tokenStore } from '@/lib/auth/tokenStore';
 import { toApiError } from './apiError';
+import { notifySessionExpired } from '@/lib/auth/sessionEvents';
 
 //base config
 
@@ -70,8 +71,14 @@ httpClient.interceptors.response.use((response) => response,
 
         const requestPath = originalRequest.url?.split('?')[0] ?? '';
 
+        if (originalRequest._retry) {
+            tokenStore.clearSession();
+            notifySessionExpired();
+
+            return Promise.reject(toApiError(error));
+        }
+
         if (
-            originalRequest._retry ||
             originalRequest.signal?.aborted ||
             noRefreshPaths.has(requestPath)
         ) {
@@ -105,9 +112,15 @@ httpClient.interceptors.response.use((response) => response,
             );
             return httpClient(originalRequest);
         } catch (refreshError) {
-            if (axios.isAxiosError(refreshError) && [401, 403].includes(refreshError.response?.status ?? 0)){
+            const refreshWasRejected =
+                axios.isAxiosError(refreshError) &&
+                refreshError.response?.status === 401;
+
+            if (refreshWasRejected) {
                 tokenStore.clearSession();
+                notifySessionExpired();
             }
+
             return Promise.reject(
                 toApiError(refreshError)
             );
