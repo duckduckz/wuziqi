@@ -7,6 +7,11 @@ services:
       POSTGRES_DB: cloudboardarena_dev
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      PasswordResetMail__Host: mailpit
+      PasswordResetMail__Port: "1025"
+      PasswordResetMail__FromEmail: no-reply@cloudboardarena.local
+      PasswordResetMail__FrontendBaseUrl: https://localhost:5173
+      PasswordResetMail__RequireStartTls: "false"
 
     ports:
       - "127.0.0.1:55432:5432"
@@ -21,6 +26,13 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8025:8025"
 
   api:
     build:
@@ -51,6 +63,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+
 
 volumes:
   postgres_data:
