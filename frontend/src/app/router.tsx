@@ -11,6 +11,7 @@ import { AuthenticatedHomePage } from '@/features/auth/pages/AuthenticatedHomePa
 import { DesignSystemPreview } from '@/features/design-preview/DesignSystemPreview';
 import { FeaturePlaceHolderPage } from '@/features/navigation/pages/FeaturePlaceholderPage';
 import { NotFoundPage } from '@/features/navigation/pages/NotFoundPage';
+import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
 
 export function AppRouter() {
     return (
@@ -83,14 +84,21 @@ export function AppRouter() {
                 element={<AuthenticatedHomePage />}
             />
 
+            {import.meta.env.DEV && (
+                <Route
+                    path="/dev/realtime"
+                    element={<RealtimeDiagnostics />}
+                />
+            )}
+
             <Route
                 path="/play"
                 element={
-                <FeaturePlaceHolderPage
-                    title="Play"
-                    description="Choose how to play Gomoku."
-                    plannedPhase="Play page"
-                />
+                    <FeaturePlaceHolderPage
+                        title="Play"
+                        description="Choose how to play Gomoku."
+                        plannedPhase="Play page"
+                    />
                 }
             />
 
