@@ -52,8 +52,10 @@ export function Header() {
 
                     {isAuthenticated ? (
                         <>
-                            <MessageIndicator />
-                            <NotificationIndicator />
+                            <div className="hidden items-center gap-2 sm:flex">
+                                <MessageIndicator />
+                                <NotificationIndicator />
+                            </div>
                             <UserMenu />
                         </>
                     ) : (
@@ -111,10 +113,27 @@ export function Header() {
                     <MainNavigation
                         vertical
                         label="Mobile navigation"
-                        onNavigate={() =>
-                        setMobileOpen(false)
+                        onNavigate={() => setMobileOpen(false)
                         }
                     />
+
+                    {isAuthenticated && (
+                        <div
+                            className="
+                                mt-3 flex items-center gap-3
+                                border-t border-white/10
+                                pt-3 sm:hidden
+                            "
+                        >
+                            <MessageIndicator />
+                            <NotificationIndicator />
+
+                            <span className="text-xs text-slate-400">
+                                Messages and notifications
+                            </span> 
+                        </div>
+                        
+                    )}
                 </div>
             )}
         </header>

@@ -91,7 +91,7 @@ export function UserMenu() {
                 hover:bg-white/5
                 "
             >
-                <Avatar name={displayName} src={avatarUrl} size="sm" online />
+                <Avatar name={displayName} src={avatarUrl} size="sm" />
 
                 <span className="hidden max-w-36 truncate text-sm font-semibold xl:block">
                     {displayName}

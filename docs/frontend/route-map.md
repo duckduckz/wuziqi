@@ -1,59 +1,121 @@
 
-# CloudBoard Arena — Frontend Route Map
+# CloudBoard Arena — Frontend Routes
 
-React Router has not yet been configured with
-the final application routes.
+## Implementation status
 
-## Public pages
+Phase 05 implements shared routing, navigation,
+and placeholder views.
 
-/login
-/register
-/forgot-password
-/reset-password
-/leaderboard
-/players/:userId
+Page-specific functionality is implemented
+in later feature phases.
 
-## Authenticated pages
+## Public routes
 
-/lobby
-/play
-/rooms/:roomId
-/games/:gameId
-/profile
-/profile/edit
-/friends
-/messages
-/messages/:conversationId
-/notifications
-/settings
+| Route | Implementation |
+|---|---|
+| /login | Functional authentication page |
+| /register | Functional registration page |
+| /forgot-password | Password recovery form |
+| /reset-password | Password reset form |
+| /leaderboard | Placeholder |
+| /players/:userId | Placeholder |
 
-## Game result display
+## Authenticated routes
 
-The result can be displayed as a modal or game
-result screen using the associated gameId.
+| Route | Implementation |
+|---|---|
+| /lobby | Temporary Lobby placeholder |
+| /play | Placeholder |
+| /rooms/:roomId | Placeholder |
+| /games/:gameId | Placeholder |
+| /ai/:matchId | Placeholder |
+| /friends | Placeholder |
+| /messages | Placeholder |
+| /messages/:conversationId | Placeholder |
+| /notifications | Placeholder |
+| /profile | Placeholder |
+| /settings | Placeholder |
 
-Final routing details will be decided in the
-gameplay UI phase.
+## Administration
 
-## Planned navigation rules
+/admin/reports
 
-- Unauthenticated users can view public pages.
-- Protected pages require authentication.
-- Attempting to open a protected page may redirect
-  to login.
-- After login, return users to their intended page
-  when appropriate.
-- Game and room access remain backend-authorized.
-- Error pages cover not-found and inaccessible resources.
+Requires authentication and the Admin role.
 
-## Important
+The backend remains responsible for authorization.
 
-Frontend routes and backend API routes are separate.
+## Development
 
-Frontend:
-  /rooms/:roomId
+/design-preview
 
-Backend:
-  /api/rooms/{roomId}
+Preserves the Phase 02 visual component preview.
 
-A React Router path is not an API endpoint.
+Remove or restrict it before production deployment.
+
+## Shared layout
+
+AppLayout renders:
+
+- PageBackground
+- Header
+- MainNavigation
+- GlobalSearch
+- MessageIndicator
+- NotificationIndicator
+- UserMenu
+- Outlet
+
+Child pages should not render a second Header
+or PageBackground.
+
+## Navigation
+
+Primary links:
+- Lobby
+- Play
+- Leaderboard
+
+Secondary links:
+- Messages
+- Notifications
+- Friends
+- Profile
+- Settings
+- Admin Reports (Admin only)
+
+## Search
+
+Players:
+GET /api/players/search
+
+Requires authentication.
+
+Rooms:
+GET /api/rooms
+
+Client-side text filtering applies only to
+the retrieved page of public rooms.
+
+## Unread counters
+
+Messages:
+GET /api/conversations/unread-count
+
+Notifications:
+GET /api/notifications/unread-count
+
+Counts are refreshed using TanStack Query.
+
+Realtime invalidation will be implemented later.
+
+## Authentication
+
+BrowserRouter is owned by App.tsx.
+
+ProtectedRoute controls authenticated pages.
+
+GuestOnlyRoute controls login and registration.
+
+AdminRoute checks the Admin role.
+
+The backend always remains the source of truth.
