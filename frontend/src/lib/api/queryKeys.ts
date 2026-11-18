@@ -11,7 +11,6 @@ import type {
     RoomListQuery,
 } from '@/types/api';
 
-
 // center TanStack Query keys.
 
 export const queryKeys = {
@@ -62,6 +61,7 @@ export const queryKeys = {
 
     social: {
         friends: ['social', 'friends'] as const,
+        friendsPresence: ['social', 'friends-presence'] as const,
 
         receivedRequests: ['social', 'friend-requests', 'received'] as const,
 
@@ -76,6 +76,12 @@ export const queryKeys = {
 
         game: (gameId: Guid, filters: MessageHistoryQuery = {}) => ['messages', 'game', gameId, filters] as const,
 
+        room: (roomId: Guid, filters: MessageHistoryQuery = {}) => [
+            'messages',
+            'room',
+            roomId,
+            filters
+        ] as const,
         conversations: (pagination: PageQuery = {}) => ['messages', 'conversations', pagination] as const,
 
         conversation: (conversationId: Guid, filters: MessageHistoryQuery = {}) => [
