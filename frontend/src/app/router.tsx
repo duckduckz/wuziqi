@@ -7,11 +7,11 @@ import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
-import { AuthenticatedHomePage } from '@/features/auth/pages/AuthenticatedHomePage';
 import { DesignSystemPreview } from '@/features/design-preview/DesignSystemPreview';
 import { FeaturePlaceHolderPage } from '@/features/navigation/pages/FeaturePlaceholderPage';
 import { NotFoundPage } from '@/features/navigation/pages/NotFoundPage';
 import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
+import { LobbyPage } from '@/features/lobby/pages/LobbyPage';
 
 export function AppRouter() {
     return (
@@ -81,7 +81,7 @@ export function AppRouter() {
             <Route element={<AppLayout />}>
             <Route
                 path="/lobby"
-                element={<AuthenticatedHomePage />}
+                element={<LobbyPage />}
             />
 
             {import.meta.env.DEV && (
