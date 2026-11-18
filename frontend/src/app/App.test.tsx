@@ -7,110 +7,126 @@ import {
   vi,
 } from 'vitest';
 
-import {
-  render,
-  screen,
-} from '@testing-library/react';
-
-import {
-  QueryClient,
-  QueryClientProvider,
-} from '@tanstack/react-query';
-
+import {render,screen} from '@testing-library/react';
+import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import { tokenStore } from '@/lib/auth/tokenStore';
-import { useAuthStore } from
-  '@/features/auth/store/authStore';
+import { useAuthStore } from'@/features/auth/store/authStore';
 
 import App from './App';
 
 
 vi.mock(
-  '@/features/auth/components/AuthBootstrap',
-  () => ({
-    AuthBootstrap: () => null,
-  })
+    '@/features/auth/components/AuthBootstrap',
+    () => ({
+        AuthBootstrap: () => null,
+    })
 );
 
 function renderAppAt(path: string) {
-  window.history.replaceState({}, '', path);
+    window.history.replaceState({}, '', path);
 
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-      mutations: { retry: false },
-    },
-  });
+    const queryClient = new QueryClient({
+        defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+        },
+    });
 
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  );
+    return render(
+        <QueryClientProvider client={queryClient}>
+            <App />
+        </QueryClientProvider>
+    );
 }
 
 describe('App routing', () => {
-  beforeEach(() => {
-    tokenStore.clearSession();
+    beforeEach(() => {
+        tokenStore.clearSession();
 
-    useAuthStore.setState({
-      status: 'anonymous',
-      user: null,
+        useAuthStore.setState({
+            status: 'anonymous',
+            user: null,
+        });
     });
-  });
 
-  afterEach(() => {
-    window.history.replaceState({}, '', '/');
-  });
+    afterEach(() => {window.history.replaceState({}, '', '/')});
 
-  it('renders the design preview', () => {
-    renderAppAt('/design-preview');
+    it('renders the design preview', () => {
+        renderAppAt('/design-preview');
 
-    expect(
-      screen.getByRole('heading', {
-        name: 'CloudBoard Arena',
-      })
+        expect(
+            screen.getByRole('heading', {
+                name: 'CloudBoard Arena',
+            })
+        ).toBeInTheDocument();
+
+        expect(
+            screen.getByRole('heading', {
+                name: 'Visual Component Preview',
+            })
+        ).toBeInTheDocument();
+    });
+
+    it('preserves the backend connection button', () => {
+        renderAppAt('/design-preview');
+        expect(
+            screen.getByRole('button', {
+                name: 'Check Backend Connection',
+            })
+        ).toBeInTheDocument();
+    });
+
+    it('renders the login page for anonymous users', () => {
+        renderAppAt('/login');
+
+        expect(
+            screen.getByRole('heading', {
+                name: 'Log In to Your Account',
+            })
+        ).toBeInTheDocument();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Log In',
+            })
+        ).toBeInTheDocument();
+    });
+
+    it('redirects anonymous users from the lobby', async () => {
+        renderAppAt('/lobby');
+
+        expect(
+            await screen.findByRole('heading', {
+                name: 'Log In to Your Account',
+            })
+        ).toBeInTheDocument();
+    });
+
+
+    it('allows anonymous users to view the leaderboard route', () => {
+        renderAppAt('/leaderboard');
+
+        expect(
+            screen.getByRole('heading', {
+                name: 'Leaderboard',
+            })
+        ).toBeInTheDocument();
+
+        expect(
+            screen.getByRole('navigation', {
+                name: 'Main navigation',
+            })
+        ).toBeInTheDocument();
+        });
+
+    it('redirects anonymous users away from the Play route', async () => {
+        renderAppAt('/play');
+
+        expect(
+            await screen.findByRole('heading', {
+                name: 'Log In to Your Account',
+            })
     ).toBeInTheDocument();
+    });
 
-    expect(
-      screen.getByRole('heading', {
-        name: 'Visual Component Preview',
-      })
-    ).toBeInTheDocument();
-  });
-
-  it('preserves the backend connection button', () => {
-    renderAppAt('/design-preview');
-
-    expect(
-      screen.getByRole('button', {
-        name: 'Check Backend Connection',
-      })
-    ).toBeInTheDocument();
-  });
-
-  it('renders the login page for anonymous users', () => {
-    renderAppAt('/login');
-
-    expect(
-      screen.getByRole('heading', {
-        name: 'Log In to Your Account',
-      })
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByRole('button', {
-        name: 'Log In',
-      })
-    ).toBeInTheDocument();
-  });
-
-  it('redirects anonymous users from the lobby', async () => {
-    renderAppAt('/lobby');
-
-    expect(
-      await screen.findByRole('heading', {
-        name: 'Log In to Your Account',
-      })
-    ).toBeInTheDocument();
-  });
 });
