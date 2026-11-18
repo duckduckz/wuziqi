@@ -2,6 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { authApi } from "@/lib/api/authApi";
 import { useAuthStore } from "../store/authStore";
 import type { RegisterRequest } from '@/types/api';
+import { resetSubscriptionIntents } from "@/lib/realtime/subscriptions";
+import { disconnectAll } from "@/lib/realtime/connectionManager";
 
 export function useRegister() {
     const queryClient = useQueryClient();
@@ -11,7 +13,11 @@ export function useRegister() {
     return useMutation({
         mutationFn: (request: RegisterRequest) =>
             authApi.register(request),
-        onSuccess: (session) => {
+        onSuccess: async (session) => {
+            resetSubscriptionIntents();
+
+            await disconnectAll();
+            
             queryClient.clear();
             setAuthenticated(session);
         },

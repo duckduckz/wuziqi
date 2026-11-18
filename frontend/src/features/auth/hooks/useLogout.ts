@@ -2,6 +2,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { authApi } from '@/lib/api/authApi';
 import { useAuthStore } from '../store/authStore';
+import { disconnectAll } from '@/lib/realtime/connectionManager';
+import { resetSubscriptionIntents } from '@/lib/realtime/subscriptions';
+
 
 function useSessionLogout(allSessions: boolean) {
     const queryClient = useQueryClient();
@@ -16,9 +19,12 @@ function useSessionLogout(allSessions: boolean) {
             ? authApi.logoutAll
             : authApi.logout,
 
-        onSuccess: () => {
+        onSuccess: async () => {
+            resetSubscriptionIntents();
+
+            await disconnectAll();
+
             queryClient.clear();
-            // clear zustand state and access token.
             setAnonymous();
             navigate('/login', {
                 replace: true,
