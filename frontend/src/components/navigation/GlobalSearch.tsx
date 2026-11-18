@@ -50,6 +50,13 @@ export function GlobalSearch() {
         staleTime: 30_000,
     });
 
+    const roomsQuery = useQuery({
+        queryKey: queryKeys.rooms.list(roomQuery),
+        queryFn: ({ signal }) => roomsApi.getRooms(roomQuery, signal),
+        enabled: hasSearch,
+        staleTime: 30_000,
+    });
+
     const roomMatches = (roomsQuery.data?.items ?? []).filter((room) => {
         const term = debouncedSearch.toLowerCase();
 
