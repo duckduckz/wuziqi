@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">CloudBoard Arena</title>
+  <desc id="desc">A moonlit indigo Gomoku emblem with cherry blossom petals, followed by CloudBoard Arena lettering</desc>
+  <defs>
+    <radialGradient id="night" cx="38%" cy="22%" r="84%">
+      <stop offset="0" stop-color="#244776"/>
+      <stop offset="0.47" stop-color="#112b51"/>
+      <stop offset="1" stop-color="#071329"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="33%" cy="26%" r="72%">
+      <stop offset="0" stop-color="#fffdf0"/>
+      <stop offset=".63" stop-color="#dbfaff"/>
+      <stop offset="1" stop-color="#87cced"/>
+    </radialGradient>
+    <linearGradient id="ice" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f9fff9"/>
+      <stop offset=".48" stop-color="#caebff"/>
+      <stop offset="1" stop-color="#72b5dd"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe2eb"/>
+      <stop offset="1" stop-color="#f38da9"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#68d8ff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#99dfff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#68d8ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="halo" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="letters-glow" x="-20%" y="-50%" width="150%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+    <clipPath id="round"><circle cx="171" cy="178" r="119"/></clipPath>
+  </defs>
+  <!-- Compact, readable icon, useable as game mark -->
+  <circle cx="171" cy="178" r="128" fill="#5dc7fa" opacity=".13" filter="url(#halo)"/>
+  <circle cx="171" cy="178" r="124" fill="url(#night)" stroke="#7ccdf0" stroke-width="3"/>
+  <circle cx="171" cy="178" r="116" fill="none" stroke="#9cdff8" stroke-opacity=".25" stroke-width="1.5"/>
+  <g clip-path="url(#round)">
+    <circle cx="211" cy="126" r="57" fill="#a6ecff" opacity=".22" filter="url(#halo)"/>
+    <circle cx="211" cy="126" r="46" fill="url(#moon)"/>
+    <circle cx="198" cy="118" r="8" fill="#8fc0d5" opacity=".2"/>
+    <circle cx="221" cy="139" r="11" fill="#74abc7" opacity=".24"/>
+    <path d="M43 238L100 177L126 203L171 156L223 217L257 184L308 251V297H43Z" fill="#1b3b61"/>
+    <path d="M58 269L123 212L151 232L197 192L259 259V310H58Z" fill="#0a2342"/>
+    <!-- board grid as a 5x5 graphic motif -->
+    <g stroke="#c8e8e2" stroke-opacity=".67" stroke-width="2.1" stroke-linecap="round">
+      <path d="M118 190H240 M118 218H240 M118 246H240 M118 274H240"/>
+      <path d="M118 190V274 M148 190V274 M178 190V274 M208 190V274 M240 190V274"/>
+    </g>
+    <circle cx="148" cy="218" r="12" fill="#080e1c" stroke="#8fa8bb" stroke-width="1.5"/>
+    <circle cx="178" cy="218" r="12" fill="#f9f6e9" stroke="#b9d2d8" stroke-width="1.5"/>
+    <circle cx="178" cy="246" r="12" fill="#0b1424" stroke="#9dbbcd" stroke-width="1.5"/>
+    <circle cx="208" cy="246" r="12" fill="#fdf8e8" stroke="#b9d2d8" stroke-width="1.5"/>
+    <circle cx="208" cy="218" r="12" fill="#0a1220" stroke="#8fa8bb" stroke-width="1.5"/>
+    <!-- cherry blossom branch -->
+    <path d="M48 90C92 91 94 114 127 130M79 102C99 86 106 75 121 73M94 112C114 111 132 103 145 92" fill="none" stroke="#1a1729" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <!-- blossom groups, clean vector petals -->
+  <g fill="url(#pink)" stroke="#fbd3df" stroke-width=".8">
+    <g transform="translate(83 101)"><ellipse cx="0" cy="-9" rx="5" ry="10"/><ellipse cx="9" cy="-2" rx="5" ry="10" transform="rotate(70 9 -2)"/><ellipse cx="5" cy="9" rx="5" ry="10" transform="rotate(143 5 9)"/><ellipse cx="-7" cy="7" rx="5" ry="10" transform="rotate(215 -7 7)"/><ellipse cx="-9" cy="-4" rx="5" ry="10" transform="rotate(292 -9 -4)"/><circle r="3" fill="#ffce6e" stroke="none"/></g>
+    <g transform="translate(112 74) scale(.8)"><ellipse cy="-9" rx="5" ry="10"/><ellipse cx="9" cy="-2" rx="5" ry="10" transform="rotate(70 9 -2)"/><ellipse cx="5" cy="9" rx="5" ry="10" transform="rotate(143 5 9)"/><ellipse cx="-7" cy="7" rx="5" ry="10" transform="rotate(215 -7 7)"/><ellipse cx="-9" cy="-4" rx="5" ry="10" transform="rotate(292 -9 -4)"/><circle r="3" fill="#ffce6e" stroke="none"/></g>
+    <g transform="translate(145 94) scale(.65)"><ellipse cy="-9" rx="5" ry="10"/><ellipse cx="9" cy="-2" rx="5" ry="10" transform="rotate(70 9 -2)"/><ellipse cx="5" cy="9" rx="5" ry="10" transform="rotate(143 5 9)"/><ellipse cx="-7" cy="7" rx="5" ry="10" transform="rotate(215 -7 7)"/><ellipse cx="-9" cy="-4" rx="5" ry="10" transform="rotate(292 -9 -4)"/><circle r="3" fill="#ffce6e" stroke="none"/></g>
+  </g>
+  <path d="M274 104q17 3 13 18q-16-1-13-18" fill="#f7a9ba"/>
+  <path d="M302 151q11-1 9 13q-12-1-9-13" fill="#f7a9ba"/>
+  <!-- Wordmark; intentionally scalable text within the SVG -->
+  <text x="335" y="195" fill="#8dcced" opacity=".28" filter="url(#letters-glow)" font-family="Georgia,'Times New Roman',serif" font-size="99" font-weight="600" letter-spacing="-4">CloudBoard</text>
+  <text x="335" y="195" fill="url(#ice)" font-family="Georgia,'Times New Roman',serif" font-size="99" font-weight="600" letter-spacing="-4">CloudBoard</text>
+  <path d="M345 224H560" stroke="url(#line)" stroke-width="2"/>
+  <path d="M807 224H1078" stroke="url(#line)" stroke-width="2"/>
+  <text x="683" y="247" text-anchor="middle" fill="#e8d3ac" font-family="Georgia,'Times New Roman',serif" font-size="43" font-weight="bold" letter-spacing="18">ARENA</text>
+  <path d="M372 278Q632 304 1005 278" fill="none" stroke="#6aa9d3" stroke-opacity=".28" stroke-width="3"/>
+</svg>

@@ -37,5 +37,3 @@ test-results/
 # Local development certificates
 *.pem
 *.key
-
-assets/
