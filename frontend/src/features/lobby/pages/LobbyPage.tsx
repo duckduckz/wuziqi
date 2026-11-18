@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { RefreshCw } from 'lucide-react';
 
@@ -119,25 +119,17 @@ export function LobbyPage() {
         roomsQuery.data?.totalPages ?? 1
     );
 
-    useEffect(() => {
-        if (
-            !roomsQuery.isPlaceholderData && roomsQuery.data && page > totalPages
-        ) {
-            setPage(totalPages);
-        }
-    },[
-        page,
-        totalPages,
-        roomsQuery.data,
-        roomsQuery.isPlaceholderData,
-    ])
+    const isPageOutOfRange =
+        roomsQuery.isSuccess &&
+        !roomsQuery.isPlaceholderData &&
+        page > totalPages;
 
-    function handleStatusChange(
-        next: RoomStatus | undefined
-    ) {
-        setStatus(next);
-        setPage(1);
-    }
+        function handleStatusChange(
+            next: RoomStatus | undefined
+        ) {
+            setStatus(next);
+            setPage(1);
+        }
 
     function handleVisibilityChange(
         next: RoomVisibility | undefined
@@ -293,6 +285,18 @@ export function LobbyPage() {
                                         void roomsQuery.refetch();
                                     }}
                                 />
+                            ) : isPageOutOfRange ? (
+                                <div className="space-y-4 py-10 text-center">
+                                    <p className="text-sm text-slate-300">
+                                        This page is no longer available.
+                                        Some rooms may have been closed.
+                                    </p>
+
+                                    <Button variant="outline" onClick={() => setPage(totalPages)}>
+                                        Go to Last Available Page
+
+                                    </Button>
+                                </div> 
                             ) : (
                                 <>
                                     <RoomGrid
