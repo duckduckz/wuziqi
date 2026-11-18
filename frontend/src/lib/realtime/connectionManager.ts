@@ -1,4 +1,3 @@
-
 import { HubConnectionState, type HubConnection } from '@microsoft/signalr';
 import type { HubName } from '@/types/realtime';
 import { createHubConnection } from './hubFactory';

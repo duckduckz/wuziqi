@@ -1,0 +1,138 @@
+import {
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import type { RoomListItem } from '@/types/api';
+import { RoomStatus, RoomVisibility } from '@/types/api';
+import { RoomCard } from './RoomCard';
+
+const testRoom: RoomListItem = {
+    roomId: 'a341d720-cfa1-4cc0-901e-336abe62fa22',
+    name: 'Test Gomoku Room',
+    hostUserId: 'af3642a0-facf-4191-9ca9-0731b98dce33',
+    hostUserName: 'TestHost',
+    hostDisplayName: 'Test Host',
+    visibility: RoomVisibility.Public,
+    status: RoomStatus.Waiting,
+    allowSpectators: true,
+    playerCount: 1,
+    maxPlayers: 2,
+    spectatorCount: 0,
+    hasPassword: false,
+    gameId: null,
+    createdAt: '2026-11-18T12:00:00Z',
+};
+
+function renderRoomCard(
+    room: RoomListItem,
+    onJoin = vi.fn(),
+    currentRoomId: string | null = null,
+    hasActiveRoom = false
+) {
+    render(
+        <MemoryRouter>
+            <RoomCard
+                room={room}
+                currentRoomId={currentRoomId}
+                hasActiveRoom={hasActiveRoom}
+                isJoining={false}
+                onJoin={onJoin}
+            />
+        </MemoryRouter>
+    );
+
+    return onJoin;
+}
+
+describe('RoomCard', () => {
+    it('shows a Join button for a waiting room', async () => {
+        const user = userEvent.setup();
+
+        const onJoin = renderRoomCard(testRoom);
+
+        await user.click(
+            screen.getByRole('button', {
+                name: 'Join',
+            })
+        );
+
+        expect(onJoin).toHaveBeenCalledWith(testRoom);
+    });
+
+    it('shows Return for the current room', () => {
+        renderRoomCard(
+            testRoom,
+            vi.fn(),
+            testRoom.roomId,
+            true
+        );
+
+        expect(
+            screen.getByRole('link', {
+                name: 'Return',
+            })
+        ).toHaveAttribute(
+            'href',
+            `/rooms/${testRoom.roomId}`
+        );
+    });
+
+    it('does not allow joining a full room', () => {
+        renderRoomCard({
+            ...testRoom,
+            playerCount: 2,
+        });
+
+        expect(
+            screen.queryByRole('button', {
+                name: 'Join',
+            })
+        ).not.toBeInTheDocument();
+
+        expect(
+            screen.getByText('Room full')
+        ).toBeInTheDocument();
+    });
+
+    it('shows Watch for a public spectatable game', () => {
+        const gameId =
+            '990b4709-4b29-4540-8fdb-c864b2bf35f5';
+
+        renderRoomCard({
+            ...testRoom,
+            status: RoomStatus.Playing,
+            gameId,
+        });
+
+        expect(
+            screen.getByRole('link', {
+                name: 'Watch',
+            })
+        ).toHaveAttribute(
+            'href',
+            `/games/${gameId}?spectate=1`
+        );
+    });
+
+    it('does not offer Watch for private rooms', () => {
+        renderRoomCard({
+            ...testRoom,
+            visibility: RoomVisibility.Private,
+            hasPassword: true,
+            status: RoomStatus.Playing,
+            gameId: '990b4709-4b29-4540-8fdb-c864b2bf35f5',
+        });
+
+        expect(
+            screen.queryByRole('link', {
+                name: 'Watch',
+            })
+        ).not.toBeInTheDocument();
+    });
+});
