@@ -1,0 +1,24 @@
+import type { PagedResult, PlayerProfile, PlayerSearchQuery, UserSearchResult } from "@/types/api";
+import { httpClient } from "./httpClient";
+
+export const playersApi = {
+    async getMe(signal?: AbortSignal): Promise<PlayerProfile> {
+        const response = await httpClient.get<PlayerProfile>(
+            '/players/me',
+            { signal }
+        );
+
+        return response.data;
+    },
+
+    async search(query: PlayerSearchQuery, signal?: AbortSignal): Promise<PagedResult<UserSearchResult>> {
+        const response = await httpClient.get<PagedResult<UserSearchResult>>('/players/search', {
+            params: query,
+            signal,
+        });
+
+        return response.data
+    },
+
+};
+

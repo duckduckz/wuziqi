@@ -71,6 +71,7 @@ export const queryKeys = {
     },
 
     messages: {
+        unreadCount: ['messages', 'unread-count'] as const,
         lobby: (filters: MessageHistoryQuery = {}) => ['messages', 'lobby', filters] as const,
 
         game: (gameId: Guid, filters: MessageHistoryQuery = {}) => ['messages', 'game', gameId, filters] as const,
