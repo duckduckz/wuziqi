@@ -113,14 +113,151 @@ Connections:
   "updatedAt": null
 }
 
-## Future frontend integration
 
-1. Obtain an authenticated access token.
-2. Connect to the appropriate hub.
-3. Subscribe to required server events.
-4. Join the relevant lobby/game group.
-5. Update or invalidate TanStack Query caches.
-6. Handle disconnects and reconnections.
-7. Fetch authoritative snapshots after reconnecting.
+### Connection ownership
+
+All SignalR HubConnection instances are owned by:
+
+frontend/src/lib/realtime/connectionManager.ts
+
+React components must not create independent HubConnection
+instances.
+
+The manager maintains one connection per hub type.
+
+### Authentication
+
+Hub connections use the current in-memory access token.
+
+The accessTokenFactory calls the existing refreshSession()
+function when the token is close to expiration.
+
+The refresh token remains in an HttpOnly cookie.
+
+Do not store access or refresh tokens in localStorage.
+
+### Connection lifecycle
+
+- UserHub: authenticated session
+- PresenceHub: authenticated session
+- LobbyHub: Lobby or room routes
+- GameHub: active game or spectator routes
+
+All connections are stopped on logout or session expiration.
+
+### Lobby subscriptions
+
+/lobby:
+JoinLobby()
+
+/rooms/:roomId:
+JoinRoom(roomId)
+
+When changing room subscriptions:
+
+1. Leave the previous group.
+2. Join the new group.
+
+Joining a SignalR room group does not grant room membership.
+A player must first join the room through REST.
+
+### Game subscriptions
+
+/games/:gameId:
+JoinGame(gameId)
+
+/games/:gameId?spectate=1:
+JoinAsSpectator(gameId)
+
+Game access and spectator eligibility are verified by
+the backend.
+
+### User events
+
+UserHub automatically associates the connection with
+the authenticated user.
+
+No JoinUser() method exists.
+
+### Presence
+
+PresenceHub.GetFriendsPresence() returns a snapshot
+of the authenticated user's friends.
+
+PresenceChanged events are delivered through UserHub.
+
+### Reconnection
+
+Automatic reconnect does not restore old SignalR groups.
+
+After reconnect:
+
+1. Rejoin the desired lobby, room, or game group.
+2. Fetch the latest room or game state through REST.
+3. Refresh relevant message and notification caches.
+4. Refresh friend-presence snapshots.
+5. Reconcile UI state with authoritative backend data.
+
+Initial connection failures require an explicit retry.
+
+### React Query synchronization
+
+Realtime events invalidate or update existing query caches.
+
+Room events:
+rooms.list and rooms.detail
+
+Game events:
+games.detail and games.moves
+
+Private messages:
+messages.conversation and messages.unreadCount
+
+Notifications:
+notifications.list and notifications.unreadCount
+
+Friend events:
+social.friends and social friend requests
+
+Presence:
+social.friendsPresence
+
+### Event ordering and deduplication
+
+Do not assume events are delivered exactly once.
+
+Do not assume missed events are replayed automatically.
+
+Use REST snapshots after reconnecting.
+
+Use stable message IDs and move numbers when later
+implementing client-side cache updates.
+
+### Development diagnostics
+
+Development-only route:
+
+/dev/realtime
+
+Available to authenticated users in Vite development mode.
+
+Displays:
+- Hub connection statuses
+- Selected event names
+- A test-room creation action
+- Manual connection retry
+
+Never expose this route or test controls in production.
+
+### Notes
+
+- Backend authorization is authoritative.
+- Do not trust roomId or gameId merely because
+  they appear in a browser URL.
+- Never log raw JWTs.
+- Avoid logging access_token query parameters.
+- Disconnect existing realtime connections on logout.
+- Reset subscriptions when switching accounts.
+- Avoid cross-account QueryClient cache reuse.
 
 
