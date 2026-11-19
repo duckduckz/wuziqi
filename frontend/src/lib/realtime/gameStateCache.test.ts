@@ -183,4 +183,81 @@ describe('gameStateCache', () => {
 
         expect(updated?.currentTurnUserId).toBeNull();
     });
+
+
+    it('finishes the game from the winning move HTTP response', () => {
+        const winningResponse: PlaceMoveResult = {
+            gameId: activeGame.gameId,
+            move: {
+                id: 'move-001',
+                playerUserId: 'player-black',
+                moveNumber: 1,
+                row: 7,
+                column: 7,
+                createdAt: '2026-11-19T12:00:05Z',
+            },
+            status: GameStatus.Finished,
+            currentTurnUserId: null,
+            result: GameResult.BlackWin,
+            winnerUserId: 'player-black',
+            lastMoveNumber: 1,
+        };
+
+        const updated = applyPlaceMoveResult(
+            activeGame,
+            winningResponse
+        );
+
+        expect(updated?.status).toBe(GameStatus.Finished);
+
+        expect(updated?.result).toBe(GameResult.BlackWin);
+
+        expect(updated?.winnerUserId).toBe('player-black');
+
+        expect(updated?.currentTurnUserId).toBeNull();
+
+        expect(updated?.moves).toHaveLength(1);
+    });
+
+    it('handles a winning HTTP response after SignalR delivered the move', () => {
+        const afterSignalR = applyMovePlaced(
+            activeGame,
+            moveEvent
+        );
+
+        expect(afterSignalR?.moves).toHaveLength(1);
+
+        const winningResponse: PlaceMoveResult = {
+            gameId: activeGame.gameId,
+            move: {
+                id: moveEvent.moveId,
+                playerUserId: moveEvent.playerUserId,
+                moveNumber: moveEvent.moveNumber,
+                row: moveEvent.row,
+                column: moveEvent.column,
+                createdAt: moveEvent.createdAt,
+            },
+            status: GameStatus.Finished,
+            currentTurnUserId: null,
+            result: GameResult.BlackWin,
+            winnerUserId: 'player-black',
+            lastMoveNumber: 1,
+        };
+
+        const updated = applyPlaceMoveResult(
+            afterSignalR,
+            winningResponse
+        );
+
+        // The move must not be duplicated.
+        expect(updated?.moves).toHaveLength(1);
+
+        // The response must still finish the game.
+        expect(updated?.status).toBe(GameStatus.Finished);
+
+        expect(updated?.result).toBe(GameResult.BlackWin);
+
+        expect(updated?.winnerUserId).toBe('player-black');
+    });
+
 });

@@ -44,8 +44,19 @@ export function useGameConnection(mode: GameMode,gameId?: Guid) {
             })
             .catch((reason: unknown) => {
                 if (active) {
-                    setError(String(reason));
+                    return;
                 }
+
+                console.error(
+                    '[GameHub] Failed to join game subscription',
+                    {
+                        mode,
+                        gameId,
+                        reason,
+                    }
+                );
+
+                setError(String(reason));
             });
 
         return () => {

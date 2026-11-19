@@ -1,5 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { GameStatus,type Guid } from '@/types/api';
+
+import {
+    GameStatus,
+    type Guid,
+} from '@/types/api';
+
 import { gamesApi } from '@/lib/api/gameApi';
 import { queryKeys } from '@/lib/api/queryKeys';
 
@@ -20,9 +25,14 @@ export function useGame(gameId: Guid | undefined) {
         enabled: Boolean(gameId),
 
         staleTime: 2_000,
-        refetchOnWindowFocus: true,
 
-        // fallback if realtime notifications are missed.
+        // recover after returning to an inactive browser tab.
+        refetchOnWindowFocus: 'always',
+        refetchOnReconnect: true,
+
+        // here keep checking while the game is active, even when the browser window is unfocused.
+        refetchIntervalInBackground: true,
+
         refetchInterval: (query) => {
             const currentGame = query.state.data;
 

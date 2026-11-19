@@ -167,6 +167,7 @@ async function reconcileGame(): Promise<void> {
             continue;
         }
 
+
         if (target.kind === 'spectator') {
             await connection.invoke(
                 'JoinAsSpectator',
@@ -180,6 +181,14 @@ async function reconcileGame(): Promise<void> {
         }
 
         appliedGame = target;
+
+        if (import.meta.env.DEV) {
+            console.debug(
+                '[GameHub] Joined game subscription',
+                target
+            );
+        }
+
     }
 }
 

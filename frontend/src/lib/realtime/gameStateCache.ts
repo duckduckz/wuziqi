@@ -65,6 +65,7 @@ export function applyMovePlaced(
     );
 }
 
+
 export function applyPlaceMoveResult(
     current: GameDetails | undefined,
     result: PlaceMoveResult
@@ -73,12 +74,37 @@ export function applyPlaceMoveResult(
         return current;
     }
 
-    return appendConfirmedMove(
+    const updated = appendConfirmedMove(
         current,
         result.move,
         result.currentTurnUserId
     );
+
+    if (!updated) {
+        return current;
+    }
+
+    if (updated.lastMoveNumber !== result.lastMoveNumber) {
+        return updated;
+    }
+
+    //no overwrite that state with an older active response.
+    if (
+        updated.status === GameStatus.Finished &&
+        result.status === GameStatus.Active
+    ) {
+        return updated;
+    }
+
+    return {
+        ...updated,
+        status: result.status,
+        result: result.result,
+        winnerUserId: result.winnerUserId,
+        currentTurnUserId: result.currentTurnUserId,
+    };
 }
+
 
 export function applyTurnChanged(
     current: GameDetails | undefined,
