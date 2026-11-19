@@ -180,11 +180,11 @@ public sealed class MessagingService : IMessagingService
                 }
 
                 // only waiting rooms accept room chat messages
-                if (room.Status != RoomStatus.Waiting)
+                if (room.Status != RoomStatus.Waiting && room.Status != RoomStatus.Finished)
                 {
                     throw AppException.Conflict(
                         ErrorCodes.RoomNotJoinable,
-                        "Room chat is closed after the game starts.");
+                        "Room chat is available only between matches.");
                 }
 
                 var entity = new RoomMessage(

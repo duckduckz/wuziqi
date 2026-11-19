@@ -88,7 +88,7 @@ public sealed class InvitationService : IInvitationService
                         "Only the room host can invite players.");
                 }
 
-                if (room.Status != RoomStatus.Waiting)
+                if (!room.CanJoin())
                 {
                     throw AppException.Conflict(
                         ErrorCodes.GameInviteRoomUnavailable,
@@ -253,7 +253,7 @@ public sealed class InvitationService : IInvitationService
                     invite.RoomId, token);
 
                 if (room is null
-                    || room.Status != RoomStatus.Waiting
+                    || !room.CanJoin()
                     || room.HostUserId != invite.InviterUserId)
                 {
                     throw AppException.Conflict(
