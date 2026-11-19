@@ -4,7 +4,7 @@ import { Header } from '@/components/navigation/Header';
 
 function getBackgroundVariant(pathname: string) {
     if (
-        pathname.startsWith('/games/') || pathname.startsWith('/ai/')
+        pathname.startsWith('/rooms/') || pathname.startsWith('/games/') || pathname.startsWith('/ai/')
     ) {
         return 'game' as const;
     }

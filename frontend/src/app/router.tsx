@@ -12,6 +12,7 @@ import { FeaturePlaceHolderPage } from '@/features/navigation/pages/FeaturePlace
 import { NotFoundPage } from '@/features/navigation/pages/NotFoundPage';
 import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
 import { LobbyPage } from '@/features/lobby/pages/LobbyPage';
+import { RoomWaitingPage } from '@/features/rooms/pages/RoomWaitingPage';
 
 export function AppRouter() {
     return (
@@ -104,13 +105,8 @@ export function AppRouter() {
 
             <Route
                 path="/rooms/:roomId"
-                element={
-                <FeaturePlaceHolderPage
-                    title="Room Waiting"
-                    description="Join a room, view players, and prepare for a match."
-                    plannedPhase="Rooms and waiting screen"
-                />
-                }
+                element={<RoomWaitingPage />}
+
             />
 
             <Route

@@ -71,22 +71,32 @@ async function reconcileLobby(): Promise<void> {
         }
 
         // leave the previous group before joining another.
+
         if (appliedLobby) {
             const old = appliedLobby;
             const connection = getHubConnection('lobby');
 
-            if (old.kind === 'room') {
-                await connection.invoke(
-                    'LeaveRoom',
-                    old.roomId
+            try {
+                if (old.kind === 'room') {
+                    await connection.invoke(
+                        'LeaveRoom',
+                        old.roomId
+                    );
+                } else {
+                    await connection.invoke('LeaveLobby');
+                }
+            } catch (reason) {
+
+                console.warn(
+                    'Previous lobby subscription could not be released.',
+                    reason
                 );
-            } else {
-                await connection.invoke('LeaveLobby');
             }
 
             appliedLobby = null;
             continue;
         }
+
 
         if (!target) {
             return;
