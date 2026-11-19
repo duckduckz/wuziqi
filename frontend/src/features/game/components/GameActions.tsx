@@ -2,18 +2,16 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Flag, Handshake } from 'lucide-react';
 
-import { Button, Modal } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { GameStatus, type GameDetails, type Guid } from '@/types/api';
 import { gamesApi } from '@/lib/api/gameApi';
 import { queryKeys } from '@/lib/api/queryKeys';
 import { toApiError } from '@/lib/api/apiError';
+import { ResignConfirmDialog } from './ResignConfirmDialog';
+import { DrawOfferDialog, type DrawAction } from './DrawOfferDialog';
 
-type GameAction =
-    | 'resign'
-    | 'offer'
-    | 'accept'
-    | 'decline'
-    | 'cancel';
+
+type GameAction = 'resign' | DrawAction;
 
 interface GameActionsProps {
     game: GameDetails;
@@ -26,7 +24,8 @@ export function GameActions({
 }: GameActionsProps) {
     const queryClient = useQueryClient();
 
-    const [confirmResign, setConfirmResign] = useState(false);
+    const [resignOpen, setResignOpen] = useState(false);
+    const [drawOpen, setDrawOpen] = useState(false);
 
     const isPlayer =
         viewerUserId === game.blackPlayerId ||
@@ -34,18 +33,13 @@ export function GameActions({
 
     const isActive = game.status === GameStatus.Active;
 
-    const pendingOfferBy =
-        game.pendingDrawOfferedByUserId;
+    const offeredBy = game.pendingDrawOfferedByUserId;
 
-    const hasPendingOffer = pendingOfferBy !== null;
+    const hasPendingOffer = offeredBy !== null;
 
-    const myOffer =
-        hasPendingOffer &&
-        pendingOfferBy === viewerUserId;
+    const myOffer = hasPendingOffer && offeredBy === viewerUserId;
 
-    const opponentOffer =
-        hasPendingOffer &&
-        pendingOfferBy !== viewerUserId;
+    const opponentOffer = hasPendingOffer && offeredBy !== viewerUserId;
 
     const actionMutation = useMutation({
         mutationFn: (action: GameAction) => {
@@ -73,39 +67,69 @@ export function GameActions({
                 updatedGame
             );
 
-            await queryClient.invalidateQueries({
-                queryKey: queryKeys.games.detail(game.gameId),
-            });
-        },
+            setResignOpen(false);
+            setDrawOpen(false);
 
-        onError: (reason: unknown) => {
-            console.warn(
-                'Game action failed:',
-                toApiError(reason).message
-            );
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.games.detail(
+                        game.gameId
+                    ),
+                }),
+
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.rooms.detail(
+                        game.roomId
+                    ),
+                }),
+
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.rooms.all,
+                }),
+
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.leaderboard.all,
+                }),
+            ]);
         },
     });
 
-    if (!isPlayer || !isActive) {
+    if (!isPlayer || !isActive || !viewerUserId) {
         return null;
     }
 
+    const error = actionMutation.isError
+        ? toApiError(actionMutation.error).message
+        : null;
+
+    function performAction(action: GameAction): void {
+        if (actionMutation.isPending) {
+            return;
+        }
+
+        actionMutation.mutate(action);
+    }
+
     return (
-        <div className="space-y-3">
+        <div className="space-y-4">
             {hasPendingOffer && (
-                <p className="text-center text-xs text-amber-200">
+                <p
+                    role="status"
+                    className="
+                        rounded-lg border border-amber-400/30
+                        bg-amber-400/10 p-3 text-sm
+                        text-amber-200
+                    "
+                >
                     {myOffer
-                        ? 'Waiting for your opponent to respond to your draw offer.'
-                        : 'Your opponent offered a draw.'}
+                        ? 'Your draw offer is waiting for a response.'
+                        : 'Your opponent has offered a draw.'}
                 </p>
             )}
 
-            {actionMutation.isError && (
-                <p
-                    role="alert"
-                    className="text-xs text-rose-300"
-                >
-                    {toApiError(actionMutation.error).message}
+            {error && !resignOpen && !drawOpen && (
+                <p role="alert" className="text-sm text-rose-300">
+                    {error}
                 </p>
             )}
 
@@ -115,112 +139,60 @@ export function GameActions({
                     size="sm"
                     disabled={actionMutation.isPending}
                     onClick={() => {
-                        setConfirmResign(true);
+                        actionMutation.reset();
+                        setResignOpen(true);
                     }}
                 >
                     <Flag size={16} />
                     Resign
                 </Button>
 
-                {!hasPendingOffer && (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        isLoading={
-                            actionMutation.isPending &&
-                            actionMutation.variables === 'offer'
-                        }
-                        disabled={actionMutation.isPending}
-                        onClick={() => {
-                            actionMutation.mutate('offer');
-                        }}
-                    >
-                        <Handshake size={16} />
-                        Offer Draw
-                    </Button>
-                )}
+                <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={actionMutation.isPending}
+                    onClick={() => {
+                        actionMutation.reset();
+                        setDrawOpen(true);
+                    }}
+                >
+                    <Handshake size={16} />
 
-                {myOffer && (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={actionMutation.isPending}
-                        onClick={() => {
-                            actionMutation.mutate('cancel');
-                        }}
-                    >
-                        Cancel Offer
-                    </Button>
-                )}
-
-                {opponentOffer && (
-                    <>
-                        <Button
-                            size="sm"
-                            disabled={actionMutation.isPending}
-                            onClick={() => {
-                                actionMutation.mutate('accept');
-                            }}
-                        >
-                            Accept Draw
-                        </Button>
-
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            disabled={actionMutation.isPending}
-                            onClick={() => {
-                                actionMutation.mutate('decline');
-                            }}
-                        >
-                            Decline Draw
-                        </Button>
-                    </>
-                )}
+                    {opponentOffer
+                        ? 'Respond to Draw'
+                        : myOffer
+                            ? 'Manage Draw Offer'
+                            : 'Offer Draw'}
+                </Button>
             </div>
 
-            <Modal
-                open={confirmResign}
-                title="Resign from this game?"
-                description="Resigning ends the match and awards the victory to your opponent."
+            <ResignConfirmDialog
+                open={resignOpen}
+                isSubmitting={actionMutation.isPending}
+                error={resignOpen ? error : null}
                 onClose={() => {
                     if (!actionMutation.isPending) {
-                        setConfirmResign(false);
+                        setResignOpen(false);
                     }
                 }}
-            >
-                <div className="space-y-4">
-                    <p className="text-sm text-slate-300">
-                        This action cannot be undone.
-                    </p>
+                onConfirm={() => {
+                    performAction('resign');
+                }}
+            />
 
-                    <div className="flex justify-end gap-3">
-                        <Button
-                            variant="outline"
-                            disabled={actionMutation.isPending}
-                            onClick={() => {
-                                setConfirmResign(false);
-                            }}
-                        >
-                            Cancel
-                        </Button>
-
-                        <Button
-                            variant="danger"
-                            isLoading={actionMutation.isPending}
-                            onClick={() => {
-                                actionMutation.mutate('resign', {
-                                    onSuccess: () => {
-                                        setConfirmResign(false);
-                                    },
-                                });
-                            }}
-                        >
-                            Confirm Resign
-                        </Button>
-                    </div>
-                </div>
-            </Modal>
+            <DrawOfferDialog
+                open={drawOpen}
+                game={game}
+                viewerUserId={viewerUserId}
+                isSubmitting={actionMutation.isPending}
+                error={drawOpen ? error : null}
+                onClose={() => {
+                    if (!actionMutation.isPending) {
+                        setDrawOpen(false);
+                    }
+                }}
+                onAction={performAction}
+            />
         </div>
     );
 }
