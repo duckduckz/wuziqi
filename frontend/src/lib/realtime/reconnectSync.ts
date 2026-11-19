@@ -14,7 +14,7 @@ import {
 
 import { onHubEvent } from './hubEvents';
 
-import type { GameDetails } from '@/types/api';
+import type { GameDetails, RoomDetails } from '@/types/api';
 
 import { applyGameEnded, applyMovePlaced, applyTurnChanged } from './gameStateCache';
 
@@ -26,6 +26,42 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
             queryKey,
         });
     };
+
+
+    const updateSpectatorCount = (
+        gameId: string,
+        count: number
+    ): void => {
+        // The server sends the complete count.
+        queryClient.setQueryData(
+            queryKeys.games.spectatorCount(gameId),
+            count
+        );
+
+        // Keep the currently loaded room snapshot consistent.
+        const game = queryClient.getQueryData<GameDetails>(
+            queryKeys.games.detail(gameId)
+        );
+
+        if (!game) {
+            return;
+        }
+
+        queryClient.setQueryData<RoomDetails>(
+            queryKeys.rooms.detail(game.roomId),
+            (current) => {
+                if (!current) {
+                    return current;
+                }
+
+                return {
+                    ...current,
+                    spectatorCount: count,
+                };
+            }
+        );
+    };
+
 
     // lobby and room events
     cleanups.push(
@@ -193,17 +229,25 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
         })
     );
 
+
     cleanups.push(
         onHubEvent('game', 'SpectatorJoined', (event) => {
-            invalidate(queryKeys.games.detail(event.gameId));
+            updateSpectatorCount(
+                event.gameId,
+                event.spectatorCount
+            );
         })
     );
 
     cleanups.push(
         onHubEvent('game', 'SpectatorLeft', (event) => {
-            invalidate(queryKeys.games.detail(event.gameId));
+            updateSpectatorCount(
+                event.gameId,
+                event.spectatorCount
+            );
         })
     );
+
 
     // user eventsu
     cleanups.push(
@@ -333,7 +377,7 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
                 const target = getLobbyTarget();
 
                 if (target?.kind === 'room') {
-                    await queryClient.fetchQuery({
+                    await queryClient.query({
                         queryKey: queryKeys.rooms.detail(
                             target.roomId
                         ),
@@ -350,6 +394,9 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
         })
     );
 
+
+
+
     cleanups.push(
         subscribeHubReconnected('game', async () => {
             try {
@@ -358,29 +405,53 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
                 const target = getGameTarget();
 
                 if (target) {
-                    await Promise.all([
-                        queryClient.fetchQuery({
-                            queryKey: queryKeys.games.detail(
-                                target.gameId
-                            ),
-                            queryFn: () =>
-                                gamesApi.getGame(target.gameId),
-                            staleTime: 0,
-                        }),
+                    // Recover the latest game state.
+                    const game = await queryClient.query({
+                        queryKey: queryKeys.games.detail(
+                            target.gameId
+                        ),
 
-                        queryClient.fetchQuery({
+                        queryFn: () =>
+                            gamesApi.getGame(target.gameId),
+
+                        staleTime: 0,
+                    });
+
+                    // Recover move history and spectator count.
+                    const [, room] = await Promise.all([
+                        queryClient.query({
                             queryKey: queryKeys.games.moves(
                                 target.gameId
                             ),
+
                             queryFn: () =>
                                 gamesApi.getMoves(target.gameId),
+
                             staleTime: 0,
                         }),
+
+                        roomsApi.getRoom(game.roomId),
                     ]);
+
+                    // Update the room snapshot.
+                    queryClient.setQueryData(
+                        queryKeys.rooms.detail(game.roomId),
+                        room
+                    );
+
+                    // Update the confirmed spectator count.
+                    queryClient.setQueryData(
+                        queryKeys.games.spectatorCount(
+                            target.gameId
+                        ),
+                        room.spectatorCount
+                    );
                 }
             }
         })
     );
+
+
 
     cleanups.push(
         subscribeHubReconnected('presence', async () => {
