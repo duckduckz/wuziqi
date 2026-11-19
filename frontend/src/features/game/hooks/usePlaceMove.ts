@@ -1,8 +1,20 @@
 import { useRef } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Guid, PlaceMoveRequest } from '@/types/api';
+
+import {
+    useMutation,
+    useQueryClient,
+} from '@tanstack/react-query';
+
+import type {
+    GameDetails,
+    Guid,
+    PlaceMoveRequest,
+} from '@/types/api';
+
 import { gamesApi } from '@/lib/api/gameApi';
 import { queryKeys } from '@/lib/api/queryKeys';
+
+import { applyPlaceMoveResult } from '@/lib/realtime/gameStateCache';
 
 export function usePlaceMove(gameId: Guid | undefined) {
     const queryClient = useQueryClient();
@@ -17,13 +29,26 @@ export function usePlaceMove(gameId: Guid | undefined) {
             return gamesApi.placeMove(gameId, position);
         },
 
-        onSettled: async () => {
+        onSuccess: (result) => {
+            const key = queryKeys.games.detail(result.gameId);
+
+            // display move only after the backend confirms it.
+            queryClient.setQueryData<GameDetails>(
+                key,
+                (current) => applyPlaceMoveResult(
+                    current,
+                    result
+                )
+            );
+        },
+
+        onSettled: () => {
             if (!gameId) {
                 return;
             }
 
-            // on success and conflict, fetch the authoritative game state. 
-            await queryClient.invalidateQueries({
+            // reconcile with the authoritative server state.no block mutation completion on this refetch.
+            void queryClient.invalidateQueries({
                 queryKey: queryKeys.games.detail(gameId),
             });
         },

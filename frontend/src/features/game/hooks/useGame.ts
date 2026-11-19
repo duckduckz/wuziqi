@@ -24,11 +24,15 @@ export function useGame(gameId: Guid | undefined) {
 
         // fallback if realtime notifications are missed.
         refetchInterval: (query) => {
-            const game = query.state.data;
+            const currentGame = query.state.data;
 
-            return game?.status === GameStatus.Finished
+            if (!currentGame) {
+                return 3_000;
+            }
+
+            return currentGame.status === GameStatus.Finished
                 ? false
-                : 10_000;
+                : 3_000;
         },
 
         retry: 1,
