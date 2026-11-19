@@ -169,9 +169,11 @@ public sealed class RealtimeEventPublisher
 
     public Task RoomUpdatedAsync(RoomDetailsResult room)
     {
-        var spectatorCount = room.GameId.HasValue
-            ? _registry.CountSpectators(room.GameId.Value)
-            : 0;
+        var spectatorCount =
+            room.Status == RoomStatus.Playing &&
+            room.GameId.HasValue
+                ? _registry.CountSpectators(room.GameId.Value)
+                : 0;
 
         return _notifier.RoomUpdatedAsync(
             new RoomUpdatedEventDto(
