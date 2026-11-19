@@ -163,14 +163,17 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PendingDrawOfferedByUserId");
 
-                    b.HasIndex("RoomId")
-                        .IsUnique();
+                    b.HasIndex("RoomId");
 
                     b.HasIndex("Status");
 
                     b.HasIndex("WhitePlayerId");
 
                     b.HasIndex("WinnerUserId");
+
+                    b.HasIndex(new[] { "RoomId" }, "IX_Games_OneActivePerRoom")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 0");
 
                     b.ToTable("Games", null, t =>
                         {

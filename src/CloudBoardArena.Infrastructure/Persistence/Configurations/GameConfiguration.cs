@@ -33,8 +33,11 @@ public sealed class GameConfiguration
         builder.Property(x => x.WinnerUserId)
             .IsRequired(false);
 
-        builder.HasIndex(x => x.RoomId)
-            .IsUnique();
+        builder.HasIndex(x => x.RoomId);
+        builder.HasIndex(x=> x.RoomId, "IX_Games_OneActivePerRoom")
+            .IsUnique()
+            .HasFilter("\"Status\" = 0");
+        
 
         builder.HasIndex(x => x.BlackPlayerId);
 
