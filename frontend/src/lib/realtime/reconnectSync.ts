@@ -14,6 +14,10 @@ import {
 
 import { onHubEvent } from './hubEvents';
 
+import type { GameDetails } from '@/types/api';
+
+import { applyGameEnded, applyMovePlaced, applyTurnChanged } from './gameStateCache';
+
 export function registerRealtimeSynchronization(queryClient: QueryClient): () => void {
     const cleanups: Array<() => void> = [];
 
@@ -86,39 +90,84 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
         })
     );
 
+
     cleanups.push(
         onHubEvent('game', 'MovePlaced', (event) => {
-            invalidate(queryKeys.games.detail(event.gameId));
-            invalidate(queryKeys.games.moves(event.gameId));
+            const key = queryKeys.games.detail(event.gameId);
+
+            const current =
+                queryClient.getQueryData<GameDetails>(key);
+
+            const updated = applyMovePlaced(current, event);
+
+            if (updated && updated !== current) {
+                queryClient.setQueryData(key, updated);
+            } else if (
+                !current ||
+                event.moveNumber > current.lastMoveNumber + 1
+            ) {
+                //  reload the complete authoritative state when missed
+                invalidate(key);
+            }
         })
     );
 
     cleanups.push(
         onHubEvent('game', 'TurnChanged', (event) => {
-            invalidate(queryKeys.games.detail(event.gameId));
+            const key = queryKeys.games.detail(event.gameId);
+
+            const current =
+                queryClient.getQueryData<GameDetails>(key);
+
+            const updated = applyTurnChanged(current, event);
+
+            if (updated && updated !== current) {
+                queryClient.setQueryData(key, updated);
+            } else if (!current) {
+                invalidate(key);
+            }
         })
     );
 
 
-    onHubEvent('game', 'GameEnded', (event) => {
-        // save authoritized result and rating changes.
-        queryClient.setQueryData(
-            queryKeys.games.result(event.gameId),
-            event
-        );
 
-        invalidate(queryKeys.games.detail(event.gameId));
-        invalidate(queryKeys.games.moves(event.gameId));
-        invalidate(queryKeys.leaderboard.all);
 
-        invalidate(
-            queryKeys.players.profile(event.blackPlayer.userId)
-        );
+    cleanups.push(
+        onHubEvent('game', 'GameEnded', (event) => {
+            const key = queryKeys.games.detail(event.gameId);
 
-        invalidate(
-            queryKeys.players.profile(event.whitePlayer.userId)
-        );
-    });
+            // preserve confirmed settlement and ELO values.
+            queryClient.setQueryData(
+                queryKeys.games.result(event.gameId),
+                event
+            );
+
+            // update the game state immediately in every connected client.
+            queryClient.setQueryData<GameDetails>(
+                key,
+                (current) => applyGameEnded(current, event)
+            );
+
+            invalidate(key);
+            invalidate(queryKeys.games.moves(event.gameId));
+
+            // refresh player ratings and leaderboard.
+            invalidate(queryKeys.leaderboard.all);
+
+            invalidate(
+                queryKeys.players.profile(
+                    event.blackPlayer.userId
+                )
+            );
+
+            invalidate(
+                queryKeys.players.profile(
+                    event.whitePlayer.userId
+                )
+            );
+        })
+    );
+
 
     cleanups.push(
         onHubEvent('game', 'DrawOfferChanged', (event) => {
