@@ -107,4 +107,14 @@ export const queryKeys = {
 
         unreadCount: ['notifications', 'unread-count'] as const,
     },
+
+
+    ai: {
+        all: ['ai-games'] as const,
+
+        recent: (take: number = 20) => ['ai-games', 'recent', take] as const,
+
+        detail: (matchId: Guid) => ['ai-games', 'detail', matchId] as const,
+    },
+
 };
