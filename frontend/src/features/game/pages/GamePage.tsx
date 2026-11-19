@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Grid3X3 } from 'lucide-react';
+import { ArrowLeft, Grid3X3, Trophy } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 
 import { Button, ErrorState, Panel, Spinner } from '@/components/ui';
@@ -19,12 +19,14 @@ import { useGameMoves } from '../hooks/useGameMoves';
 import { usePlaceMove } from '../hooks/usePlaceMove';
 import { useGameBoardState } from '../hooks/useGameBoardState';
 import { useGameSubscription } from '../hooks/useGameSubscription';
-import { useReturnToRoomAfterGame } from '../hooks/useReturnToRoomAfterGame';
-import { GameResultScreen } from '../components/GameResultScreen';
+// import { useReturnToRoomAfterGame } from '../hooks/useReturnToRoomAfterGame';
+// import { GameResultScreen } from '../components/GameResultScreen';
+import { GameResultModal } from '../components/GameResultModal';
+import { useState } from 'react';
 
 export function GamePage() {
     const { gameId } = useParams<'gameId'>();
-
+    const [dismissedResultGameId, setDismissedResultGameId] = useState<string | null>(null);
     const { user } = useAuth();
 
     const gameQuery = useGame(gameId);
@@ -70,11 +72,12 @@ export function GamePage() {
             game.whitePlayerId === user.id
         )
     );
-    useReturnToRoomAfterGame(game, isPlayer);
 
     const isSpectator = !isPlayer;
 
     const isActive = game?.status === GameStatus.Active;
+
+    const isResultOpen = game?.status === GameStatus.Finished && dismissedResultGameId !== game.gameId;
 
     const isMyTurn = Boolean(
         game &&
@@ -167,11 +170,27 @@ export function GamePage() {
                                 rounded-lg border border-cyan-400/40
                                 px-3 py-2 text-sm font-semibold
                                 text-cyan-200 hover:bg-cyan-400/10
-                            "
+                            "                            
                         >
                             Return to Room
                         </Link>
                     )}
+
+                    {/* reopen result modal after dismissing it */}
+
+                    {game.status === GameStatus.Finished && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                                setDismissedResultGameId(null);
+                            }}                            
+                        >
+                            <Trophy size={16} />
+                            View Result
+                        </Button>
+                    )}         
+
                 </div>
 
                 <div
@@ -200,16 +219,6 @@ export function GamePage() {
                 </span>
 
                 </div>
-
-                {/* display results for a finished game */}
-                {game.status === GameStatus.Finished && (
-                    <GameResultScreen
-                        game={game}
-                        room={room}
-                        viewerUserId={user?.id}
-                        showViewGame={false}
-                    />
-                )}
 
                 {/* players, board, history, and chat */}
                 <div className="grid items-start gap-5 xl:grid-cols-[290px_minmax(0,1fr)_320px]">
@@ -342,6 +351,19 @@ export function GamePage() {
                     />
                 </aside>
             </div>
+
+            {/* centervictory, defeat, or draw modal */}
+            {game.status === GameStatus.Finished && (
+                <GameResultModal
+                    open={isResultOpen}
+                    game={game}
+                    room={room}
+                    viewerUserId={user?.id}
+                    onClose={() => {
+                        setDismissedResultGameId(game.gameId);
+                    }}
+                />
+            )}
         </div>
     );
 }

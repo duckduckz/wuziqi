@@ -1,7 +1,14 @@
 import { useNavigate } from 'react-router';
-import { Home, Play, RotateCcw, UserRound } from 'lucide-react';
+
+import {
+    Home,
+    Play,
+    RotateCcw,
+    Users,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui';
+
 import {
     RoomStatus,
     type GameDetails,
@@ -13,39 +20,53 @@ interface PostGameActionsProps {
     game: GameDetails;
     room?: RoomDetails;
     viewerUserId?: Guid;
-    showViewGame?: boolean;
+    onViewGame?: () => void;
 }
 
 export function PostGameActions({
     game,
     room,
     viewerUserId,
-    showViewGame = true,
+    onViewGame,
 }: PostGameActionsProps) {
     const navigate = useNavigate();
 
-    const isGamePlayer = Boolean(
+    const isRoomMember = Boolean(
         viewerUserId &&
-        (
-            viewerUserId === game.blackPlayerId ||
-            viewerUserId === game.whitePlayerId
-        )
-    );
-
-    const isRoomMember = Boolean(viewerUserId && room?.players.some(
+        room?.players.some(
             (player) => player.userId === viewerUserId
         )
     );
 
-    const canReturnForNextMatch =
-        isGamePlayer &&
+    const canReturnToRoom =
         isRoomMember &&
-        room?.status === RoomStatus.Finished;
+        room?.status !== RoomStatus.Closed;
 
-    const opponentUserId =
-        viewerUserId === game.blackPlayerId
-            ? game.whitePlayerId
-            : game.blackPlayerId;
+    const canPrepareRematch =
+        canReturnToRoom &&
+        room?.status === RoomStatus.Finished &&
+        room.gameId === game.gameId;
+
+    function handleViewGame() {
+        if (onViewGame) {
+            onViewGame();
+            return;
+        }
+
+        navigate(`/games/${game.gameId}`);
+    }
+
+    function handleReturnToRoom() {
+        navigate(`/rooms/${game.roomId}`, {
+            state: null,
+        });
+    }
+
+    function handlePlayAgain() {
+        navigate(`/rooms/${game.roomId}#rematch`, {
+            state: null,
+        });
+    }
 
     return (
         <div className="flex flex-wrap justify-center gap-3">
@@ -57,43 +78,35 @@ export function PostGameActions({
                 Back to Lobby
             </Button>
 
-            {canReturnForNextMatch && (
+            {canReturnToRoom && (
                 <Button
-                    onClick={() => {
-                        navigate(`/rooms/${game.roomId}`, {
-                            replace: true,
-                            state: null,
-                        });
-                    }}
+                    variant="outline"
+                    onClick={handleReturnToRoom}
+                >
+                    <Users size={17} />
+                    Return to Room
+                </Button>
+            )}
+
+            {canPrepareRematch && (
+                <Button
+                    onClick={handlePlayAgain}
+                    className="
+                        shadow-[0_0_20px_rgba(34,211,238,0.4)]
+                    "
                 >
                     <RotateCcw size={17} />
                     Play Again
                 </Button>
             )}
 
-            {showViewGame && (
-                <Button
-                    variant="outline"
-                    onClick={() => {
-                        navigate(`/games/${game.gameId}`);
-                    }}
-                >
-                    <Play size={17} />
-                    View Game
-                </Button>
-            )}
-
-            {isGamePlayer && (
-                <Button
-                    variant="outline"
-                    onClick={() => {
-                        navigate(`/players/${opponentUserId}`);
-                    }}
-                >
-                    <UserRound size={17} />
-                    Opponent Profile
-                </Button>
-            )}
+            <Button
+                variant="outline"
+                onClick={handleViewGame}
+            >
+                <Play size={17} />
+                View Game
+            </Button>
         </div>
     );
 }
