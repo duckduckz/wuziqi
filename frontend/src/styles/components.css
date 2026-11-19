@@ -193,6 +193,7 @@
     .arena-scene {
         min-height: 120px;
     }
+}
 
 /* ==========================================
    Phase 10 - Cinematic game result modal
@@ -255,5 +256,4 @@
     .arena-result-dialog {
         scroll-behavior: auto;
     }
-}
 }

@@ -2,6 +2,7 @@ import {
     useEffect,
     useRef,
     type MouseEvent,
+    type SyntheticEvent,
 } from 'react';
 
 import { X } from 'lucide-react';
@@ -55,10 +56,18 @@ export function GameResultModal({
 
     function handleBackdropClick(
         event: MouseEvent<HTMLDialogElement>
-    ) {
+    ): void {
         if (event.target === event.currentTarget) {
-            event.currentTarget.close();
+            onClose();
         }
+    }
+
+    function handleCancel(
+        event: SyntheticEvent<HTMLDialogElement>
+    ): void {
+        // keep native escape handling synchronized
+        event.preventDefault();
+        onClose();
     }
 
     return (
@@ -66,7 +75,7 @@ export function GameResultModal({
             ref={dialogRef}
             className="arena-result-dialog"
             aria-label="Game result"
-            onClose={onClose}
+            onCancel={handleCancel}
             onClick={handleBackdropClick}
         >
             <div className="relative">
@@ -74,16 +83,15 @@ export function GameResultModal({
                     type="button"
                     autoFocus
                     aria-label="Close game result"
-                    onClick={() => {
-                        dialogRef.current?.close();
-                    }}
+                    onClick={onClose}
                     className="
                         absolute right-4 top-4 z-20
                         flex h-10 w-10 items-center
                         justify-center rounded-full
                         border border-sky-300/50
                         bg-[#06132d]/85 text-white
-                        transition hover:border-cyan-300
+                        transition
+                        hover:border-cyan-300
                         hover:bg-[#102c58]
                     "
                 >
