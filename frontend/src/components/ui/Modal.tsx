@@ -10,6 +10,7 @@ interface ModalProps {
     footer?: ReactNode;
     onClose: () => void;
     closeOnBackdrop?: boolean;
+    size?: 'default' | 'wide';
 }
 
 export function Modal({
@@ -20,6 +21,7 @@ export function Modal({
     footer,
     onClose,
     closeOnBackdrop = true,
+    size = 'default',
 }: ModalProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -64,7 +66,11 @@ export function Modal({
     return (
         <dialog
             ref={dialogRef}
-            className="arena-dialog"
+            className={
+                size === 'wide'
+                    ? 'arena-dialog arena-dialog--wide'
+                    : 'arena-dialog'
+            }
             aria-labelledby={titleId}
             aria-describedby={description ? descriptionId : undefined}
             onClose={onClose}

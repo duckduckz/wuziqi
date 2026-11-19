@@ -76,3 +76,11 @@ export interface GameHistoryItem {
     startedAt: IsoDateTime;
     finishedAt: IsoDateTime | null;
 }
+
+export interface RatingHistoryPoint {
+    gameId: Guid;
+    oldRating: number;
+    newRating: number;
+    change: number;
+    changedAt: IsoDateTime;
+}

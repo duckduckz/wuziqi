@@ -1,4 +1,4 @@
-import type { Guid, PagedResult, PlayerProfile, PlayerSearchQuery, UserSearchResult } from "@/types/api";
+import type { Guid, PagedResult, PlayerProfile, PlayerSearchQuery, RatingHistoryPoint, UserSearchResult } from "@/types/api";
 import { httpClient } from "./httpClient";
 
 export const playersApi = {
@@ -27,7 +27,27 @@ export const playersApi = {
         );
 
         return response.data;
-    }
+    },
+
+    async getRatingHistory(
+        userId: Guid,
+        query: {
+            from?: string;
+            to?: string;
+            take?: number;
+        } = {},
+        signal?: AbortSignal
+    ): Promise<RatingHistoryPoint[]> {
+        const response = await httpClient.get<RatingHistoryPoint[]>(
+            `/players/${userId}/rating-history`,
+            {
+                params: query,
+                signal,
+            }
+        );
+
+        return response.data;
+    },
 
 };
 

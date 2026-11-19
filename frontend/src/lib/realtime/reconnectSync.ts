@@ -99,13 +99,26 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
         })
     );
 
-    cleanups.push(
-        onHubEvent('game', 'GameEnded', (event) => {
-            invalidate(queryKeys.games.detail(event.gameId));
-            invalidate(queryKeys.games.moves(event.gameId));
-            invalidate(queryKeys.leaderboard.all);
-        })
-    );
+
+    onHubEvent('game', 'GameEnded', (event) => {
+        // save authoritized result and rating changes.
+        queryClient.setQueryData(
+            queryKeys.games.result(event.gameId),
+            event
+        );
+
+        invalidate(queryKeys.games.detail(event.gameId));
+        invalidate(queryKeys.games.moves(event.gameId));
+        invalidate(queryKeys.leaderboard.all);
+
+        invalidate(
+            queryKeys.players.profile(event.blackPlayer.userId)
+        );
+
+        invalidate(
+            queryKeys.players.profile(event.whitePlayer.userId)
+        );
+    });
 
     cleanups.push(
         onHubEvent('game', 'DrawOfferChanged', (event) => {

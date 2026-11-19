@@ -32,6 +32,7 @@ export const queryKeys = {
         detail: (gameId: Guid) => ['games', 'detail', gameId] as const,
 
         moves: (gameId: Guid) => ['games', 'moves', gameId] as const,
+        result: (gameId: Guid) => ['games', 'result', gameId] as const,
     },
 
     players: {
@@ -49,6 +50,12 @@ export const queryKeys = {
         search: (filters: PlayerSearchQuery) => ['players', 'search', filters] as const,
 
         online: (filters: OnlinePlayersQuery = {}) => ['players', 'online', filters] as const,
+        ratingHistoryForGame: (userId: Guid, gameId: Guid) => [
+            'players',
+            'rating-history',
+            userId,
+            gameId
+        ] as const,
     },
 
     leaderboard: {
