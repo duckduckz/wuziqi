@@ -83,15 +83,23 @@ describe('RoomCard', () => {
         );
     });
 
-    it('does not allow joining a full room', () => {
+
+    it('does not allow joining a full room when spectators are disabled', () => {
         renderRoomCard({
             ...testRoom,
             playerCount: 2,
+            allowSpectators: false,
         });
 
         expect(
             screen.queryByRole('button', {
                 name: 'Join',
+            })
+        ).not.toBeInTheDocument();
+
+        expect(
+            screen.queryByRole('link', {
+                name: 'Spectate',
             })
         ).not.toBeInTheDocument();
 
@@ -178,7 +186,9 @@ describe('RoomCard', () => {
         ).not.toBeInTheDocument();
 
         expect(
-            screen.getByText('Room full')
+            screen.getByRole('link', {
+                name: 'Spectate',
+            })
         ).toBeInTheDocument();
     });
 
@@ -219,7 +229,8 @@ describe('RoomCard', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('does not show Watch between matches', () => {
+
+    it('allows spectating between matches', () => {
         renderRoomCard({
             ...testRoom,
             status: RoomStatus.Finished,
@@ -228,10 +239,95 @@ describe('RoomCard', () => {
         });
 
         expect(
+            screen.getByRole('link', {
+                name: 'Spectate',
+            })
+        ).toHaveAttribute(
+            'href',
+            `/rooms/${testRoom.roomId}/watch`
+        );
+
+        expect(
             screen.queryByRole('link', {
                 name: 'Watch',
             })
         ).not.toBeInTheDocument();
+    });
+
+
+
+    it('shows Join and Spectate in an eligible waiting room', () => {
+        renderRoomCard({
+            ...testRoom,
+            status: RoomStatus.Waiting,
+            visibility: RoomVisibility.Public,
+            allowSpectators: true,
+            playerCount: 1,
+            gameId: null,
+        });
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Join',
+            })
+        ).toBeInTheDocument();
+
+        expect(
+            screen.getByRole('link', {
+                name: 'Spectate',
+            })
+        ).toHaveAttribute(
+            'href',
+            `/rooms/${testRoom.roomId}/watch`
+        );
+    });
+
+
+    it('allows spectating a full waiting room', () => {
+        renderRoomCard({
+            ...testRoom,
+            playerCount: 2,
+            status: RoomStatus.Waiting,
+            allowSpectators: true,
+        });
+
+        expect(
+            screen.queryByRole('button', {
+                name: 'Join',
+            })
+        ).not.toBeInTheDocument();
+
+        expect(
+            screen.getByRole('link', {
+                name: 'Spectate',
+            })
+        ).toHaveAttribute(
+            'href',
+            `/rooms/${testRoom.roomId}/watch`
+        );
+    });
+
+
+    it('does not allow public spectating of a private waiting room', () => {
+        renderRoomCard({
+            ...testRoom,
+            visibility: RoomVisibility.Private,
+            allowSpectators: true,
+            status: RoomStatus.Waiting,
+            playerCount: 1,
+        });
+
+        expect(
+            screen.queryByRole('link', {
+                name: 'Spectate',
+            })
+        ).not.toBeInTheDocument();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Join',
+            })
+        ).toBeInTheDocument();
     });
 
 
