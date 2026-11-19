@@ -48,6 +48,7 @@ public sealed class RoomTests
     }
 
 
+
     [Fact]
     public void PlayingRoom_CanBeMarkedAsFinished()
     {
@@ -68,8 +69,10 @@ public sealed class RoomTests
             finishedAt,
             room.FinishedAt);
 
-        Assert.False(room.CanJoin());
+        // finished rooms can accept players for another match.
+        Assert.True(room.CanJoin());
     }
+
 
     [Fact]
     public void PlayingRoom_WithSpectatorsAllowed_CanBeSpectated()
@@ -126,23 +129,48 @@ public sealed class RoomTests
     }
 
 
+
     [Fact]
-    public void FinishedRoom_CannotBeMarkedAsPlayingAgain()
+    public void FinishedRoom_CanBeMarkedAsPlayingAgain()
     {
         var createdAt = DateTimeOffset.UtcNow;
 
+        var firstStartedAt = createdAt.AddMinutes(1);
+        var firstFinishedAt = createdAt.AddMinutes(10);
+        var secondStartedAt = createdAt.AddMinutes(20);
+
         var room = CreateRoom(createdAt);
 
-        room.MarkPlaying(
-            createdAt.AddMinutes(1));
+        // game 1 starts.
+        room.MarkPlaying(firstStartedAt);
 
-        room.MarkFinished(
-            createdAt.AddMinutes(10));
+        // game 1 finishes.
+        room.MarkFinished(firstFinishedAt);
 
-        Assert.Throws<InvalidOperationException>(
-            () => room.MarkPlaying(
-                createdAt.AddMinutes(20)));
+        Assert.Equal(
+            RoomStatus.Finished,
+            room.Status);
+
+        Assert.True(room.CanJoin());
+
+        // Game 2 starts in the same room.
+        room.MarkPlaying(secondStartedAt);
+
+        Assert.Equal(
+            RoomStatus.Playing,
+            room.Status);
+
+        Assert.Equal(
+            secondStartedAt,
+            room.StartedAt);
+
+        // previous round finish timestamp is reset.
+        Assert.Null(room.FinishedAt);
+
+        // players cannot join during an active game.
+        Assert.False(room.CanJoin());
     }
+
 
 
     [Fact]

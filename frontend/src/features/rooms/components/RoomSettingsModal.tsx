@@ -97,7 +97,7 @@ export function RoomSettingsModal({
         <Modal
             open
             title="Room Settings"
-            description="Only the host can change room settings before the game starts."
+            description="Only the host can change room settings between matches."
             onClose={() => {
                 if (!updateSettings.isPending) {
                     onClose();

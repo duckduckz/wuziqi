@@ -29,3 +29,5 @@ InitialCreate.sql
 # OS
 .DS_Store
 Thumbs.db
+
+*.sql

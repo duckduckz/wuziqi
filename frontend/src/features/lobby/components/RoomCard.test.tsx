@@ -135,4 +135,51 @@ describe('RoomCard', () => {
             })
         ).not.toBeInTheDocument();
     });
+
+
+    it('allows joining a finished room with an empty slot', async () => {
+        const user = userEvent.setup();
+        const onJoin = vi.fn();
+
+        renderRoomCard(
+            {
+                ...testRoom,
+                status: RoomStatus.Finished,
+                playerCount: 1,
+                gameId: 'previous-game-id',
+            },
+            onJoin
+        );
+
+        await user.click(
+            screen.getByRole('button', {
+                name: 'Join',
+            })
+        );
+
+        expect(onJoin).toHaveBeenCalledOnce();
+
+        expect(
+            screen.getByText('Between Matches')
+        ).toBeInTheDocument();
+    });
+
+    it('does not allow joining a full finished room', () => {
+        renderRoomCard({
+            ...testRoom,
+            status: RoomStatus.Finished,
+            playerCount: 2,
+        });
+
+        expect(
+            screen.queryByRole('button', {
+                name: 'Join',
+            })
+        ).not.toBeInTheDocument();
+
+        expect(
+            screen.getByText('Room full')
+        ).toBeInTheDocument();
+    });
+
 });

@@ -21,17 +21,27 @@ export function LeaveRoomDialog({
     onClose,
     onConfirm,
 }: LeaveRoomDialogProps) {
+
     function getDescription(): string {
         if (roomStatus === RoomStatus.Playing) {
-            return 'Leaving an active game counts as a forfeit. Your opponent will win.';
+            return 'Leaving an active game counts as a forfeit. Your opponent will win and may continue using the room.';
         }
 
         if (roomStatus === RoomStatus.Waiting && isHost) {
-            return 'You are the host. Leaving will close this room and remove both players.';
+            return 'You are the host. Leaving before the first match closes the waiting room.';
         }
 
-        return 'You will leave this room and return to the lobby.';
+        if (roomStatus === RoomStatus.Finished && isHost) {
+            return 'Leaving transfers ownership to the remaining player. If nobody remains, the room will close.';
+        }
+
+        if (roomStatus === RoomStatus.Finished) {
+            return 'You will leave this room. The remaining player can stay, chat, and play another match.';
+        }
+
+        return 'You will leave the room and return to the lobby.';
     }
+
 
     return (
         <Modal

@@ -1,23 +1,9 @@
-import {
-    useEffect,
-    useState,
-} from 'react';
+import { useEffect, useState } from 'react';
 
-import {
-    Link,
-    useNavigate,
-    useParams,
-} from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
-import {
-    Button,
-    ErrorState,
-    Panel,
-    Spinner,
-} from '@/components/ui';
-
+import { Button, ErrorState, Panel, Spinner } from '@/components/ui';
 import { RoomStatus } from '@/types/api';
-
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { toApiError } from '@/lib/api/apiError';
 
@@ -35,6 +21,7 @@ import { InviteFriendsPanel } from '../components/InviteFriendsPanel';
 import { RoomChat } from '../components/RoomChat';
 import { RoomSettingsModal } from '../components/RoomSettingsModal';
 import { LeaveRoomDialog } from '../components/LeaveRoomDialog';
+import { PostGamePanel } from '../components/PostGamePanel';
 
 export function RoomWaitingPage() {
     const { roomId } = useParams<'roomId'>();
@@ -66,7 +53,26 @@ export function RoomWaitingPage() {
         )
     );
 
-    // fallback navigation
+    const isWaiting =
+        room?.status === RoomStatus.Waiting;
+
+    const isPostGame =
+        room?.status === RoomStatus.Finished;
+
+    const isBetweenMatches =
+        isWaiting || isPostGame;
+
+    const hasAvailableSlot = Boolean(
+        room &&
+        room.playerCount < room.maxPlayers
+    );
+
+    const canInvite =
+        isHost &&
+        isBetweenMatches &&
+        hasAvailableSlot;
+
+    // recover correctly after refresh or missed events.
     useEffect(() => {
         if (!room) {
             return;
@@ -94,8 +100,8 @@ export function RoomWaitingPage() {
     if (!roomId) {
         return (
             <ErrorState
-                title="Invalid room"
-                message="The room ID is missing."
+                title="Invalid Room"
+                message="Room ID is missing."
             />
         );
     }
@@ -115,11 +121,11 @@ export function RoomWaitingPage() {
         return (
             <div className="space-y-5">
                 <ErrorState
-                    title="Unable to open room"
+                    title="Unable to Load Room"
                     message={
                         roomQuery.error
                             ? toApiError(roomQuery.error).message
-                            : 'Room was not found.'
+                            : 'Room not found.'
                     }
                     onRetry={() => {
                         void roomQuery.refetch();
@@ -128,20 +134,13 @@ export function RoomWaitingPage() {
 
                 <Link
                     to="/lobby"
-                    className="inline-flex text-sm text-cyan-300 hover:underline"
+                    className="text-sm text-cyan-300 hover:underline"
                 >
                     Back to Lobby
                 </Link>
             </div>
         );
     }
-
-    const isWaiting = room.status === RoomStatus.Waiting;
-
-    const canInvite =
-        isHost &&
-        isWaiting &&
-        room.playerCount < room.maxPlayers;
 
     return (
         <div className="space-y-6">
@@ -156,11 +155,27 @@ export function RoomWaitingPage() {
                 }}
             />
 
+            {isPostGame && (
+                <Panel tone="glow">
+                    <div className="space-y-2 text-center">
+                        <h2 className="text-xl font-bold text-emerald-300">
+                            Match Complete
+                        </h2>
+
+                        <p className="text-sm text-slate-200">
+                            This room is still open.
+                            You can chat, stay for another match,
+                            or invite a new opponent.
+                        </p>
+                    </div>
+                </Panel>
+            )}
+
             <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-                <div className="min-w-0 space-y-7">
+                <div className="min-w-0 space-y-6">
                     <RoomPlayers room={room} />
 
-                    {isMember && isWaiting && (
+                    {isMember && isBetweenMatches && (
                         <div className="space-y-3">
                             <StartGameButton
                                 room={room}
@@ -185,31 +200,19 @@ export function RoomWaitingPage() {
                     {!isMember && (
                         <Panel>
                             <p className="text-center text-sm text-slate-300">
-                                You are viewing this room, but you are not an active player.
+                                You are viewing this room but are not
+                                currently occupying a player slot.
                             </p>
                         </Panel>
                     )}
 
-                    {room.status === RoomStatus.Finished && (
-                        <Panel>
-                            <div className="space-y-3 text-center">
-                                <p className="text-sm text-slate-200">
-                                    This match has finished.
-                                </p>
-
-                                {room.gameId && (
-                                    <Link
-                                        to={`/games/${room.gameId}`}
-                                        className="text-sm font-semibold text-cyan-300 hover:underline"
-                                    >
-                                        View Game
-                                    </Link>
-                                )}
-                            </div>
-                        </Panel>
+                    {isPostGame && room.gameId ? (
+                        <PostGamePanel
+                            gameId={room.gameId}
+                        />
+                    ) : (
+                        <RoomWaitingBoard />
                     )}
-
-                    <RoomWaitingBoard />
                 </div>
 
                 <aside className="min-w-0 space-y-4">
@@ -219,10 +222,11 @@ export function RoomWaitingPage() {
                         <InviteFriendsPanel room={room} />
                     )}
 
-                    {isHost && isWaiting && !canInvite && (
+                    {isHost && isBetweenMatches && !hasAvailableSlot && (
                         <Panel title="Player Slots">
                             <p className="text-sm text-emerald-300">
                                 Both player slots are occupied.
+                                You can start the next match.
                             </p>
                         </Panel>
                     )}
@@ -230,7 +234,7 @@ export function RoomWaitingPage() {
                     {isMember && (
                         <RoomChat
                             roomId={room.id}
-                            canSend={isWaiting}
+                            canSend={isBetweenMatches}
                         />
                     )}
 
@@ -248,7 +252,7 @@ export function RoomWaitingPage() {
                 </aside>
             </div>
 
-            {settingsOpen && isHost && isWaiting && (
+            {settingsOpen && isHost && isBetweenMatches && (
                 <RoomSettingsModal
                     room={room}
                     onClose={() => {

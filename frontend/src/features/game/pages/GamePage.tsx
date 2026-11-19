@@ -19,6 +19,7 @@ import { useGameMoves } from '../hooks/useGameMoves';
 import { usePlaceMove } from '../hooks/usePlaceMove';
 import { useGameBoardState } from '../hooks/useGameBoardState';
 import { useGameSubscription } from '../hooks/useGameSubscription';
+import { useReturnToRoomAfterGame } from '../hooks/useReturnToRoomAfterGame';
 
 export function GamePage() {
     const { gameId } = useParams<'gameId'>();
@@ -68,6 +69,7 @@ export function GamePage() {
             game.whitePlayerId === user.id
         )
     );
+    useReturnToRoomAfterGame(game, isPlayer);
 
     const isSpectator = !isPlayer;
 
@@ -146,14 +148,30 @@ export function GamePage() {
 
     return (
         <div className="space-y-5">
+
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <Link
-                    to="/lobby"
-                    className="inline-flex items-center gap-2 text-sm text-cyan-200 hover:text-white"
-                >
-                    <ArrowLeft size={16} />
-                    Back to Lobby
-                </Link>
+                <div className="flex flex-wrap items-center gap-3">
+                    <Link
+                        to="/lobby"
+                        className="inline-flex items-center gap-2 text-sm text-cyan-200 hover:text-white"
+                    >
+                        <ArrowLeft size={16} />
+                        Back to Lobby
+                    </Link>
+
+                    {game.status === GameStatus.Finished && (
+                        <Link
+                            to={`/rooms/${game.roomId}`}
+                            className="
+                                rounded-lg border border-cyan-400/40
+                                px-3 py-2 text-sm font-semibold
+                                text-cyan-200 hover:bg-cyan-400/10
+                            "
+                        >
+                            Return to Room
+                        </Link>
+                    )}
+                </div>
 
                 <div
                     className="
@@ -176,6 +194,7 @@ export function GamePage() {
                             : 'Waiting for Opponent'}
                 </span>
             </div>
+
 
             <div className="grid items-start gap-5 xl:grid-cols-[290px_minmax(0,1fr)_320px]">
                 <aside className="min-w-0 space-y-4">

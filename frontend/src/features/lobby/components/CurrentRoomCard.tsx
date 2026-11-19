@@ -94,9 +94,12 @@ export function CurrentRoomCard({
 
                                     {room.playerCount}/{room.maxPlayers} players
 
-                                    {isPlaying
+                                    {room.status === RoomStatus.Playing
                                         ? ' · Game in progress'
-                                        : ' · Waiting'}
+                                        : room.status === RoomStatus.Finished
+                                            ? ' · Between matches'
+                                            : ' · Waiting'
+                                    }
                                 </p>
                             )}
                         </div>

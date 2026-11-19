@@ -39,21 +39,28 @@ const baseRoom: RoomDetails = {
 };
 
 describe('StartGameButton', () => {
+
     it('disables start when only one player exists', () => {
+        const onStart = vi.fn();
+
         render(
             <StartGameButton
                 room={baseRoom}
                 isHost
                 isStarting={false}
-                onStart={vi.fn()}
+                onStart={onStart}
             />
         );
 
-        expect(
-            screen.getByRole('button', {
-                name: /waiting for player 2/i,
-            })
-        ).toBeDisabled();
+        const startButton = screen.getByRole('button', {
+            name: /waiting for opponent/i,
+        });
+
+        expect(startButton).toBeDisabled();
+
+        fireEvent.click(startButton);
+
+        expect(onStart).not.toHaveBeenCalled();
     });
 
     it('allows the host to start with two players', () => {
@@ -120,4 +127,58 @@ describe('StartGameButton', () => {
 
         expect(container).toBeEmptyDOMElement();
     });
+
+
+    it('allows the host to start a rematch', () => {
+        const onStart = vi.fn();
+
+        render(
+            <StartGameButton
+                room={{
+                    ...baseRoom,
+                    status: RoomStatus.Finished,
+                    playerCount: 2,
+                    gameId: 'previous-game-id',
+                }}
+                isHost
+                isStarting={false}
+                onStart={onStart}
+            />
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: /play again/i,
+            })
+        );
+
+        expect(onStart).toHaveBeenCalledOnce();
+    });
+
+    it('does not start a rematch with one player', () => {
+        const onStart = vi.fn();
+
+        render(
+            <StartGameButton
+                room={{
+                    ...baseRoom,
+                    status: RoomStatus.Finished,
+                    playerCount: 1,
+                    gameId: 'previous-game-id',
+                }}
+                isHost
+                isStarting={false}
+                onStart={onStart}
+            />
+        );
+
+        expect(
+            screen.getByRole('button', {
+                name: /waiting for opponent/i,
+            })
+        ).toBeDisabled();
+
+        expect(onStart).not.toHaveBeenCalled();
+    });
+
 });

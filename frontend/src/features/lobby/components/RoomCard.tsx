@@ -29,7 +29,7 @@ function getStatusLabel(status: RoomStatus): string {
             return 'Playing';
 
         case RoomStatus.Finished:
-            return 'Finished';
+            return 'Between Matches';
 
         case RoomStatus.Closed:
             return 'Closed';
@@ -51,12 +51,18 @@ export function RoomCard({
 
     const isWaiting =
         room.status === RoomStatus.Waiting;
+    
+    const isPostGame =
+        room.status === RoomStatus.Finished;
+    
+    const isJoinableStage =
+        isWaiting || isPostGame;
 
     const isPlaying =
         room.status === RoomStatus.Playing;
 
     const canJoin =
-        isWaiting &&
+        isJoinableStage &&
         room.playerCount < room.maxPlayers &&
         !hasActiveRoom;
 
@@ -125,7 +131,7 @@ export function RoomCard({
                 <div className="absolute left-3 top-3">
                     <Badge
                         tone={
-                            isWaiting
+                            isWaiting || isPostGame
                                 ? 'success'
                                 : isPlaying
                                     ? 'danger'
@@ -241,9 +247,9 @@ export function RoomCard({
                         </Link>
                     ) : (
                         <span className="text-xs text-slate-400">
-                            {isWaiting && hasActiveRoom
+                            {isJoinableStage && hasActiveRoom
                                 ? 'Already in a room'
-                                : isWaiting
+                                : isJoinableStage
                                     ? 'Room full'
                                     : isPlaying
                                         ? 'Watch unavailable'

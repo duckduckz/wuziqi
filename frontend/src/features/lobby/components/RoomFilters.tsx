@@ -45,7 +45,7 @@ export function RoomFilters({
                     Playing
                 </option>
                 <option value={RoomStatus.Finished}>
-                    Finished
+                    Waiting for next Match
                 </option>
                 <option value={RoomStatus.Closed}>
                     Closed

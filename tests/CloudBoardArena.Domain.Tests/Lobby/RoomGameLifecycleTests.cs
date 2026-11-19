@@ -135,4 +135,71 @@ public sealed class RoomGameLifecycleTests
 
         Assert.NotNull(room.ClosedAt);
     }
+
+
+    [Fact]
+    public void FinishedRoom_CanStartAnotherRound()
+    {
+        var createdAt = DateTimeOffset.UtcNow;
+
+        var room = new Room(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            "Reusable Test Room",
+            RoomVisibility.Public,
+            createdAt);
+
+        var firstStart = createdAt.AddMinutes(1);
+        var firstFinish = createdAt.AddMinutes(5);
+        var secondStart = createdAt.AddMinutes(6);
+
+        room.MarkPlaying(firstStart);
+        room.MarkFinished(firstFinish);
+
+        Assert.True(room.CanJoin());
+        Assert.Equal(RoomStatus.Finished, room.Status);
+        Assert.Equal(firstFinish, room.FinishedAt);
+
+        // Begin a second round.
+        room.MarkPlaying(secondStart);
+
+        Assert.Equal(RoomStatus.Playing, room.Status);
+        Assert.Equal(secondStart, room.StartedAt);
+        Assert.Null(room.FinishedAt);
+
+        // The room itself is still the same room.
+        Assert.Equal(
+            "Reusable Test Room",
+            room.Name);
+
+        // A third round can become possible when #2 finishes.
+        room.MarkFinished(secondStart.AddMinutes(3));
+
+        Assert.Equal(RoomStatus.Finished, room.Status);
+        Assert.True(room.CanJoin());
+    }
+
+    [Fact]
+    public void FinishedRoom_CanTransferHost()
+    {
+        var originalHost = Guid.NewGuid();
+        var newHost = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+
+        var room = new Room(
+            Guid.NewGuid(),
+            originalHost,
+            "Host Transfer Test",
+            RoomVisibility.Public,
+            now);
+
+        room.MarkPlaying(now.AddMinutes(1));
+        room.MarkFinished(now.AddMinutes(2));
+
+        room.TransferHost(newHost);
+
+        Assert.Equal(newHost, room.HostUserId);
+        Assert.Equal(RoomStatus.Finished, room.Status);
+    }
+
 }

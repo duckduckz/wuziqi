@@ -28,6 +28,8 @@ export function RoomHeader({
     onLeave,
 }: RoomHeaderProps) {
     const isWaiting = room.status === RoomStatus.Waiting;
+    const isPostGame = room.status === RoomStatus.Finished;
+    const canEditSettings = isWaiting || isPostGame;
     const isPrivate = room.visibility === RoomVisibility.Private;
 
     return (
@@ -68,14 +70,14 @@ export function RoomHeader({
                                 </span>
 
                                 <span className={isWaiting ? 'text-emerald-300' : 'text-amber-300'}>
-                                    {isWaiting ? 'Waiting' : 'Game status updated'}
+                                    {isWaiting ? 'Waiting' : isPostGame ? 'Between Matches' : room.status === RoomStatus.Playing ? 'Playing' : 'Closed'}
                                 </span>
                             </div>
                         </div>
                     </div>
 
                     <div className="flex flex-wrap gap-2">
-                        {isHost && isWaiting && (
+                        {isHost && canEditSettings && (
                             <Button
                                 variant="outline"
                                 size="sm"
