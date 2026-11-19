@@ -42,8 +42,9 @@ export function useGameConnection(mode: GameMode,gameId?: Guid) {
                     setError(null);
                 }
             })
+
             .catch((reason: unknown) => {
-                if (active) {
+                if (!active) {
                     return;
                 }
 
@@ -58,6 +59,7 @@ export function useGameConnection(mode: GameMode,gameId?: Guid) {
 
                 setError(String(reason));
             });
+
 
         return () => {
             active = false;

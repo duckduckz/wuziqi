@@ -1,23 +1,31 @@
 import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
 
+import { GameStatus } from '@/types/api';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+
+import { gamesApi } from '@/lib/api/gameApi';
+import { queryKeys } from '@/lib/api/queryKeys';
+
 import { registerRealtimeSynchronization } from '@/lib/realtime/reconnectSync';
 import { useUserConnection } from '../hooks/useUserConnection';
+
 import { useLobbyConnection, type LobbyMode } from '../hooks/useLobbyConnection';
+
 import { useGameConnection, type GameMode } from '../hooks/useGameConnection';
 import { usePresence } from '../hooks/usePresence';
 
-
- //determines which hub groups need from current React Router location.
 export function RealtimeCoordinator() {
     const location = useLocation();
     const queryClient = useQueryClient();
 
-    const { isAuthenticated } = useAuth();
+    const {
+        isAuthenticated,
+        user,
+    } = useAuth();
 
-    // install the global event handlers once per authenticated application lifetime.
+    // register global realtime handlers for the authenticated app.
     useEffect(() => {
         if (!isAuthenticated) {
             return;
@@ -26,7 +34,10 @@ export function RealtimeCoordinator() {
         return registerRealtimeSynchronization(
             queryClient
         );
-    }, [isAuthenticated, queryClient]);
+    }, [
+        isAuthenticated,
+        queryClient,
+    ]);
 
     const roomMatch = location.pathname.match(
         /^\/rooms\/([^/]+)$/
@@ -43,6 +54,42 @@ export function RealtimeCoordinator() {
         location.pathname === '/lobby' ||
         location.pathname === '/dev/realtime';
 
+
+    const gameQuery = useQuery({
+        queryKey: queryKeys.games.detail(
+            gameId ?? 'missing'
+        ),
+
+        queryFn: ({ signal }) => {
+            if (!gameId) {
+                throw new Error('Game ID is required.');
+            }
+
+            return gamesApi.getGame(
+                gameId,
+                signal
+            );
+        },
+
+        enabled:
+            isAuthenticated &&
+            Boolean(gameId),
+
+        staleTime: 2_000,
+        retry: 1,
+    });
+
+    const game = gameQuery.data;
+
+    const isGamePlayer = Boolean(
+        game &&
+        user &&
+        (
+            game.blackPlayerId === user.id ||
+            game.whitePlayerId === user.id
+        )
+    );
+
     let lobbyMode: LobbyMode = 'none';
 
     if (isAuthenticated && isLobbyPage) {
@@ -53,25 +100,30 @@ export function RealtimeCoordinator() {
         lobbyMode = 'room';
     }
 
-    const searchParams = new URLSearchParams(location.search);
-
-    const wantsSpectatorMode = searchParams.get('spectate') === '1';
-
     let gameMode: GameMode = 'none';
 
-    if (isAuthenticated && gameId) {
-        gameMode = wantsSpectatorMode
-            ? 'spectator'
-            : 'game';
+    if (
+        isAuthenticated &&
+        gameId &&
+        game?.status === GameStatus.Active
+    ) {
+        gameMode = isGamePlayer
+            ? 'game'
+            : 'spectator';
     }
 
     useUserConnection(isAuthenticated);
 
-    useLobbyConnection(lobbyMode,roomId);
+    useLobbyConnection(
+        lobbyMode,
+        roomId
+    );
 
-    useGameConnection(gameMode,gameId);
+    useGameConnection(
+        gameMode,
+        gameId
+    );
 
-    // connect PresenceHub and retrieve a friend snapshot.
     usePresence(isAuthenticated);
 
     return null;
