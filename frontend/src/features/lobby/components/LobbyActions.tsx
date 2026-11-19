@@ -1,122 +1,190 @@
+
+import type { ReactNode } from 'react';
+
 import {
     Bot,
-    DoorOpen,
+    ChevronRight,
     PlusCircle,
 } from 'lucide-react';
+
 import { Link } from 'react-router';
 
 interface LobbyActionsProps {
     hasActiveRoom: boolean;
     onCreateRoom: () => void;
+    currentRoomCard?: ReactNode;
 }
 
 export function LobbyActions({
     hasActiveRoom,
     onCreateRoom,
+    currentRoomCard,
 }: LobbyActionsProps) {
     return (
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div
+            className={`
+                grid grid-cols-1 gap-3
+                sm:grid-cols-2 xl:gap-4
+                ${currentRoomCard ? 'xl:grid-cols-3' : ''}
+            `}
+        >
+            {/* Create Room */}
             <button
                 type="button"
                 disabled={hasActiveRoom}
                 onClick={onCreateRoom}
                 className="
-                    flex min-h-32 flex-col
-                    items-start justify-between gap-3
-                    rounded-2xl border border-cyan-300/40
+                    group flex min-h-[112px]
+                    min-w-0 items-center gap-4
+                    rounded-2xl border
+                    border-cyan-300/50
                     bg-gradient-to-br
-                    from-[#0756a3] to-[#102652]
-                    p-5 text-left text-white
-                    shadow-lg shadow-blue-950/40
-                    transition-transform hover:-translate-y-0.5
+                    from-[#075ca9]
+                    via-[#07519a]
+                    to-[#173b91]
+                    p-4 text-left text-white
+                    shadow-lg shadow-blue-950/30
+                    transition-all duration-200
+                    hover:-translate-y-0.5
+                    hover:border-cyan-200
+                    hover:shadow-cyan-950/40
+                    focus-visible:outline-2
+                    focus-visible:outline-offset-2
+                    focus-visible:outline-cyan-300
                     disabled:cursor-not-allowed
                     disabled:opacity-50
+                    disabled:hover:translate-y-0
                 "
             >
-                <PlusCircle size={30} />
+                <span
+                    className="
+                        flex h-14 w-14 shrink-0
+                        items-center justify-center
+                        rounded-full border-2
+                        border-cyan-200/65
+                        bg-cyan-300/15
+                        text-cyan-100
+                    "
+                >
+                    <PlusCircle
+                        size={32}
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                    />
+                </span>
 
-                <div>
-                    <h2 className="text-lg font-bold">
-                        Create Room
-                    </h2>
-
-                    <p className="mt-1 text-xs text-blue-100">
-                        Host a multiplayer Gomoku match
-                    </p>
-                </div>
-            </button>
-
-            <div
-                className="
-                    flex min-h-32 flex-col
-                    items-start justify-between gap-3
-                    rounded-2xl border border-purple-400/40
-                    bg-gradient-to-br
-                    from-[#5c329d] to-[#1d214d]
-                    p-5 text-white
-                "
-            >
-                <Bot size={30} />
-
-                <div>
-
-                    <Link
-                        to="/play"
+                <span className="min-w-0 flex-1">
+                    <span
                         className="
-                            flex min-h-32 flex-col
-                            items-start justify-between gap-3
-                            rounded-2xl border border-purple-400/40
-                            bg-gradient-to-br
-                            from-[#5c329d] to-[#1d214d]
-                            p-5 text-white
-                            transition-transform
-                            hover:-translate-y-0.5
-                            hover:border-purple-300
-                            focus-visible:outline-2
-                            focus-visible:outline-offset-2
-                            focus-visible:outline-cyan-300
+                            block text-base font-bold
+                            sm:text-lg
                         "
                     >
-                        <Bot size={30} />
+                        Create Room
+                    </span>
 
-                        <div>
-                            <h2 className="text-lg font-bold">
-                                Play vs AI
-                            </h2>
+                    <span
+                        className="
+                            mt-1 block text-xs
+                            leading-5 text-blue-100
+                        "
+                    >
+                        Start a multiplayer match
+                    </span>
+                </span>
 
-                            <p className="mt-1 text-xs text-purple-200">
-                                Challenge the AI at three difficulty levels
-                            </p>
-                        </div>
-                    </Link>
+                <ChevronRight
+                    size={22}
+                    aria-hidden="true"
+                    className="
+                        shrink-0 text-cyan-100/90
+                        transition-transform
+                        group-hover:translate-x-1
+                    "
+                />
+            </button>
 
-                </div>
-            </div>
-
-            <a
-                href="#lobby-rooms"
+            {/* Play vs AI */}
+            <Link
+                to="/play"
                 className="
-                    flex min-h-32 flex-col
-                    items-start justify-between gap-3
-                    rounded-2xl border border-cyan-400/25
+                    group flex min-h-[112px]
+                    min-w-0 items-center gap-4
+                    rounded-2xl border
+                    border-purple-300/55
                     bg-gradient-to-br
-                    from-[#17416d] to-[#0a1d3f]
-                    p-5 text-left text-white
-                    transition-transform hover:-translate-y-0.5
+                    from-[#7536b9]
+                    via-[#5328a0]
+                    to-[#271b67]
+                    p-4 text-white
+                    shadow-lg shadow-purple-950/30
+                    transition-all duration-200
+                    hover:-translate-y-0.5
+                    hover:border-purple-200
+                    focus-visible:outline-2
+                    focus-visible:outline-offset-2
+                    focus-visible:outline-cyan-300
                 "
             >
-                <DoorOpen size={30} />
+                <span
+                    className="
+                        flex h-14 w-14 shrink-0
+                        items-center justify-center
+                        rounded-xl border
+                        border-purple-200/40
+                        bg-purple-300/20
+                    "
+                >
+                    <Bot
+                        size={34}
+                        aria-hidden="true"
+                        className="text-purple-100"
+                    />
+                </span>
 
-                <div>
-                    <h2 className="text-lg font-bold">
-                        Browse Rooms
-                    </h2>
+                <span className="min-w-0 flex-1">
+                    <span
+                        className="
+                            block text-base font-bold
+                            sm:text-lg
+                        "
+                    >
+                        Play vs AI
+                    </span>
 
-                    <p className="mt-1 text-xs text-slate-300">
-                        Join or spectate an available game
-                    </p>
+                    <span
+                        className="
+                            mt-1 block text-xs
+                            leading-5 text-purple-100
+                        "
+                    >
+                        Practice against the computer
+                    </span>
+                </span>
+
+                <ChevronRight
+                    size={22}
+                    aria-hidden="true"
+                    className="
+                        shrink-0 text-purple-100/90
+                        transition-transform
+                        group-hover:translate-x-1
+                    "
+                />
+            </Link>
+
+            {/* Display only when the player has a current room */}
+            {currentRoomCard && (
+                <div
+                    className="
+                        min-w-0
+                        sm:col-span-2
+                        xl:col-span-1
+                    "
+                >
+                    {currentRoomCard}
                 </div>
-            </a>
+            )}
         </div>
     );
 }

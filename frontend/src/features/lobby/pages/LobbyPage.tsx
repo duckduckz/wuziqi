@@ -1,8 +1,12 @@
+
 import { useMemo, useState } from 'react';
 
 import { RefreshCw } from 'lucide-react';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+    useMutation,
+    useQueryClient,
+} from '@tanstack/react-query';
 
 import {
     Badge,
@@ -19,6 +23,7 @@ import {
 } from '@/types/api';
 
 import { useAuth } from '@/features/auth/hooks/useAuth';
+
 import { queryKeys } from '@/lib/api/queryKeys';
 import { toApiError } from '@/lib/api/apiError';
 
@@ -44,14 +49,18 @@ export function LobbyPage() {
 
     const [page, setPage] = useState(1);
 
-    const [status, setStatus] = useState<RoomStatus | undefined>(undefined);
+    const [status, setStatus] =
+        useState<RoomStatus | undefined>(undefined);
 
-    const [visibility, setVisibility] = useState<RoomVisibility | undefined>(undefined);
+    const [visibility, setVisibility] =
+        useState<RoomVisibility | undefined>(undefined);
 
     const [searchText, setSearchText] = useState('');
 
     const [createOpen, setCreateOpen] = useState(false);
-    const [selectedRoom, setSelectedRoom] = useState<RoomListItem | null>(null);
+
+    const [selectedRoom, setSelectedRoom] =
+        useState<RoomListItem | null>(null);
 
     const roomFilters: RoomListQuery = {
         page,
@@ -64,11 +73,14 @@ export function LobbyPage() {
 
     const currentRoom = useCurrentRoom();
 
-    const hasActiveRoom = currentRoom.profile?.isInRoom ?? false;
+    const hasActiveRoom =
+        currentRoom.profile?.isInRoom ?? false;
 
-    // no create/join before the current user join game room successfully.
-    const canEnterNewRoom = currentRoom.profileQuery.isSuccess && !hasActiveRoom;
+    const canEnterNewRoom =
+        currentRoom.profileQuery.isSuccess &&
+        !hasActiveRoom;
 
+    // Leave the current multiplayer room.
     const leaveRoom = useMutation({
         mutationFn: (roomId: string) =>
             lobbyApi.leaveRoom(roomId),
@@ -90,8 +102,7 @@ export function LobbyPage() {
         },
     });
 
-
-    // load server paginated result page.
+    // Search within the rooms loaded on the current page.
     const visibleRooms = useMemo(() => {
         const term = searchText
             .trim()
@@ -114,6 +125,7 @@ export function LobbyPage() {
         );
     }, [roomsQuery.data, searchText]);
 
+    // Server-side pagination
     const totalPages = Math.max(
         1,
         roomsQuery.data?.totalPages ?? 1
@@ -124,21 +136,23 @@ export function LobbyPage() {
         !roomsQuery.isPlaceholderData &&
         page > totalPages;
 
-        function handleStatusChange(
-            next: RoomStatus | undefined
-        ) {
-            setStatus(next);
-            setPage(1);
-        }
+    function handleStatusChange(
+        next: RoomStatus | undefined
+    ): void {
+        setStatus(next);
+        setPage(1);
+    }
 
     function handleVisibilityChange(
         next: RoomVisibility | undefined
-    ) {
+    ): void {
         setVisibility(next);
         setPage(1);
     }
 
-    function openJoinDialog(room: RoomListItem) {
+    function openJoinDialog(
+        room: RoomListItem
+    ): void {
         if (!canEnterNewRoom) {
             return;
         }
@@ -147,7 +161,8 @@ export function LobbyPage() {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-5">
+            {/* Lobby Header*/}
             <header className="space-y-2">
                 <div className="flex flex-wrap items-center gap-3">
                     <h1
@@ -164,7 +179,7 @@ export function LobbyPage() {
                     </Badge>
                 </div>
 
-                <p className="text-slate-300">
+                <p className="text-sm text-slate-300 sm:text-base">
                     Create a room, join another player,
                     or chat with the community.
                 </p>
@@ -172,9 +187,27 @@ export function LobbyPage() {
 
             <LobbyActions
                 hasActiveRoom={!canEnterNewRoom}
-                onCreateRoom={() => setCreateOpen(true)}
+                onCreateRoom={() => {
+                    setCreateOpen(true);
+                }}
+                currentRoomCard={
+                    currentRoom.roomId ? (
+                        <CurrentRoomCard
+                            room={currentRoom.room}
+                            roomId={currentRoom.roomId}
+                            isPlaying={
+                                currentRoom.profile?.isPlaying ?? false
+                            }
+                            isLeaving={leaveRoom.isPending}
+                            onLeave={(roomId) =>
+                                leaveRoom.mutateAsync(roomId)
+                            }
+                        />
+                    ) : null
+                }
             />
 
+            {/* Current player activity errors */}
             {currentRoom.profileQuery.isError && (
                 <ErrorState
                     title="Unable to load your activity"
@@ -187,40 +220,28 @@ export function LobbyPage() {
                 />
             )}
 
-            {currentRoom.roomId && (
-                <>
-                    {currentRoom.roomQuery.isError && (
-                        <ErrorState
-                            title="Unable to load current room"
-                            message={toApiError(
-                                currentRoom.roomQuery.error
-                            ).message}
-                            onRetry={() => {
-                                void currentRoom.roomQuery.refetch();
-                            }}
-                        />
-                    )}
-
-                    <CurrentRoomCard
-                        room={currentRoom.room}
-                        roomId={currentRoom.roomId}
-                        isPlaying={
-                            currentRoom.profile?.isPlaying ?? false
-                        }
-                        isLeaving={leaveRoom.isPending}
-                        onLeave={(roomId) =>
-                            leaveRoom.mutateAsync(roomId)
-                        }
+            {/* Current room loading errors */}
+            {currentRoom.roomId &&
+                currentRoom.roomQuery.isError && (
+                    <ErrorState
+                        title="Unable to load current room"
+                        message={toApiError(
+                            currentRoom.roomQuery.error
+                        ).message}
+                        onRetry={() => {
+                            void currentRoom.roomQuery.refetch();
+                        }}
                     />
-                </>
-            )}
+                )}
 
+            {/* Main Lobby Content Game Rooms | Players */}
             <div
                 className="
                     grid items-start gap-5
                     xl:grid-cols-[minmax(0,1fr)_360px]
                 "
             >
+                {/* Game Rooms */}
                 <div
                     id="lobby-rooms"
                     className="min-w-0 scroll-mt-28"
@@ -228,6 +249,10 @@ export function LobbyPage() {
                     <Panel
                         title="Game Rooms"
                         tone="strong"
+                        className="
+                            flex min-h-[540px] flex-col
+                            lg:min-h-[620px]
+                        "
                         action={
                             <Button
                                 variant="outline"
@@ -242,7 +267,8 @@ export function LobbyPage() {
                             </Button>
                         }
                     >
-                        <div className="space-y-5">
+                        <div className="flex flex-1 flex-col gap-5">
+                            {/* Search and server-side filters */}
                             <div className="flex flex-wrap gap-3">
                                 <RoomSearch
                                     value={searchText}
@@ -268,57 +294,86 @@ export function LobbyPage() {
                                 are applied by the server.
                             </p>
 
+                            {/* Room list */}
                             {roomsQuery.isPending ? (
-                                <p
+                                <div
                                     role="status"
-                                    className="py-10 text-center text-sm text-slate-300"
+                                    className="
+                                        flex flex-1 items-center
+                                        justify-center py-10
+                                        text-center text-sm
+                                        text-slate-300
+                                    "
                                 >
                                     Loading rooms...
-                                </p>
+                                </div>
                             ) : roomsQuery.isError ? (
-                                <ErrorState
-                                    title="Unable to load rooms"
-                                    message={toApiError(
-                                        roomsQuery.error
-                                    ).message}
-                                    onRetry={() => {
-                                        void roomsQuery.refetch();
-                                    }}
-                                />
+                                <div className="flex flex-1 items-center justify-center">
+                                    <ErrorState
+                                        title="Unable to load rooms"
+                                        message={toApiError(
+                                            roomsQuery.error
+                                        ).message}
+                                        onRetry={() => {
+                                            void roomsQuery.refetch();
+                                        }}
+                                    />
+                                </div>
                             ) : isPageOutOfRange ? (
-                                <div className="space-y-4 py-10 text-center">
+                                <div
+                                    className="
+                                        flex flex-1 flex-col
+                                        items-center justify-center
+                                        gap-4 py-10 text-center
+                                    "
+                                >
                                     <p className="text-sm text-slate-300">
                                         This page is no longer available.
                                         Some rooms may have been closed.
                                     </p>
 
-                                    <Button variant="outline" onClick={() => setPage(totalPages)}>
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => {
+                                            setPage(totalPages);
+                                        }}
+                                    >
                                         Go to Last Available Page
-
                                     </Button>
-                                </div> 
+                                </div>
                             ) : (
                                 <>
-                                    <RoomGrid
-                                        rooms={visibleRooms}
-                                        currentRoomId={
-                                            currentRoom.roomId
+                                    {/* Room cards or empty state */}
+                                    <div
+                                        className={
+                                            visibleRooms.length === 0
+                                                ? 'flex min-h-[220px] flex-1 items-center justify-center'
+                                                : 'flex-1'
                                         }
-                                        hasActiveRoom={
-                                            !canEnterNewRoom
-                                        }
-                                        joiningRoomId={
-                                            selectedRoom?.roomId
-                                        }
-                                        searchText={searchText}
-                                        onJoin={openJoinDialog}
-                                    />
+                                    >
+                                        <RoomGrid
+                                            rooms={visibleRooms}
+                                            currentRoomId={
+                                                currentRoom.roomId
+                                            }
+                                            hasActiveRoom={
+                                                !canEnterNewRoom
+                                            }
+                                            joiningRoomId={
+                                                selectedRoom?.roomId
+                                            }
+                                            searchText={searchText}
+                                            onJoin={openJoinDialog}
+                                        />
+                                    </div>
 
+                                    {/* Room count and pagination */}
                                     <div
                                         className="
                                             flex flex-wrap items-center
                                             justify-between gap-3
-                                            border-t border-white/10 pt-4
+                                            border-t border-white/10
+                                            pt-4
                                         "
                                     >
                                         <span className="text-xs text-slate-300">
@@ -335,20 +390,21 @@ export function LobbyPage() {
                                                     roomsQuery.isFetching ||
                                                     roomsQuery.isPlaceholderData
                                                 }
-                                                onClick={() =>
+                                                onClick={() => {
                                                     setPage((current) =>
                                                         Math.max(
                                                             1,
                                                             current - 1
                                                         )
-                                                    )
-                                                }
+                                                    );
+                                                }}
                                             >
                                                 Previous
                                             </Button>
 
                                             <span
                                                 className="
+                                                    whitespace-nowrap
                                                     text-xs text-slate-300
                                                 "
                                             >
@@ -363,11 +419,11 @@ export function LobbyPage() {
                                                     roomsQuery.isFetching ||
                                                     roomsQuery.isPlaceholderData
                                                 }
-                                                onClick={() =>
+                                                onClick={() => {
                                                     setPage((current) =>
                                                         current + 1
-                                                    )
-                                                }
+                                                    );
+                                                }}
                                             >
                                                 Next
                                             </Button>
@@ -379,19 +435,25 @@ export function LobbyPage() {
                     </Panel>
                 </div>
 
+                {/* Online, Friends, Lobby Chat */}
                 <aside className="min-w-0">
                     <PlayersPanel />
                 </aside>
             </div>
 
+            {/* dialogs */}
             <CreateRoomDialog
                 open={createOpen}
-                onClose={() => setCreateOpen(false)}
+                onClose={() => {
+                    setCreateOpen(false);
+                }}
             />
 
             <JoinRoomDialog
                 room={selectedRoom}
-                onClose={() => setSelectedRoom(null)}
+                onClose={() => {
+                    setSelectedRoom(null);
+                }}
             />
         </div>
     );

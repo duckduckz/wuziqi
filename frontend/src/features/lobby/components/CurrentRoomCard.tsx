@@ -1,10 +1,25 @@
+
 import { useState } from 'react';
-import { DoorOpen, LogOut, Users } from 'lucide-react';
+
+import {
+    DoorOpen,
+    LogOut,
+    Users,
+} from 'lucide-react';
+
 import { Link } from 'react-router';
 
-import type { RoomDetails } from '@/types/api';
-import { RoomStatus } from '@/types/api';
-import { Button, Modal, Panel } from '@/components/ui';
+import {
+    RoomStatus,
+    type RoomDetails,
+} from '@/types/api';
+
+import {
+    Button,
+    Modal,
+} from '@/components/ui';
+
+import { toApiError } from '@/lib/api/apiError';
 
 interface CurrentRoomCardProps {
     room: RoomDetails | undefined;
@@ -14,6 +29,24 @@ interface CurrentRoomCardProps {
     onLeave: (roomId: string) => Promise<void>;
 }
 
+function getRoomStatusLabel(
+    status: RoomStatus
+): string {
+    switch (status) {
+        case RoomStatus.Waiting:
+            return 'Waiting';
+
+        case RoomStatus.Playing:
+            return 'Playing';
+
+        case RoomStatus.Finished:
+            return 'Between Matches';
+
+        case RoomStatus.Closed:
+            return 'Closed';
+    }
+}
+
 export function CurrentRoomCard({
     room,
     roomId,
@@ -21,22 +54,27 @@ export function CurrentRoomCard({
     isLeaving,
     onLeave,
 }: CurrentRoomCardProps) {
-    const [confirmOpen, setConfirmOpen] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [confirmOpen, setConfirmOpen] =
+        useState(false);
+
+    const [error, setError] =
+        useState<string | null>(null);
 
     if (!roomId) {
         return null;
     }
 
-    const gameId = room?.gameId ?? null;
+    const isGameActive =
+        room?.status === RoomStatus.Playing &&
+        Boolean(room.gameId);
 
     const returnUrl =
-        room?.status === RoomStatus.Playing && gameId
-            ? `/games/${gameId}`
+        isGameActive && room?.gameId
+            ? `/games/${room.gameId}`
             : `/rooms/${roomId}`;
 
-    async function handleLeave() {
-        if (!roomId) {
+    async function handleLeave(): Promise<void> {
+        if (!roomId || isLeaving) {
             return;
         }
 
@@ -46,89 +84,146 @@ export function CurrentRoomCard({
             await onLeave(roomId);
             setConfirmOpen(false);
         } catch (reason) {
-            setError(
-                reason instanceof Error
-                    ? reason.message
-                    : 'Could not leave the room.'
-            );
+            setError(toApiError(reason).message);
         }
     }
 
     return (
         <>
-            <Panel tone="glow">
+            <article
+                className="
+                    flex h-full min-h-[112px]
+                    flex-wrap items-center
+                    justify-between gap-3
+                    rounded-2xl border
+                    border-cyan-400/55
+                    bg-gradient-to-br
+                    from-[#153b65]
+                    via-[#102d50]
+                    to-[#0b1b38]
+                    p-4 text-white
+                    shadow-lg shadow-black/30
+                "
+            >
                 <div
                     className="
-                        flex flex-col gap-4
-                        sm:flex-row sm:items-center
-                        sm:justify-between
+                        flex min-w-0 flex-1
+                        items-center gap-3
                     "
                 >
-                    <div className="flex items-center gap-3">
-                        <div
+                    <span
+                        className="
+                            flex h-12 w-12 shrink-0
+                            items-center justify-center
+                            rounded-xl border
+                            border-cyan-300/35
+                            bg-cyan-400/15
+                            text-cyan-200
+                        "
+                    >
+                        <DoorOpen
+                            size={27}
+                            aria-hidden="true"
+                        />
+                    </span>
+
+                    <div className="min-w-0">
+                        <h2
                             className="
-                                rounded-xl bg-cyan-400/15
-                                p-3 text-cyan-300
+                                text-sm font-bold
+                                text-white
                             "
                         >
-                            <DoorOpen size={24} />
-                        </div>
+                            Current Room
+                        </h2>
 
-                        <div>
-                            <p className="text-xs font-semibold text-cyan-300">
-                                Your Current Room
+                        <p
+                            title={room?.name}
+                            className="
+                                mt-1 truncate
+                                text-xs font-semibold
+                                text-cyan-100
+                            "
+                        >
+                            {room?.name ?? 'Loading room...'}
+                        </p>
+
+                        {room && (
+                            <p
+                                className="
+                                    mt-1 flex items-center
+                                    gap-1 text-xs
+                                    text-slate-300
+                                "
+                            >
+                                <Users
+                                    size={13}
+                                    aria-hidden="true"
+                                    className="shrink-0"
+                                />
+
+                                <span className="truncate">
+                                    {room.playerCount}/{room.maxPlayers}
+                                    {' · '}
+                                    {getRoomStatusLabel(room.status)}
+                                </span>
                             </p>
-
-                            <h2 className="font-bold text-white">
-                                {room?.name ?? 'Loading room...'}
-                            </h2>
-
-                            {room && (
-                                <p
-                                    className="
-                                        mt-1 flex items-center gap-1
-                                        text-xs text-slate-300
-                                    "
-                                >
-                                    <Users size={13} />
-
-                                    {room.playerCount}/{room.maxPlayers} players
-
-                                    {room.status === RoomStatus.Playing
-                                        ? ' · Game in progress'
-                                        : room.status === RoomStatus.Finished
-                                            ? ' · Between matches'
-                                            : ' · Waiting'
-                                    }
-                                </p>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                        <Link
-                            to={returnUrl}
-                            className="
-                                inline-flex min-h-10 items-center
-                                rounded-xl bg-cyan-400 px-4
-                                text-sm font-bold text-slate-950
-                                hover:bg-cyan-300
-                            "
-                        >
-                            Return to Room
-                        </Link>
-
-                        <Button
-                            variant="danger"
-                            size="sm"
-                            onClick={() => setConfirmOpen(true)}
-                        >
-                            <LogOut size={16} />
-                            Leave
-                        </Button>
+                        )}
                     </div>
                 </div>
-            </Panel>
+
+                <div
+                    className="
+                        flex shrink-0
+                        items-center gap-2
+                    "
+                >
+                    <Link
+                        to={returnUrl}
+                        className="
+                            inline-flex min-h-9
+                            items-center justify-center
+                            whitespace-nowrap rounded-lg
+                            bg-cyan-400 px-3
+                            text-xs font-bold
+                            text-slate-950
+                            transition-colors
+                            hover:bg-cyan-300
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-cyan-300
+                        "
+                    >
+                        {isGameActive
+                            ? 'Return to Game'
+                            : 'Return to Room'}
+                    </Link>
+
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={isLeaving}
+                        isLoading={isLeaving}
+                        onClick={() => {
+                            setError(null);
+                            setConfirmOpen(true);
+                        }}
+                        className="
+                            border-rose-400/45
+                            text-rose-200
+                            hover:border-rose-300
+                            hover:bg-rose-500/10
+                        "
+                    >
+                        <LogOut
+                            size={15}
+                            aria-hidden="true"
+                        />
+
+                        Leave
+                    </Button>
+                </div>
+            </article>
 
             <Modal
                 open={confirmOpen}
@@ -138,6 +233,7 @@ export function CurrentRoomCard({
                         ? 'Leaving an active game may count as a forfeit.'
                         : 'Leaving may close the room if you are its host.'
                 }
+                closeOnBackdrop={!isLeaving}
                 onClose={() => {
                     if (!isLeaving) {
                         setConfirmOpen(false);
@@ -158,7 +254,9 @@ export function CurrentRoomCard({
                         <Button
                             variant="outline"
                             disabled={isLeaving}
-                            onClick={() => setConfirmOpen(false)}
+                            onClick={() => {
+                                setConfirmOpen(false);
+                            }}
                         >
                             Cancel
                         </Button>
@@ -166,6 +264,7 @@ export function CurrentRoomCard({
                         <Button
                             variant="danger"
                             isLoading={isLeaving}
+                            disabled={isLeaving}
                             onClick={() => {
                                 void handleLeave();
                             }}
