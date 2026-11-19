@@ -19,9 +19,11 @@ import { useGameMoves } from '../hooks/useGameMoves';
 import { usePlaceMove } from '../hooks/usePlaceMove';
 import { useGameBoardState } from '../hooks/useGameBoardState';
 import { useGameSubscription } from '../hooks/useGameSubscription';
-// import { useReturnToRoomAfterGame } from '../hooks/useReturnToRoomAfterGame';
-// import { GameResultScreen } from '../components/GameResultScreen';
+import { SpectatorBadge } from '../components/SpectatorBadge';
+import { SpectatorPanel } from '../components/SpectatorPanel';
 import { GameResultModal } from '../components/GameResultModal';
+import { useSpectatorMode } from '../hooks/useSpectatorMode';
+import { useSpectatorCount } from '../hooks/useSpectatorCount';
 import { useState } from 'react';
 
 export function GamePage() {
@@ -64,16 +66,22 @@ export function GamePage() {
 
     const { hasEventGap } = useGameSubscription(gameId,game);
 
-    const isPlayer = Boolean(
-        game &&
-        user &&
-        (
-            game.blackPlayerId === user.id ||
-            game.whitePlayerId === user.id
-        )
+
+    const {
+        isPlayer,
+        isSpectator,
+        canWatchLive,
+    } = useSpectatorMode(
+        game,
+        roomQuery.data,
+        user?.id
     );
 
-    const isSpectator = !isPlayer;
+    const spectatorCount = useSpectatorCount(
+        gameId,
+        roomQuery.data?.spectatorCount
+    );
+
 
     const isActive = game?.status === GameStatus.Active;
 
@@ -98,9 +106,11 @@ export function GamePage() {
             ? 'white'
             : 'black';
 
-    const canReadChat = isPlayer || (isSpectator && isActive);
+
+    const canReadChat = isPlayer || (isSpectator && canWatchLive && isActive);
 
     const canSendChat = Boolean(isActive && canReadChat);
+
 
     if (!gameId) {
         return (
@@ -208,15 +218,23 @@ export function GamePage() {
 
 
 
-                <span className="text-sm font-semibold text-slate-300">
-                    {!isActive
-                        ? 'Match Complete'
-                        : isSpectator
-                            ? 'Spectating'
+
+                {isSpectator ? (
+                    <SpectatorBadge
+                        count={spectatorCount}
+                        isSpectator
+                        isLive={isActive}
+                    />
+                ) : (
+                    <span className="text-sm font-semibold text-slate-300">
+                        {!isActive
+                            ? 'Match Complete'
                             : isMyTurn
                                 ? 'Your Turn'
                                 : 'Waiting for Opponent'}
-                </span>
+                    </span>
+                )}
+
 
                 </div>
 
@@ -326,13 +344,14 @@ export function GamePage() {
                 </section>
 
                 <aside className="min-w-0 space-y-4">
-                    <Panel title="Spectators">
-                        <p className="text-sm text-slate-300">
-                            {room
-                                ? `${room.spectatorCount} spectator(s) connected`
-                                : 'Loading spectator information...'}
-                        </p>
-                    </Panel>
+
+                    <SpectatorPanel
+                        count={spectatorCount}
+                        isSpectator={isSpectator}
+                        isLive={isActive}
+                        canWatchLive={canWatchLive}
+                    />
+
 
                     <MoveHistory
                         moves={

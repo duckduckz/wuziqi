@@ -33,6 +33,7 @@ export const queryKeys = {
 
         moves: (gameId: Guid) => ['games', 'moves', gameId] as const,
         result: (gameId: Guid) => ['games', 'result', gameId] as const,
+        spectatorCount: (gameId: Guid) => ['game', 'spectator-count', gameId] as const,
     },
 
     players: {
