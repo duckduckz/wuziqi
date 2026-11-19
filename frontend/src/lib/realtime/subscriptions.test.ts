@@ -38,6 +38,7 @@ import {
     setGameTarget,
     replayLobbySubscription,
     resetSubscriptionIntents,
+    replayGameSubscription,
 } from './subscriptions';
 
 describe('realtime subscriptions', () => {
@@ -127,4 +128,40 @@ describe('realtime subscriptions', () => {
             ['LeaveSpectator', 'game-a'],
         ]);
     });
+
+
+    it('leaves spectator mode before joining another game', async () => {
+        await setGameTarget({
+            kind: 'spectator',
+            gameId: 'game-a',
+        });
+
+        await setGameTarget({
+            kind: 'game',
+            gameId: 'game-b',
+        });
+
+        expect(mocks.gameInvoke.mock.calls).toEqual([
+            ['JoinAsSpectator', 'game-a'],
+            ['LeaveSpectator', 'game-a'],
+            ['JoinGame', 'game-b'],
+        ]);
+    });
+
+
+    it('rejoins spectator mode after reconnect recovery', async () => {
+        await setGameTarget({
+            kind: 'spectator',
+            gameId: 'game-a',
+        });
+
+        await replayGameSubscription();
+
+        expect(mocks.gameInvoke.mock.calls).toEqual([
+            ['JoinAsSpectator', 'game-a'],
+            ['JoinAsSpectator', 'game-a'],
+        ]);
+    });
+
+
 });

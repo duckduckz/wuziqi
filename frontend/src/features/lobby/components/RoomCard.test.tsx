@@ -182,4 +182,57 @@ describe('RoomCard', () => {
         ).toBeInTheDocument();
     });
 
+
+    it('hides Watch when spectators are disabled', () => {
+        renderRoomCard({
+            ...testRoom,
+            status: RoomStatus.Playing,
+            visibility: RoomVisibility.Public,
+            allowSpectators: false,
+            gameId: 'game-001',
+        });
+
+        expect(
+            screen.queryByRole('link', {
+                name: 'Watch',
+            })
+        ).not.toBeInTheDocument();
+
+        expect(
+            screen.getByText('Watch unavailable')
+        ).toBeInTheDocument();
+    });
+
+    it('hides Watch if there is no active game ID', () => {
+        renderRoomCard({
+            ...testRoom,
+            status: RoomStatus.Playing,
+            visibility: RoomVisibility.Public,
+            allowSpectators: true,
+            gameId: null,
+        });
+
+        expect(
+            screen.queryByRole('link', {
+                name: 'Watch',
+            })
+        ).not.toBeInTheDocument();
+    });
+
+    it('does not show Watch between matches', () => {
+        renderRoomCard({
+            ...testRoom,
+            status: RoomStatus.Finished,
+            playerCount: 2,
+            gameId: 'previous-game-id',
+        });
+
+        expect(
+            screen.queryByRole('link', {
+                name: 'Watch',
+            })
+        ).not.toBeInTheDocument();
+    });
+
+
 });
