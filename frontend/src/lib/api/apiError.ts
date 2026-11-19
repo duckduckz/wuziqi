@@ -91,6 +91,23 @@ const errorMessages: Record<string, string> = {
 
     COOKIE_ORIGIN_FORBIDDEN:
         'This authentication request came from an unapproved origin.',
+
+
+    GAME_ALREADY_FINISHED:
+        'This game has already finished.',
+
+    GAME_ROOM_NOT_PLAYING:
+        'The room is no longer in playing status.',
+
+    NOT_GAME_PLAYER:
+        'Only players in this match can place stones.',
+
+    INVALID_BOARD_POSITION:
+        'Please choose a valid board intersection.',
+
+    NOT_ALLOWED_TO_SPECTATE:
+        'You do not have permission to spectate this game.',
+
 };
 
 function isProblemDetails(value: unknown): value is ApiProblemDetails {

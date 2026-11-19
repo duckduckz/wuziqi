@@ -1,4 +1,3 @@
-
 import type { Guid, PageQuery } from './common';
 
 export interface LeaderboardPlayer {

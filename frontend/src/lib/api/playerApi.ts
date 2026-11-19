@@ -1,4 +1,4 @@
-import type { PagedResult, PlayerProfile, PlayerSearchQuery, UserSearchResult } from "@/types/api";
+import type { Guid, PagedResult, PlayerProfile, PlayerSearchQuery, UserSearchResult } from "@/types/api";
 import { httpClient } from "./httpClient";
 
 export const playersApi = {
@@ -19,6 +19,15 @@ export const playersApi = {
 
         return response.data
     },
+
+    async getById(userId: Guid, signal?: AbortSignal): Promise<PlayerProfile> {
+        const response = await httpClient.get<PlayerProfile>(
+            `/players/${userId}`,
+            { signal }
+        );
+
+        return response.data;
+    }
 
 };
 

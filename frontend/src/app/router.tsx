@@ -13,6 +13,7 @@ import { NotFoundPage } from '@/features/navigation/pages/NotFoundPage';
 import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
 import { LobbyPage } from '@/features/lobby/pages/LobbyPage';
 import { RoomWaitingPage } from '@/features/rooms/pages/RoomWaitingPage';
+import { GamePage } from '@/features/game/pages/GamePage';
 
 export function AppRouter() {
     return (
@@ -111,13 +112,7 @@ export function AppRouter() {
 
             <Route
                 path="/games/:gameId"
-                element={
-                <FeaturePlaceHolderPage
-                    title="Multiplayer Game"
-                    description="Play Gomoku on the 15×15 board."
-                    plannedPhase="Multiplayer gameplay"
-                />
-                }
+                element={<GamePage />}
             />
 
             <Route

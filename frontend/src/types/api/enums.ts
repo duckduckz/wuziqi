@@ -1,4 +1,3 @@
-
 export const RoomStatus = {
     Waiting: 0,
     Playing: 1,
