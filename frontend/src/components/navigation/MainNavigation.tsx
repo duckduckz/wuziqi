@@ -1,4 +1,4 @@
-import { CirclePlay, House, Trophy } from "lucide-react";
+import { CirclePlay, House, Trophy, UsersRound } from "lucide-react";
 import { NavLink } from "react-router";
 import { cn } from '@/lib/utils/cn';
 
@@ -19,6 +19,14 @@ const navigationItems = [
         to: '/play',
         icon: CirclePlay,
     },
+
+
+    {
+        label: 'Friends',
+        to: '/friends',
+        icon: UsersRound,
+    },
+
     {
         label: 'Leaderboard',
         to: '/leaderboard',

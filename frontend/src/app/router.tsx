@@ -17,6 +17,7 @@ import { RoomWatchPage } from '@/features/rooms/pages/RoomWatchPage';
 import { GamePage } from '@/features/game/pages/GamePage';
 import { AiSetupPage } from '@/features/ai/pages/AiSetupPage';
 import { AiGamePage } from '@/features/ai/pages/AiGamePage';
+import { FriendsPage } from '@/features/social/pages/FriendsPage';
 
 export function AppRouter() {
     return (
@@ -125,13 +126,7 @@ export function AppRouter() {
 
             <Route
                 path="/friends"
-                element={
-                <FeaturePlaceHolderPage
-                    title="Friends"
-                    description="Manage friends and friend requests."
-                    plannedPhase="Social features"
-                />
-                }
+                element={<FriendsPage />}
             />
 
             <Route

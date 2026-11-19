@@ -285,18 +285,27 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
         })
     );
 
+
     cleanups.push(
         onHubEvent('user', 'FriendRequestReceived', () => {
             invalidate(queryKeys.social.receivedRequests);
             invalidate(queryKeys.notifications.all);
+            invalidate(queryKeys.notifications.unreadCount);
         })
     );
 
     cleanups.push(
         onHubEvent('user', 'FriendRequestAccepted', () => {
             invalidate(queryKeys.social.friends);
+            invalidate(queryKeys.social.friendsPresence);
+            invalidate(queryKeys.social.receivedRequests);
             invalidate(queryKeys.social.sentRequests);
+
             invalidate(queryKeys.notifications.all);
+            invalidate(queryKeys.notifications.unreadCount);
+
+            invalidate(['players', 'online']);
+            invalidate(['messages', 'conversations']);
         })
     );
 
@@ -304,8 +313,15 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
         onHubEvent('user', 'FriendListUpdated', () => {
             invalidate(queryKeys.social.friends);
             invalidate(queryKeys.social.friendsPresence);
+            invalidate(queryKeys.social.receivedRequests);
+            invalidate(queryKeys.social.sentRequests);
+            invalidate(queryKeys.social.blockedUsers);
+
+            invalidate(['players', 'online']);
+            invalidate(['messages', 'conversations']);
         })
     );
+
 
     cleanups.push(
         onHubEvent('user', 'GameInviteReceived', () => {
@@ -362,6 +378,28 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
             queryClient.invalidateQueries({
                 queryKey: ['messages', 'conversations'],
             }),
+
+
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.social.friends,
+            }),
+
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.social.receivedRequests,
+            }),
+
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.social.sentRequests,
+            }),
+
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.social.blockedUsers,
+            }),
+
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.social.friendsPresence,
+            }),
+
         ]);
     }));
 
