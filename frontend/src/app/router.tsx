@@ -13,6 +13,7 @@ import { NotFoundPage } from '@/features/navigation/pages/NotFoundPage';
 import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
 import { LobbyPage } from '@/features/lobby/pages/LobbyPage';
 import { RoomWaitingPage } from '@/features/rooms/pages/RoomWaitingPage';
+import { RoomWatchPage } from '@/features/rooms/pages/RoomWatchPage';
 import { GamePage } from '@/features/game/pages/GamePage';
 
 export function AppRouter() {
@@ -109,6 +110,12 @@ export function AppRouter() {
                 element={<RoomWaitingPage />}
 
             />
+
+            <Route
+                path="/rooms/:roomId/watch"
+                element={<RoomWatchPage />}
+            />
+
 
             <Route
                 path="/games/:gameId"
