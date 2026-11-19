@@ -80,11 +80,13 @@ describe('aiApi', () => {
         );
     });
 
+
     it('requests recent matches using take', async () => {
-        vi.mocked(httpClient.post).mockResolvedValue(
-            mockResponse({ id: 'match-001' })
+        vi.mocked(httpClient.get).mockResolvedValue(
+            mockResponse([])
         );
-                await aiApi.getAiGames(20);
+
+        const result = await aiApi.getAiGames(20);
 
         expect(httpClient.get).toHaveBeenCalledWith(
             '/ai-games',
@@ -93,5 +95,8 @@ describe('aiApi', () => {
                 signal: undefined,
             }
         );
+
+        expect(result).toEqual([]);
     });
+
 });
