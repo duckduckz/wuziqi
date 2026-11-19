@@ -66,11 +66,20 @@ export function RoomCard({
         room.playerCount < room.maxPlayers &&
         !hasActiveRoom;
 
-    const canWatch =
-        isPlaying &&
+
+    const canSpectate =
         room.visibility === RoomVisibility.Public &&
         room.allowSpectators &&
-        Boolean(room.gameId);
+        (
+            isJoinableStage ||
+            (isPlaying && Boolean(room.gameId))
+        );
+
+    const spectateUrl =
+        isPlaying && room.gameId
+            ? `/games/${room.gameId}?spectate=1`
+            : `/rooms/${room.roomId}/watch`;
+
 
     const currentRoomLink =
         isPlaying && room.gameId
@@ -209,53 +218,65 @@ export function RoomCard({
                         Spectators: {room.spectatorCount}
                     </span>
 
+
                     {isCurrentRoom ? (
                         <Link
                             to={currentRoomLink}
                             className="
-                                inline-flex min-h-9
-                                items-center rounded-lg
-                                bg-cyan-400 px-3
-                                text-xs font-bold text-slate-950
+                                inline-flex min-h-9 items-center
+                                rounded-lg bg-cyan-400
+                                px-3 text-xs font-bold text-slate-950
                             "
                         >
                             Return
                         </Link>
-                    ) : canJoin ? (
-                        <Button
-                            size="sm"
-                            disabled={isJoining}
-                            onClick={() => onJoin(room)}
-                        >
-                            Join
-                        </Button>
-
-
-                    ) : canWatch ? (
-                        <Link
-                            to={`/games/${room.gameId}?spectate=1`}
-                            className="
-                                inline-flex min-h-9 items-center
-                                gap-1 rounded-lg
-                                border border-cyan-400/50
-                                px-3 text-xs font-semibold
-                                text-white hover:bg-cyan-400/10
-                            "
-                        >
-                            <Eye size={15} />
-                            Watch
-                        </Link>
                     ) : (
-                        <span className="text-xs text-slate-400">
-                            {isJoinableStage && hasActiveRoom
-                                ? 'Already in a room'
-                                : isJoinableStage
-                                    ? 'Room full'
-                                    : isPlaying
-                                        ? 'Watch unavailable'
-                                        : 'Unavailable'}
-                        </span>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                            {/* join as player will occupies a player slot */}
+                            {canJoin && (
+                                <Button
+                                    size="sm"
+                                    disabled={isJoining}
+                                    onClick={() => onJoin(room)}
+                                >
+                                    Join
+                                </Button>
+                            )}
+
+                            {/* spectate does not occupy a player slot */}
+                            {canSpectate && (
+                                <Link
+                                    to={spectateUrl}
+                                    className="
+                                        inline-flex min-h-9 items-center
+                                        gap-1 rounded-lg
+                                        border border-cyan-400/50
+                                        bg-[#0b2348]/80 px-3
+                                        text-xs font-semibold text-cyan-100
+                                        transition-colors
+                                        hover:border-cyan-300
+                                        hover:bg-cyan-400/15
+                                    "
+                                >
+                                    <Eye size={15} aria-hidden="true" />
+                                    {isPlaying ? 'Watch' : 'Spectate'}
+                                </Link>
+                            )}
+
+                            {!canJoin && !canSpectate && (
+                                <span className="text-xs text-slate-400">
+                                    {isJoinableStage && hasActiveRoom
+                                        ? 'Already in a room'
+                                        : isJoinableStage
+                                            ? 'Room full'
+                                            : isPlaying
+                                                ? 'Watch unavailable'
+                                                : 'Unavailable'}
+                                </span>
+                            )}
+                        </div>
                     )}
+
                 </div>
             </div>
         </article>
