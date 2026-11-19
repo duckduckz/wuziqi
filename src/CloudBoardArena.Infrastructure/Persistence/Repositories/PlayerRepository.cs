@@ -372,6 +372,7 @@ public sealed class PlayerRepository : IPlayerRepository
                 ));
     }
 
+
     public async Task<IReadOnlyDictionary<Guid, PlayerActivityReadModel>>
         GetPlayerActivitiesAsync(
             IReadOnlyCollection<Guid> userIds,
@@ -390,11 +391,6 @@ public sealed class PlayerRepository : IPlayerRepository
             join room in _dbContext.Rooms.AsNoTracking()
                 on membership.RoomId equals room.Id
 
-            join game in _dbContext.Games.AsNoTracking()
-                on room.Id equals game.RoomId into gameJoin
-
-            from game in gameJoin.DefaultIfEmpty()
-
             where membership.LeftAt == null
                 && ids.Contains(membership.UserId)
 
@@ -406,10 +402,14 @@ public sealed class PlayerRepository : IPlayerRepository
                 room.AllowSpectators,
 
                 room.Status == RoomStatus.Playing
-                    && game != null
-                    && game.Status == GameStatus.Active
-                        ? (Guid?)game.Id
-                        : null
+                    ? _dbContext.Games
+                        .AsNoTracking()
+                        .Where(game =>
+                            game.RoomId == room.Id &&
+                            game.Status == GameStatus.Active)
+                        .Select(game => (Guid?)game.Id)
+                        .FirstOrDefault()
+                    : null
             )
         ).ToListAsync(cancellationToken);
 
@@ -417,6 +417,7 @@ public sealed class PlayerRepository : IPlayerRepository
             activity => activity.UserId,
             activity => activity);
     }
+
 
     public Task<long> CountOnlinePlayersAsync(
         IReadOnlyCollection<Guid> onlineUserIds,

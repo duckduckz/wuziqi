@@ -561,4 +561,122 @@ public sealed class ReusableRoomApiTests
     }
 
 
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task PlayerActivity_MultipleGamesInSameRoom_ReturnsSingleActivity()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var host = await TestApi.RegisterAsync(client);
+        var guest = await TestApi.RegisterAsync(client);
+
+        var (roomId, firstGameId) =
+            await TestApi.CreateActiveGameAsync(
+                client,
+                host,
+                guest);
+
+        // Finish Game #1.
+        using var firstResign =
+            await TestApi.PostAuthorizedAsync(
+                client,
+                $"/api/games/{firstGameId}/resign",
+                guest.AccessToken);
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            firstResign.StatusCode);
+
+        // Start Game #2 in the same room.
+        using var secondStart =
+            await TestApi.PostAuthorizedAsync(
+                client,
+                $"/api/rooms/{roomId}/start",
+                host.AccessToken);
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            secondStart.StatusCode);
+
+        var secondRoomState =
+            await TestApi.ReadJsonAsync(secondStart);
+
+        var secondGameId =
+            secondRoomState.GetProperty("gameId").GetGuid();
+
+        Assert.NotEqual(firstGameId, secondGameId);
+
+        // Player activity must reference Game #2 only.
+        foreach (var player in new[] { host, guest })
+        {
+            using var response =
+                await TestApi.GetAuthorizedAsync(
+                    client,
+                    "/api/players/me",
+                    player.AccessToken);
+
+            Assert.Equal(
+                HttpStatusCode.OK,
+                response.StatusCode);
+
+            var profile =
+                await TestApi.ReadJsonAsync(response);
+
+            Assert.True(
+                profile.GetProperty("isInRoom").GetBoolean());
+
+            Assert.True(
+                profile.GetProperty("isPlaying").GetBoolean());
+
+            Assert.Equal(
+                roomId,
+                profile.GetProperty("currentRoomId").GetGuid());
+
+            Assert.Equal(
+                secondGameId,
+                profile.GetProperty("currentGameId").GetGuid());
+        }
+
+        // Finish Game #2.
+        using var secondResign =
+            await TestApi.PostAuthorizedAsync(
+                client,
+                $"/api/games/{secondGameId}/resign",
+                guest.AccessToken);
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            secondResign.StatusCode);
+
+        // Room remains active, but no game is active.
+        using var finishedResponse =
+            await TestApi.GetAuthorizedAsync(
+                client,
+                "/api/players/me",
+                host.AccessToken);
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            finishedResponse.StatusCode);
+
+        var finishedProfile =
+            await TestApi.ReadJsonAsync(finishedResponse);
+
+        Assert.True(
+            finishedProfile.GetProperty("isInRoom").GetBoolean());
+
+        Assert.False(
+            finishedProfile.GetProperty("isPlaying").GetBoolean());
+
+        Assert.Equal(
+            roomId,
+            finishedProfile.GetProperty("currentRoomId").GetGuid());
+
+        Assert.Equal(
+            JsonValueKind.Null,
+            finishedProfile.GetProperty("currentGameId").ValueKind);
+    }
+
+
+
 }
