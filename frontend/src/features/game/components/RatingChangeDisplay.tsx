@@ -11,11 +11,13 @@ import { queryKeys } from '@/lib/api/queryKeys';
 interface RatingChangeDisplayProps {
     game: GameDetails;
     playerId: Guid;
+    isWinner?: boolean;
 }
 
 export function RatingChangeDisplay({
     game,
     playerId,
+    isWinner = false,
 }: RatingChangeDisplayProps) {
     const liveResultQuery = useQuery<GameEndedEvent>({
         queryKey: queryKeys.games.result(game.gameId),
@@ -110,35 +112,60 @@ export function RatingChangeDisplay({
                 ? 'text-rose-300'
                 : 'text-slate-200';
 
+
     return (
         <div
-            className="
-                rounded-xl border border-purple-400/30
-                bg-purple-500/10 p-3
-            "
+            className={`
+                rounded-xl border p-3
+                ${
+                    isWinner
+                        ? `
+                            border-amber-300/50
+                            bg-gradient-to-r
+                            from-amber-400/15
+                            to-[#172d59]/90
+                        `
+                        : `
+                            border-purple-400/30
+                            bg-purple-500/10
+                        `
+                }
+            `}
         >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center gap-2">
                 <Star
                     size={17}
-                    className="text-purple-300"
+                    fill="currentColor"
+                    className={
+                        isWinner
+                            ? 'text-amber-300'
+                            : 'text-purple-300'
+                    }
                 />
 
-                <span className="text-xs text-slate-300">
+                <span className="text-xs text-slate-200">
                     Rating Change
                 </span>
             </div>
 
+
             <p
-                className={`mt-2 text-xl font-bold ${changeColor}`}
+                className={`mt-2 text-2xl font-black ${changeColor}`}
                 aria-label={`Rating change ${change}`}
             >
                 {change > 0 ? '+' : ''}
                 {change}
             </p>
 
+
             <p className="mt-1 text-xs text-slate-300">
                 {oldRating} → {newRating}
             </p>
+
+            <p className="mt-1 text-[11px] text-slate-400">
+                Verified ELO
+            </p>
         </div>
     );
+
 }

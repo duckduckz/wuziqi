@@ -193,4 +193,67 @@
     .arena-scene {
         min-height: 120px;
     }
+
+/* ==========================================
+   Phase 10 - Cinematic game result modal
+   ========================================== */
+
+.arena-result-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: min(96vw, 960px);
+    max-width: none;
+    max-height: min(93dvh, 940px);
+
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    color: #f8fafc;
+
+    border: 1.5px solid rgba(34, 211, 238, 0.9);
+    border-radius: 26px;
+
+    background: rgba(5, 19, 45, 0.94);
+
+    box-shadow:
+        0 0 12px rgba(34, 211, 238, 0.45),
+        0 0 42px rgba(6, 182, 212, 0.22),
+        0 25px 90px rgba(0, 0, 0, 0.75);
+
+    scrollbar-color: rgba(34, 211, 238, 0.45) transparent;
+    scrollbar-width: thin;
+}
+
+.arena-result-dialog::backdrop {
+    background: rgba(2, 7, 23, 0.67);
+
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+.arena-result-dialog:focus {
+    outline: none;
+}
+
+.arena-result-dialog:focus-visible {
+    outline: 2px solid rgba(34, 211, 238, 0.95);
+    outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+    .arena-result-dialog {
+        width: 96vw;
+        max-height: 94dvh;
+        border-radius: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .arena-result-dialog {
+        scroll-behavior: auto;
+    }
+}
 }
