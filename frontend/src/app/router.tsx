@@ -15,6 +15,8 @@ import { LobbyPage } from '@/features/lobby/pages/LobbyPage';
 import { RoomWaitingPage } from '@/features/rooms/pages/RoomWaitingPage';
 import { RoomWatchPage } from '@/features/rooms/pages/RoomWatchPage';
 import { GamePage } from '@/features/game/pages/GamePage';
+import { AiSetupPage } from '@/features/ai/pages/AiSetupPage';
+import { AiGamePage } from '@/features/ai/pages/AiGamePage';
 
 export function AppRouter() {
     return (
@@ -96,13 +98,7 @@ export function AppRouter() {
 
             <Route
                 path="/play"
-                element={
-                    <FeaturePlaceHolderPage
-                        title="Play"
-                        description="Choose how to play Gomoku."
-                        plannedPhase="Play page"
-                    />
-                }
+                element={<AiSetupPage />}
             />
 
             <Route
@@ -124,13 +120,7 @@ export function AppRouter() {
 
             <Route
                 path="/ai/:matchId"
-                element={
-                <FeaturePlaceHolderPage
-                    title="Play Against AI"
-                    description="Practice Gomoku against an AI opponent."
-                    plannedPhase="AI gameplay"
-                />
-                }
+                element={<AiGamePage />}
             />
 
             <Route

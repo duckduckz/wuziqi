@@ -3,6 +3,7 @@ import {
     DoorOpen,
     PlusCircle,
 } from 'lucide-react';
+import { Link } from 'react-router';
 
 interface LobbyActionsProps {
     hasActiveRoom: boolean;
@@ -58,13 +59,37 @@ export function LobbyActions({
                 <Bot size={30} />
 
                 <div>
-                    <h2 className="text-lg font-bold">
-                        Play vs AI
-                    </h2>
 
-                    <p className="mt-1 text-xs text-purple-200">
-                        Coming soon
-                    </p>
+                    <Link
+                        to="/play"
+                        className="
+                            flex min-h-32 flex-col
+                            items-start justify-between gap-3
+                            rounded-2xl border border-purple-400/40
+                            bg-gradient-to-br
+                            from-[#5c329d] to-[#1d214d]
+                            p-5 text-white
+                            transition-transform
+                            hover:-translate-y-0.5
+                            hover:border-purple-300
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-cyan-300
+                        "
+                    >
+                        <Bot size={30} />
+
+                        <div>
+                            <h2 className="text-lg font-bold">
+                                Play vs AI
+                            </h2>
+
+                            <p className="mt-1 text-xs text-purple-200">
+                                Challenge the AI at three difficulty levels
+                            </p>
+                        </div>
+                    </Link>
+
                 </div>
             </div>
 
