@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
 import { Button, ErrorState, Panel, Spinner } from '@/components/ui';
-import { RoomStatus } from '@/types/api';
+import { GameStatus, RoomStatus } from '@/types/api';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { toApiError } from '@/lib/api/apiError';
 
@@ -22,11 +22,24 @@ import { RoomChat } from '../components/RoomChat';
 import { RoomSettingsModal } from '../components/RoomSettingsModal';
 import { LeaveRoomDialog } from '../components/LeaveRoomDialog';
 import { PostGamePanel } from '../components/PostGamePanel';
+import { useGame } from '@/features/game/hooks/useGame';
+import { GameResultModal } from '@/features/game/components/GameResultModal';
 
 export function RoomWaitingPage() {
     const { roomId } = useParams<'roomId'>();
 
     const navigate = useNavigate();
+
+
+    const location = useLocation();
+
+    const navigationState = location.state as {
+        justFinishedGameId?: string;
+    } | null;
+
+    const justFinishedGameId =
+        navigationState?.justFinishedGameId;
+
     const { user } = useAuth();
 
     const [settingsOpen, setSettingsOpen] = useState(false);
@@ -36,6 +49,8 @@ export function RoomWaitingPage() {
 
     const startGame = useStartGame(roomId ?? '');
     const leaveRoom = useLeaveRoom(roomId ?? '');
+
+    const completedGameQuery = useGame(justFinishedGameId);
 
     useRoomSubscription(roomId);
 
@@ -276,6 +291,25 @@ export function RoomWaitingPage() {
                 }}
                 onConfirm={() => leaveRoom.mutateAsync()}
             />
+
+
+            {justFinishedGameId &&
+                room.status === RoomStatus.Finished &&
+                completedGameQuery.data?.status === GameStatus.Finished && (
+                    <GameResultModal
+                        open
+                        game={completedGameQuery.data}
+                        room={room}
+                        viewerUserId={user?.id}
+                        onClose={() => {
+                            navigate(`/rooms/${roomId}`, {
+                                replace: true,
+                                state: null,
+                            });
+                        }}
+                    />
+                )}
+
         </div>
     );
 }

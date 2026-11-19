@@ -20,6 +20,7 @@ import { usePlaceMove } from '../hooks/usePlaceMove';
 import { useGameBoardState } from '../hooks/useGameBoardState';
 import { useGameSubscription } from '../hooks/useGameSubscription';
 import { useReturnToRoomAfterGame } from '../hooks/useReturnToRoomAfterGame';
+import { GameResultScreen } from '../components/GameResultScreen';
 
 export function GamePage() {
     const { gameId } = useParams<'gameId'>();
@@ -186,22 +187,38 @@ export function GamePage() {
                     15×15 Gomoku Board
                 </div>
 
+
+
                 <span className="text-sm font-semibold text-slate-300">
-                    {isSpectator
-                        ? 'Spectating'
-                        : isMyTurn
-                            ? 'Your Turn'
-                            : 'Waiting for Opponent'}
+                    {!isActive
+                        ? 'Match Complete'
+                        : isSpectator
+                            ? 'Spectating'
+                            : isMyTurn
+                                ? 'Your Turn'
+                                : 'Waiting for Opponent'}
                 </span>
-            </div>
 
+                </div>
 
-            <div className="grid items-start gap-5 xl:grid-cols-[290px_minmax(0,1fr)_320px]">
-                <aside className="min-w-0 space-y-4">
-                    <GameInfoPanel
+                {/* display results for a finished game */}
+                {game.status === GameStatus.Finished && (
+                    <GameResultScreen
                         game={game}
                         room={room}
+                        viewerUserId={user?.id}
+                        showViewGame={false}
                     />
+                )}
+
+                {/* players, board, history, and chat */}
+                <div className="grid items-start gap-5 xl:grid-cols-[290px_minmax(0,1fr)_320px]">
+                    <aside className="min-w-0 space-y-4">
+                        <GameInfoPanel
+                            game={game}
+                            room={room}
+                        />
+
 
                     <GamePlayersPanel
                         game={game}
@@ -209,7 +226,7 @@ export function GamePage() {
                         viewerUserId={user?.id}
                     />
 
-                    {isPlayer && (
+                    {isPlayer && isActive && (
                         <Panel title="Game Actions">
                             <GameActions
                                 game={game}
