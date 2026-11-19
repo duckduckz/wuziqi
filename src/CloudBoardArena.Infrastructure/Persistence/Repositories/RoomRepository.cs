@@ -141,6 +141,8 @@ public sealed class RoomRepository : IRoomRepository
                 GameId = room.Visibility == RoomVisibility.Public
                 && room.AllowSpectators ? _dbContext.Games
                                             .Where(game => game.RoomId == room.Id)
+                                            .OrderByDescending(game=>game.StartedAt)
+                                            .ThenByDescending(game=>game.Id)
                                             .Select(game => (Guid?)game.Id)
                                             .FirstOrDefault() 
                                         : null

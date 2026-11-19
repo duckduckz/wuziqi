@@ -18,7 +18,12 @@ public interface IGameRepository
         Guid gameId,
         CancellationToken cancellationToken = default);
 
-    Task<Game> GetByRoomIdAsync(
+    Task<Game> GetLatestByRoomIdAsync(
+        Guid roomId,
+        CancellationToken cancellationToken = default
+    );
+
+    Task<Game> GetActiveByRoomIdAsync(
         Guid roomId,
         CancellationToken cancellationToken = default
     );

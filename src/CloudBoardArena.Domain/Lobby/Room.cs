@@ -109,7 +109,7 @@ public sealed class Room
 
     public bool CanJoin()
     {
-        return Status == RoomStatus.Waiting;
+        return Status == RoomStatus.Waiting || Status == RoomStatus.Finished;
     }
 
 
@@ -121,10 +121,10 @@ public sealed class Room
 
     public void MarkPlaying(DateTimeOffset now)
     {
-        if (Status != RoomStatus.Waiting)
+        if (Status != RoomStatus.Waiting && Status != RoomStatus.Finished)
         {
             throw new InvalidOperationException(
-                $"Room cannot start playing because its current status is {Status}.");
+                $"Room cannot start another game from status {Status}.");
         }
 
         if (now < CreatedAt)
@@ -134,8 +134,26 @@ public sealed class Room
                 nameof(now));
         }
 
+        if (StartedAt.HasValue && now < StartedAt.Value)
+        {
+            throw new ArgumentException(
+                "A new game cannot start before the previous one.",
+                nameof(now)
+            );
+        }
+
+        if (FinishedAt.HasValue && now < FinishedAt.Value)
+        {
+            throw new ArgumentException(
+                "Arematch cannot start before the previous game finished.",
+                nameof(now)
+            );
+        }
+
         Status = RoomStatus.Playing;
         StartedAt = now;
+        FinishedAt = null;
+        ClosedAt = null;
     }
 
 
@@ -240,10 +258,10 @@ public sealed class Room
         string passwordHash
     )
     {
-        if (Status != RoomStatus.Waiting)
+        if (Status != RoomStatus.Waiting && Status != RoomStatus.Finished)
         {
             throw new InvalidOperationException(
-                "room settings can only be changed while waiting"
+                "Room settings can only be changed between matches."
             );
         }
 

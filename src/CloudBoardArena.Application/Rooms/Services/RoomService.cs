@@ -79,13 +79,15 @@ public sealed class RoomService : IRoomService
 
         var enrichedItems = items.Select(room =>
         {
-            var count = room.GameId is Guid gameId
-                ? _spectatorCounts.GetSpectatorCount(gameId)
-                : 0;
+            var spectatorCount = 
+                room.Status == RoomStatus.Playing &&
+                room.GameId is Guid gameId
+                    ? _spectatorCounts.GetSpectatorCount(gameId)
+                    : 0;
 
             return room with
             {
-                SpectatorCount = count
+                SpectatorCount = spectatorCount
             };
         }).ToArray();
 
@@ -148,7 +150,7 @@ public sealed class RoomService : IRoomService
         }
 
         var game =
-            await _gameRepository.GetByRoomIdAsync(
+            await _gameRepository.GetLatestByRoomIdAsync(
                 roomId,
                 cancellationToken);
 
@@ -169,7 +171,9 @@ public sealed class RoomService : IRoomService
             room.FinishedAt,
             room.ClosedAt)
         {
-            SpectatorCount = game is null ? 0 : _spectatorCounts.GetSpectatorCount(game.Id)
+            SpectatorCount = room.Status == RoomStatus.Playing && game is not null
+                ? _spectatorCounts.GetSpectatorCount(game.Id)
+                : 0
         };
     }
 
@@ -235,7 +239,7 @@ public sealed class RoomService : IRoomService
 
         // 6. A valid pending invitation grants read access
         // while the private room is still waiting.
-        if (room.Status == RoomStatus.Waiting)
+        if (room.CanJoin())
         {
             var hasInvitation =
                 await _gameInviteRepository
@@ -415,11 +419,11 @@ public sealed class RoomService : IRoomService
                         "Only the room host can edit settings.");
                 }
 
-                if (room.Status != RoomStatus.Waiting)
+                if (room.Status != RoomStatus.Waiting && room.Status != RoomStatus.Finished)
                 {
                     throw AppException.Conflict(
                         ErrorCodes.RoomNotJoinable,
-                        "Room settings are locked after game start.");
+                        "Room settings cannot be changed during a match or after closure.");
                 }
 
                 // no plaintext password.
@@ -445,6 +449,7 @@ public sealed class RoomService : IRoomService
     }
 
     // start the game manually
+
     public async Task<RoomDetailsResult> StartGameAsync(
         Guid roomId,
         CancellationToken cancellationToken = default)
@@ -454,7 +459,7 @@ public sealed class RoomService : IRoomService
         await _unitOfWork.ExecuteInTransactionAsync(
             async ct =>
             {
-                // serialize start, join and leave operations
+                // serialize all starts, joins, and leaves for this room.
                 await _roomRepository.LockRoomAsync(
                     roomId,
                     ct);
@@ -470,20 +475,21 @@ public sealed class RoomService : IRoomService
                         "Room was not found.");
                 }
 
-                // only the room host may start the game
+                // only the current host can start a match.
                 if (room.HostUserId != currentUserId)
                 {
                     throw AppException.Forbidden(
                         ErrorCodes.NotRoomHost,
-                        "Only the room host can start the game.");
+                        "Only the room host can start a game.");
                 }
 
-                // prevent starting an already active or closed room
-                if (room.Status != RoomStatus.Waiting)
+                // new game allowed from Waiting or Finished, but never Playing or Closed.
+                if (room.Status != RoomStatus.Waiting
+                    && room.Status != RoomStatus.Finished)
                 {
                     throw AppException.Conflict(
                         ErrorCodes.RoomNotJoinable,
-                        "This room cannot start a new game.");
+                        "The room is not ready to start a game.");
                 }
 
                 var players =
@@ -491,44 +497,66 @@ public sealed class RoomService : IRoomService
                         roomId,
                         ct);
 
-                // both seats must be occupied
                 if (players.Count != Room.MaxPlayers)
                 {
                     throw AppException.Conflict(
                         ErrorCodes.RoomNotJoinable,
-                        "Two players are required to start the game.");
+                        "Two players are required to start a game.");
                 }
 
-                // verify the host still occupies a seat
                 if (!players.Any(player =>
                         player.UserId == room.HostUserId))
                 {
                     throw AppException.Conflict(
                         ErrorCodes.RoomNotJoinable,
-                        "The host is not an active room player.");
+                        "The room host must occupy a player slot.");
                 }
 
-                // identify the guest
-                var guest = players.Single(player =>
-                    player.UserId != room.HostUserId);
+                var guest = players.Single(
+                    player => player.UserId != room.HostUserId);
 
-                // an existing game must never be started twice
-                var existingGame =
-                    await _gameRepository.GetByRoomIdAsync(
+                // room may have completed games, but must not have a second active game.
+                var activeGame =
+                    await _gameRepository.GetActiveByRoomIdAsync(
                         roomId,
                         ct);
 
-                if (existingGame is not null)
+                if (activeGame is not null)
                 {
                     throw AppException.Conflict(
                         ErrorCodes.RoomNotJoinable,
-                        "A game already exists for this room.");
+                        "A game is already active in this room.");
+                }
+
+                var previousGame =
+                    await _gameRepository.GetLatestByRoomIdAsync(
+                        roomId,
+                        ct);
+
+                // defensive consistency checks.
+                if (room.Status == RoomStatus.Waiting
+                    && previousGame is not null)
+                {
+                    throw AppException.Conflict(
+                        ErrorCodes.ResourceConflict,
+                        "A waiting room unexpectedly has a previous game.");
+                }
+
+                if (room.Status == RoomStatus.Finished
+                    && (
+                        previousGame is null ||
+                        previousGame.Status != GameStatus.Finished
+                    ))
+                {
+                    throw AppException.Conflict(
+                        ErrorCodes.ResourceConflict,
+                        "The previous game has not finished correctly.");
                 }
 
                 var now = _timeProvider.GetUtcNow();
 
-                // host plays black; guest plays white
-                var game = new Game(
+                // every round receives a completely new Game ID.
+                var newGame = new Game(
                     Guid.NewGuid(),
                     roomId,
                     room.HostUserId,
@@ -536,31 +564,33 @@ public sealed class RoomService : IRoomService
                     now);
 
                 await _gameRepository.AddAsync(
-                    game,
+                    newGame,
                     ct);
 
-                // this is the only point where the room starts playing
+                // Waiting -> Playing or Finished -> Playing.
                 room.MarkPlaying(now);
 
-                // save game and room transition atomically
+                // game creation and room transition commit atomically.
                 await _unitOfWork.SaveChangesAsync(ct);
             },
             cancellationToken);
 
-        // return the authoritative state after commit
+        // return the room with its new latest Game ID.
         return await GetRoomAsync(
             roomId,
             cancellationToken);
     }
 
+
     // 5. LEAVE ROOM
+
     public async Task LeaveRoomAsync(
         Guid roomId,
         CancellationToken cancellationToken = default)
     {
         var userId = GetCurrentUserId();
-        GameEndedEventDto gameEndedEvent = null;
 
+        GameEndedEventDto gameEndedEvent = null;
 
         await _unitOfWork.ExecuteInTransactionAsync(
             async ct =>
@@ -573,10 +603,9 @@ public sealed class RoomService : IRoomService
                     roomId,
                     ct);
 
-                var room =
-                    await _roomRepository.GetByIdAsync(
-                        roomId,
-                        ct);
+                var room = await _roomRepository.GetByIdAsync(
+                    roomId,
+                    ct);
 
                 if (room is null)
                 {
@@ -604,27 +633,123 @@ public sealed class RoomService : IRoomService
                 {
                     case RoomStatus.Waiting:
                         {
+                            // preserve existing pre-game behavior leaving as host closes the waiting room.
                             if (room.HostUserId == userId)
                             {
                                 var activePlayers =
-                                    await _roomRepository.GetActivePlayersAsync(
-                                        roomId,
-                                        ct
-                                    );
+                                await _roomRepository.GetActivePlayersAsync(
+                                    roomId,
+                                    ct);
 
                                 foreach (var player in activePlayers)
                                 {
                                     var activeMembership =
-                                        await _roomRepository.GetActivePlayerAsync(
-                                            roomId,
-                                            player.UserId,
-                                            ct
-                                        );
-                                    
+                                    await _roomRepository.GetActivePlayerAsync(
+                                        roomId,
+                                        player.UserId,
+                                        ct);
+
                                     activeMembership?.Leave(now);
                                 }
 
                                 room.Close(now);
+
+                                await _gameInviteRepository
+                                .CancelPendingForRoomAsync(
+                                    roomId,
+                                    now,
+                                    excludeInviteId: null,
+                                    ct: ct);
+                            }
+                            else
+                            {
+                                membership.Leave(now);
+                            }
+
+                            break;
+                        }
+
+                    case RoomStatus.Playing:
+                        {
+                            // leaving during play is a forfeit.
+                            var settlement =
+                            await FinishGameByForfeitAsync(
+                                room,
+                                userId,
+                                now,
+                                ct);
+
+                            var finishedGame =
+                            await _gameRepository.GetLatestByRoomIdAsync(
+                                roomId,
+                                ct);
+
+                            if (finishedGame is null
+                            || finishedGame.Status != GameStatus.Finished
+                            || !finishedGame.Result.HasValue
+                            || !finishedGame.FinishedAt.HasValue)
+                            {
+                                throw new InvalidOperationException(
+                                "The forfeited game is missing its result.");
+                            }
+
+                            gameEndedEvent = new GameEndedEventDto(
+                            finishedGame.Id,
+                            finishedGame.Result.Value,
+                            finishedGame.WinnerUserId,
+                            finishedGame.FinishedAt.Value,
+                            settlement.BlackPlayer,
+                            settlement.WhitePlayer);
+
+                            var remainingPlayers =
+                            await _roomRepository.GetActivePlayersAsync(
+                                roomId,
+                                ct);
+
+                            var remainingPlayer = remainingPlayers
+                            .Single(player => player.UserId != userId);
+
+                            membership.Leave(now);
+
+                            if (room.HostUserId == userId)
+                            {
+                                room.TransferHost(
+                                remainingPlayer.UserId);
+                            }
+
+                            break;
+                        }
+
+                    case RoomStatus.Finished:
+                        {
+                            var activePlayers =
+                            await _roomRepository.GetActivePlayersAsync(
+                                roomId,
+                                ct);
+
+                            var remainingPlayers = activePlayers
+                            .Where(player => player.UserId != userId)
+                            .ToArray();
+
+                            membership.Leave(now);
+
+                            if (remainingPlayers.Length == 0)
+                            {
+                                // nobody in the room close the room.
+                                room.Close(now);
+
+                                await _gameInviteRepository
+                                .CancelPendingForRoomAsync(
+                                    roomId,
+                                    now,
+                                    excludeInviteId: null,
+                                    ct: ct);
+                            }
+                            else if (room.HostUserId == userId)
+                            {
+                                // remaining player owns the room.
+                                room.TransferHost(
+                                    remainingPlayers.Single().UserId);
 
                                 await _gameInviteRepository.CancelPendingForRoomAsync(
                                     roomId,
@@ -632,70 +757,6 @@ public sealed class RoomService : IRoomService
                                     excludeInviteId: null,
                                     ct: ct
                                 );
-                            }
-                            else
-                            {
-                                membership.Leave(now);
-                            }
- 
-
-                            break;
-                        }
-
-                    case RoomStatus.Playing:
-                        {
-                            // leaving an active game counts as a forfeit.
-                            var settlement =
-                                await FinishGameByForfeitAsync(
-                                    room,
-                                    userId,
-                                    now,
-
-                                    ct
-                                );
-
-                            var finishedGame =
-                                await _gameRepository.GetByRoomIdAsync(
-                                    roomId,
-                                    ct
-                                );
-
-                            if (finishedGame is null
-                                || !finishedGame.Result.HasValue
-                                || !finishedGame.FinishedAt.HasValue)
-                            {
-                                throw new InvalidOperationException(
-                                    "forfeited game is missing its finish result"
-                                );
-                            }
-
-                            gameEndedEvent = new GameEndedEventDto(
-                                finishedGame.Id,
-                                finishedGame.Result.Value,
-                                finishedGame.WinnerUserId,
-                                finishedGame.FinishedAt.Value,
-                                settlement.BlackPlayer,
-                                settlement.WhitePlayer
-                            );
-
-                            membership.Leave(now);
-
-                            break;
-                        }
-
-                    case RoomStatus.Finished:
-                        {
-                            var activeCount =
-                                await _roomRepository.GetActivePlayerCountAsync(
-                                    roomId,
-                                    ct);
-
-                            membership.Leave(now);
-
-                            // when the last active player leaves, the room becomes Closed.
-                            if (activeCount == 1)
-                            {
-                                room.Close(now);
                             }
 
                             break;
@@ -705,7 +766,7 @@ public sealed class RoomService : IRoomService
                         {
                             throw AppException.Conflict(
                             ErrorCodes.RoomNotJoinable,
-                            "Cannot leave a room in its current state.");
+                            "Cannot leave this room in its current state.");
                         }
                 }
 
@@ -713,14 +774,15 @@ public sealed class RoomService : IRoomService
             },
             cancellationToken);
 
+        // publish the game result only after the transactionp has successfully committed.
         if (gameEndedEvent is not null)
         {
             await _notifier.GameEndedAsync(
                 gameEndedEvent,
                 CancellationToken.None);
         }
-
     }
+
 
     // 6. FINISH GAME BY FORFEIT
     private async Task<GameSettlementResult> FinishGameByForfeitAsync(
@@ -730,7 +792,7 @@ public sealed class RoomService : IRoomService
         CancellationToken cancellationToken)
     {
         var game =
-            await _gameRepository.GetByRoomIdAsync(
+            await _gameRepository.GetActiveByRoomIdAsync(
                 room.Id,
                 cancellationToken);
 

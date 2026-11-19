@@ -153,4 +153,28 @@ public sealed class GameRepository : IGameRepository
             move,
             cancellationToken);
     }
+
+    public async Task<Game?> GetLatestByRoomIdAsync(
+        Guid roomId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Games
+            .OrderByDescending(game => game.StartedAt)
+            .ThenByDescending(game => game.Id)
+            .FirstOrDefaultAsync(
+                game => game.RoomId == roomId,
+                cancellationToken);
+    }
+
+    public async Task<Game?> GetActiveByRoomIdAsync(
+        Guid roomId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Games
+            .SingleOrDefaultAsync(
+                game =>
+                    game.RoomId == roomId &&
+                    game.Status == GameStatus.Active,
+                cancellationToken);
+    }
 }
