@@ -15,20 +15,33 @@ interface CreateRoomDialogProps {
     onClose: () => void;
 }
 
-export function CreateRoomDialog({open,onClose,
+export function CreateRoomDialog({
+    open,
+    onClose,
 }: CreateRoomDialogProps) {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { user } = useAuth();
 
     const [name, setName] = useState('');
-    const [visibility, setVisibility] = useState<RoomVisibility>(RoomVisibility.Public);
-    const [allowSpectators, setAllowSpectators] = useState(true);
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState<string | null>(null);
+
+    const [visibility, setVisibility] =
+        useState<RoomVisibility>(
+            RoomVisibility.Public
+        );
+
+    const [allowSpectators, setAllowSpectators] =
+        useState(true);
+
+    const [password, setPassword] =
+        useState('');
+
+    const [error, setError] =
+        useState<string | null>(null);
 
     const createRoom = useMutation({
-        mutationFn: (request: CreateRoomRequest) => lobbyApi.createRoom(request),
+        mutationFn: (request: CreateRoomRequest) =>
+            lobbyApi.createRoom(request),
 
         onSuccess: async (room) => {
             await queryClient.invalidateQueries({
@@ -37,38 +50,52 @@ export function CreateRoomDialog({open,onClose,
 
             if (user) {
                 await queryClient.invalidateQueries({
-                    queryKey: queryKeys.players.profile(user.id),
+                    queryKey: queryKeys.players.profile(
+                        user.id
+                    ),
                 });
             }
 
             setName('');
             setPassword('');
             setError(null);
+
             onClose();
 
             navigate(`/rooms/${room.id}`);
         },
     });
 
-    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    function handleSubmit(
+        event: SubmitEvent<HTMLFormElement>
+    ): void {
         event.preventDefault();
-
         setError(null);
 
         const normalizedName = name.trim();
 
-        if (!normalizedName || normalizedName.length > 100) {
-            setError('Room name must contain 1–100 characters.');
+        if (
+            !normalizedName ||
+            normalizedName.length > 100
+        ) {
+            setError(
+                'Room name must contain 1–100 characters.'
+            );
+
             return;
         }
 
         if (
             visibility === RoomVisibility.Private &&
-            (password.length < 8 || password.length > 128)
+            (
+                password.length < 8 ||
+                password.length > 128
+            )
         ) {
             setError(
                 'Private room password must contain 8–128 characters.'
             );
+
             return;
         }
 
@@ -76,6 +103,7 @@ export function CreateRoomDialog({open,onClose,
             name: normalizedName,
             visibility,
             allowSpectators,
+
             password:
                 visibility === RoomVisibility.Private
                     ? password
@@ -103,7 +131,7 @@ export function CreateRoomDialog({open,onClose,
                 <div className="space-y-2">
                     <label
                         htmlFor="create-room-name"
-                        className="block text-sm font-semibold text-white"
+                        className="ink-lobby__form-label block"
                     >
                         Room name
                     </label>
@@ -111,26 +139,20 @@ export function CreateRoomDialog({open,onClose,
                     <input
                         id="create-room-name"
                         value={name}
-                        onChange={(event) =>
-                            setName(event.target.value)
-                        }
+                        onChange={(event) => {
+                            setName(event.target.value);
+                        }}
                         maxLength={100}
                         required
                         placeholder="My Gomoku Room"
-                        className="
-                            min-h-11 w-full rounded-xl
-                            border border-cyan-400/30
-                            bg-slate-950/70 px-4
-                            text-white outline-none
-                            focus:border-cyan-300
-                        "
+                        className="ink-lobby__form-field"
                     />
                 </div>
 
                 <div className="space-y-2">
                     <label
                         htmlFor="room-visibility"
-                        className="block text-sm font-semibold text-white"
+                        className="ink-lobby__form-label block"
                     >
                         Visibility
                     </label>
@@ -138,16 +160,14 @@ export function CreateRoomDialog({open,onClose,
                     <select
                         id="room-visibility"
                         value={visibility}
-                        onChange={(event) =>
+                        onChange={(event) => {
                             setVisibility(
-                                Number(event.target.value) as RoomVisibility
-                            )
-                        }
-                        className="
-                            min-h-11 w-full rounded-xl
-                            border border-cyan-400/30
-                            bg-slate-950/70 px-4 text-white
-                        "
+                                Number(
+                                    event.target.value
+                                ) as RoomVisibility
+                            );
+                        }}
+                        className="ink-lobby__form-field"
                     >
                         <option value={RoomVisibility.Public}>
                             Public
@@ -163,7 +183,7 @@ export function CreateRoomDialog({open,onClose,
                     <div className="space-y-2">
                         <label
                             htmlFor="create-room-password"
-                            className="block text-sm font-semibold text-white"
+                            className="ink-lobby__form-label block"
                         >
                             Room password
                         </label>
@@ -172,29 +192,32 @@ export function CreateRoomDialog({open,onClose,
                             id="create-room-password"
                             type="password"
                             value={password}
-                            onChange={(event) =>
-                                setPassword(event.target.value)
-                            }
+                            onChange={(event) => {
+                                setPassword(event.target.value);
+                            }}
                             minLength={8}
                             maxLength={128}
                             autoComplete="new-password"
-                            className="
-                                min-h-11 w-full rounded-xl
-                                border border-cyan-400/30
-                                bg-slate-950/70 px-4 text-white
-                            "
+                            className="ink-lobby__form-field"
                         />
                     </div>
                 )}
 
-                <label className="flex items-center gap-3 text-sm text-white">
+                <label
+                    className="
+                        flex items-center gap-3
+                        text-sm text-ink-panel-text
+                    "
+                >
                     <input
                         type="checkbox"
                         checked={allowSpectators}
-                        onChange={(event) =>
-                            setAllowSpectators(event.target.checked)
-                        }
-                        className="h-4 w-4 accent-cyan-400"
+                        onChange={(event) => {
+                            setAllowSpectators(
+                                event.target.checked
+                            );
+                        }}
+                        className="ink-checkbox"
                     />
 
                     Allow spectators
@@ -203,13 +226,19 @@ export function CreateRoomDialog({open,onClose,
                 {error && (
                     <p
                         role="alert"
-                        className="text-sm text-rose-300"
+                        className="text-sm text-ink-red"
                     >
                         {error}
                     </p>
                 )}
 
-                <div className="flex justify-end gap-3">
+                <div
+                    className="
+                        flex justify-end gap-3
+                        border-t border-ink-panel-border
+                        pt-4
+                    "
+                >
                     <Button
                         variant="outline"
                         disabled={createRoom.isPending}

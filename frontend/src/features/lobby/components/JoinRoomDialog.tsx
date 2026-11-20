@@ -22,8 +22,11 @@ export function JoinRoomDialog({
     const queryClient = useQueryClient();
     const { user } = useAuth();
 
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState<string | null>(null);
+    const [password, setPassword] =
+        useState('');
+
+    const [error, setError] =
+        useState<string | null>(null);
 
     const joinRoom = useMutation({
         mutationFn: (input: {
@@ -41,7 +44,9 @@ export function JoinRoomDialog({
 
             if (user) {
                 await queryClient.invalidateQueries({
-                    queryKey: queryKeys.players.profile(user.id),
+                    queryKey: queryKeys.players.profile(
+                        user.id
+                    ),
                 });
             }
 
@@ -53,7 +58,9 @@ export function JoinRoomDialog({
         },
     });
 
-    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    function handleSubmit(
+        event: SubmitEvent<HTMLFormElement>
+    ): void {
         event.preventDefault();
 
         if (!room) {
@@ -64,6 +71,7 @@ export function JoinRoomDialog({
 
         void joinRoom.mutateAsync({
             roomId: room.roomId,
+
             password: room.hasPassword
                 ? password
                 : undefined,
@@ -89,7 +97,7 @@ export function JoinRoomDialog({
                 onSubmit={handleSubmit}
                 className="space-y-5"
             >
-                <p className="text-sm text-slate-300">
+                <p className="text-sm text-ink-panel-muted">
                     {room?.playerCount ?? 0}/
                     {room?.maxPlayers ?? 2} players
                 </p>
@@ -98,7 +106,7 @@ export function JoinRoomDialog({
                     <div className="space-y-2">
                         <label
                             htmlFor="join-room-password"
-                            className="block text-sm font-semibold text-white"
+                            className="ink-lobby__form-label block"
                         >
                             Room password
                         </label>
@@ -108,15 +116,13 @@ export function JoinRoomDialog({
                             type="password"
                             autoComplete="off"
                             value={password}
-                            onChange={(event) =>
-                                setPassword(event.target.value)
-                            }
+                            onChange={(event) => {
+                                setPassword(
+                                    event.target.value
+                                );
+                            }}
                             required
-                            className="
-                                min-h-11 w-full rounded-xl
-                                border border-cyan-400/30
-                                bg-slate-950/70 px-4 text-white
-                            "
+                            className="ink-lobby__form-field"
                         />
                     </div>
                 )}
@@ -124,13 +130,19 @@ export function JoinRoomDialog({
                 {error && (
                     <p
                         role="alert"
-                        className="text-sm text-rose-300"
+                        className="text-sm text-ink-red"
                     >
                         {error}
                     </p>
                 )}
 
-                <div className="flex justify-end gap-3">
+                <div
+                    className="
+                        flex justify-end gap-3
+                        border-t border-ink-panel-border
+                        pt-4
+                    "
+                >
                     <Button
                         variant="outline"
                         disabled={joinRoom.isPending}
