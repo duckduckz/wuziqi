@@ -1,5 +1,12 @@
-import { CirclePlay, House, Trophy, UsersRound } from "lucide-react";
-import { NavLink } from "react-router";
+import {
+    CirclePlay,
+    House,
+    Trophy,
+    UsersRound,
+} from 'lucide-react';
+
+import { NavLink } from 'react-router';
+
 import { cn } from '@/lib/utils/cn';
 
 interface MainNavigationProps {
@@ -19,14 +26,11 @@ const navigationItems = [
         to: '/play',
         icon: CirclePlay,
     },
-
-
     {
         label: 'Friends',
         to: '/friends',
         icon: UsersRound,
     },
-
     {
         label: 'Leaderboard',
         to: '/leaderboard',
@@ -43,8 +47,11 @@ export function MainNavigation({
         <nav
             aria-label={label}
             className={cn(
+                'ink-main-nav',
                 'flex gap-2',
-                vertical ? 'flex-col' : 'items-center'
+                vertical
+                    ? 'ink-main-nav--vertical flex-col'
+                    : 'items-center'
             )}
         >
             {navigationItems.map((item) => {
@@ -56,31 +63,32 @@ export function MainNavigation({
                         to={item.to}
                         end
                         onClick={onNavigate}
-                        className={({ isActive }) => 
+                        className={({ isActive }) =>
                             cn(
+                                'ink-nav-link',
                                 'inline-flex min-h-10 items-center',
                                 'gap-2 rounded-full px-4',
                                 'text-sm font-semibold',
                                 'transition-colors',
                                 'focus-visible:outline-2',
                                 'focus-visible:outline-cyan-300',
-
                                 isActive
                                     ? 'border border-cyan-400/70 bg-cyan-500/20 text-cyan-200'
                                     : 'text-slate-300 hover:bg-white/10 hover:text-white',
-
-                                vertical && 'w-full'                                
-                                            )
-                                        }
+                                vertical && 'w-full'
+                            )
+                        }
                     >
-                        <Icon size={19} aria-hidden="true" />
+                        <Icon
+                            size={19}
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                        />
 
                         <span>{item.label}</span>
-
                     </NavLink>
                 );
             })}
-
         </nav>
     );
 }
