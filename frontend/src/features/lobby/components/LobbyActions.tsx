@@ -17,14 +17,15 @@ export function LobbyActions({
         <div className="space-y-4">
             <div
                 className="
+                    ink-ui
                     grid grid-cols-1 gap-4
                     md:grid-cols-2
                 "
+                data-ink-theme="light"
             >
                 <InkActionBanner
                     kind="create-room"
                     title="Create Room"
-                    description="Start a multiplayer match"
                     disabled={hasActiveRoom}
                     onClick={onCreateRoom}
                 />
@@ -32,7 +33,6 @@ export function LobbyActions({
                 <InkActionBanner
                     kind="play-ai"
                     title="Play vs AI"
-                    description="Practice against the computer"
                     to="/play"
                 />
             </div>

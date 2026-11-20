@@ -9,7 +9,7 @@ type ActionBannerKind =
 interface InkActionBannerProps {
     kind: ActionBannerKind;
     title: string;
-    description: string;
+    description?: string;
     to?: string;
     onClick?: () => void;
     disabled?: boolean;
@@ -27,7 +27,6 @@ const bannerImages: Record<ActionBannerKind, string> = {
 export function InkActionBanner({
     kind,
     title,
-    description,
     to,
     onClick,
     disabled = false,
@@ -51,10 +50,6 @@ export function InkActionBanner({
                 <span className="ink-action-banner__title">
                     {title}
                 </span>
-
-                <span className="ink-action-banner__description">
-                    {description}
-                </span>
             </span>
         </>
     );
@@ -75,7 +70,7 @@ export function InkActionBanner({
     return (
         <button
             type="button"
-            disabled={disabled || (!onClick && !to)}
+            disabled={disabled || (!to && !onClick)}
             onClick={onClick}
             data-kind={kind}
             className={classes}
