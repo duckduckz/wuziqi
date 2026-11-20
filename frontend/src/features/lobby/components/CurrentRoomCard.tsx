@@ -1,7 +1,7 @@
-
 import { useState } from 'react';
 
 import {
+    ArrowRight,
     DoorOpen,
     LogOut,
     Users,
@@ -15,6 +15,7 @@ import {
 } from '@/types/api';
 
 import {
+    Badge,
     Button,
     Modal,
 } from '@/components/ui';
@@ -90,117 +91,76 @@ export function CurrentRoomCard({
 
     return (
         <>
-            <article
-                className="
-                    flex h-full min-h-[112px]
-                    flex-wrap items-center
-                    justify-between gap-3
-                    rounded-2xl border
-                    border-cyan-400/55
-                    bg-gradient-to-br
-                    from-[#153b65]
-                    via-[#102d50]
-                    to-[#0b1b38]
-                    p-4 text-white
-                    shadow-lg shadow-black/30
-                "
-            >
-                <div
-                    className="
-                        flex min-w-0 flex-1
-                        items-center gap-3
-                    "
-                >
-                    <span
-                        className="
-                            flex h-12 w-12 shrink-0
-                            items-center justify-center
-                            rounded-xl border
-                            border-cyan-300/35
-                            bg-cyan-400/15
-                            text-cyan-200
-                        "
-                    >
-                        <DoorOpen
-                            size={27}
-                            aria-hidden="true"
-                        />
-                    </span>
+            <article className="ink-lobby__current-room">
+                <div className="flex min-w-0 items-center gap-3">
+                    <DoorOpen
+                        size={22}
+                        className="shrink-0 text-ink-jade"
+                        aria-hidden="true"
+                    />
 
                     <div className="min-w-0">
-                        <h2
-                            className="
-                                text-sm font-bold
-                                text-white
-                            "
-                        >
-                            Current Room
-                        </h2>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs text-ink-panel-muted">
+                                Current Room
+                            </span>
+
+                            {room && (
+                                <Badge
+                                    tone={
+                                        room.status === RoomStatus.Playing
+                                            ? 'danger'
+                                            : 'success'
+                                    }
+                                >
+                                    {getRoomStatusLabel(room.status)}
+                                </Badge>
+                            )}
+                        </div>
 
                         <p
                             title={room?.name}
-                            className="
-                                mt-1 truncate
-                                text-xs font-semibold
-                                text-cyan-100
-                            "
+                            className="ink-lobby__current-room-name truncate"
                         >
                             {room?.name ?? 'Loading room...'}
                         </p>
-
-                        {room && (
-                            <p
-                                className="
-                                    mt-1 flex items-center
-                                    gap-1 text-xs
-                                    text-slate-300
-                                "
-                            >
-                                <Users
-                                    size={13}
-                                    aria-hidden="true"
-                                    className="shrink-0"
-                                />
-
-                                <span className="truncate">
-                                    {room.playerCount}/{room.maxPlayers}
-                                    {' · '}
-                                    {getRoomStatusLabel(room.status)}
-                                </span>
-                            </p>
-                        )}
                     </div>
+
+                    {room && (
+                        <span
+                            className="
+                                ink-lobby__current-room-meta
+                                hidden items-center gap-1
+                                sm:inline-flex
+                            "
+                        >
+                            <Users
+                                size={14}
+                                aria-hidden="true"
+                            />
+
+                            {room.playerCount}/{room.maxPlayers}
+                        </span>
+                    )}
                 </div>
 
-                <div
-                    className="
-                        flex shrink-0
-                        items-center gap-2
-                    "
-                >
+                <div className="flex flex-wrap items-center gap-2">
                     <Link
                         to={returnUrl}
-                        className="
-                            inline-flex min-h-9
-                            items-center justify-center
-                            whitespace-nowrap rounded-lg
-                            bg-cyan-400 px-3
-                            text-xs font-bold
-                            text-slate-950
-                            transition-colors
-                            hover:bg-cyan-300
-                            focus-visible:outline-2
-                            focus-visible:outline-offset-2
-                            focus-visible:outline-cyan-300
-                        "
+                        className="ink-lobby__current-room-link gap-2"
                     >
                         {isGameActive
                             ? 'Return to Game'
                             : 'Return to Room'}
+
+                        <ArrowRight
+                            size={15}
+                            aria-hidden="true"
+                        />
                     </Link>
 
                     <Button
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
                         disabled={isLeaving}
                         isLoading={isLeaving}
@@ -208,12 +168,7 @@ export function CurrentRoomCard({
                             setError(null);
                             setConfirmOpen(true);
                         }}
-                        className="
-                            border-rose-400/45
-                            text-rose-200
-                            hover:border-rose-300
-                            hover:bg-rose-500/10
-                        "
+                        className="text-ink-red"
                     >
                         <LogOut
                             size={15}
@@ -244,7 +199,7 @@ export function CurrentRoomCard({
                     {error && (
                         <p
                             role="alert"
-                            className="text-sm text-rose-300"
+                            className="text-sm text-ink-red"
                         >
                             {error}
                         </p>
