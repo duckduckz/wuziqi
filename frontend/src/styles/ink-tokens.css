@@ -1,0 +1,266 @@
+/* 1. base design tokens  */
+
+:root {
+    /* base color palette */
+    --ink-paper: #F6F2EE;
+    --ink-black: #252A2B;
+    --ink-muted-color: #746F69;
+    --ink-border-color: #B2A69A;
+    --ink-jade: #345459;
+    --ink-seal-red: #A34038;
+    --ink-sage: #B8CBB8;
+    --ink-night: #1C292F;
+
+    /* supporting colors */
+    --ink-paper-light: #FAF7F3;
+    --ink-paper-dark: #EAE3DA;
+    --ink-white: #FFFFFF;
+    --ink-soft-green: #DCE7DB;
+    --ink-soft-red: #F1DDD8;
+    --ink-soft-gold: #F0D7A5;
+
+    /* font families */
+    --ink-font-body:
+        "Segoe UI",
+        "Noto Sans",
+        "Microsoft YaHei",
+        Arial,
+        sans-serif;
+
+    --ink-font-heading:
+        Georgia,
+        "Palatino Linotype",
+        "Songti SC",
+        "Noto Serif CJK SC",
+        serif;
+
+    /* font sizes */
+    --ink-font-size-caption: 0.75rem;
+    --ink-font-size-label: 0.875rem;
+    --ink-font-size-body: 1rem;
+    --ink-font-size-section: 1.5rem;
+    --ink-font-size-page: clamp(2rem, 2.6vw, 2.75rem);
+
+    /* font weights */
+    --ink-weight-normal: 400;
+    --ink-weight-medium: 500;
+    --ink-weight-semibold: 600;
+    --ink-weight-bold: 700;
+
+    /* line heights */
+    --ink-line-height-body: 1.5;
+    --ink-line-height-heading: 1.2;
+
+    /* layout */
+    --ink-page-max-width: 100rem;
+    --ink-header-height: 4.75rem;
+
+    --ink-page-inline-padding:
+        clamp(1rem, 2.5vw, 2.5rem);
+
+    --ink-section-gap: 1.5rem;
+
+    --ink-panel-padding:
+        clamp(1.25rem, 1.8vw, 1.75rem);
+
+    /* component dimensions */
+    --ink-control-height: 2.75rem;
+    --ink-table-row-height: 3rem;
+    --ink-banner-height: 6.25rem;
+
+    /* borders */
+    --ink-border-width: 1px;
+
+    /* border radii */
+    --ink-radius-sm: 0.25rem;
+    --ink-radius-input: 0.375rem;
+    --ink-radius-button: 0.375rem;
+    --ink-radius-panel: 0.5rem;
+    --ink-radius-dialog: 0.75rem;
+
+    /* shadows */
+    --ink-shadow-panel:
+        0 2px 8px rgba(37, 42, 43, 0.07);
+
+    --ink-shadow-board:
+        0 12px 32px rgba(37, 42, 43, 0.22);
+
+    --ink-shadow-floating:
+        0 8px 24px rgba(37, 42, 43, 0.16);
+
+    --ink-shadow-modal:
+        0 24px 70px rgba(20, 25, 27, 0.30);
+
+    /* motion */
+    --ink-duration-fast: 140ms;
+    --ink-duration-normal: 180ms;
+    --ink-duration-slow: 260ms;
+
+    --ink-easing:
+        cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* opacity */
+    --ink-opacity-disabled: 0.5;
+    --ink-opacity-decoration: 0.7;
+
+    /* z-index */
+    --ink-z-background: 0;
+    --ink-z-decoration: 1;
+    --ink-z-content: 2;
+    --ink-z-dropdown: 50;
+    --ink-z-modal: 70;
+    --ink-z-toast: 90;
+}
+
+
+/* 2. light ink theme */
+
+:root,
+[data-ink-theme="light"] {
+    /* page */
+    --ink-page-bg: var(--ink-paper);
+    --ink-page-fg: var(--ink-black);
+    --ink-page-muted: var(--ink-muted-color);
+
+    /* header */
+    --ink-header-bg: rgba(246, 242, 238, 0.96);
+    --ink-header-fg: var(--ink-black);
+    --ink-header-border: rgba(120, 109, 98, 0.30);
+
+    /* panels */
+    --ink-panel-bg: rgba(250, 247, 243, 0.90);
+    --ink-panel-bg-strong: var(--ink-paper-light);
+    --ink-panel-fg: var(--ink-black);
+    --ink-panel-muted: var(--ink-muted-color);
+
+    /* borders and dividers */
+    --ink-border: var(--ink-border-color);
+    --ink-border-strong: #88796B;
+    --ink-panel-border: rgba(120, 109, 98, 0.42);
+    --ink-divider: rgba(135, 124, 113, 0.40);
+
+    /* inputs */
+    --ink-input-bg: rgba(255, 255, 255, 0.55);
+    --ink-input-fg: var(--ink-black);
+    --ink-input-border: rgba(120, 109, 98, 0.50);
+
+    /* primary actions */
+    --ink-accent-bg: var(--ink-jade);
+    --ink-accent-fg: var(--ink-paper);
+
+    /* semantic status colors */
+    --ink-success-bg: var(--ink-soft-green);
+    --ink-success-fg: var(--ink-black);
+
+    --ink-warning-bg: var(--ink-soft-gold);
+    --ink-warning-fg: var(--ink-black);
+
+    --ink-danger-bg: var(--ink-seal-red);
+    --ink-danger-fg: var(--ink-white);
+
+    /* Interactive states */
+    --ink-focus-ring: var(--ink-jade);
+    --ink-hover-overlay: rgba(52, 84, 89, 0.06);
+
+    /* Modal backdrop */
+    --ink-overlay: rgba(28, 41, 47, 0.52);
+}
+
+
+/* 3. dark ink theme */
+
+[data-ink-theme="dark"] {
+    /* page */
+    --ink-page-bg: var(--ink-night);
+    --ink-page-fg: var(--ink-paper);
+    --ink-page-muted: #D3D5D2;
+
+    /* header */
+    --ink-header-bg: rgba(28, 41, 47, 0.95);
+    --ink-header-fg: var(--ink-paper);
+    --ink-header-border: rgba(246, 242, 238, 0.20);
+
+    /* panels stayn light. */
+    --ink-panel-bg: rgba(250, 247, 243, 0.94);
+    --ink-panel-bg-strong: var(--ink-paper-light);
+    --ink-panel-fg: var(--ink-black);
+    --ink-panel-muted: var(--ink-muted-color);
+
+    /* borders and dividers */
+    --ink-border: rgba(246, 242, 238, 0.30);
+    --ink-border-strong: rgba(246, 242, 238, 0.55);
+    --ink-panel-border: rgba(120, 109, 98, 0.42);
+    --ink-divider: rgba(135, 124, 113, 0.40);
+
+    /* inputs inside light panels */
+    --ink-input-bg: rgba(255, 255, 255, 0.60);
+    --ink-input-fg: var(--ink-black);
+    --ink-input-border: rgba(120, 109, 98, 0.50);
+
+    /* primary actions on dark backgrounds */
+    --ink-accent-bg: var(--ink-sage);
+    --ink-accent-fg: var(--ink-black);
+
+    /* semantic status colors */
+    --ink-success-bg: var(--ink-soft-green);
+    --ink-success-fg: var(--ink-black);
+
+    --ink-warning-bg: var(--ink-soft-gold);
+    --ink-warning-fg: var(--ink-black);
+
+    --ink-danger-bg: var(--ink-seal-red);
+    --ink-danger-fg: var(--ink-white);
+
+    /* interactive states */
+    --ink-focus-ring: #D0DDCD;
+    --ink-hover-overlay: rgba(246, 242, 238, 0.08);
+
+    /* modal backdrop */
+    --ink-overlay: rgba(7, 13, 17, 0.72);
+}
+
+
+/* 4. tailwind CSS integration */
+
+@theme inline {
+    /* primitive colors */
+    --color-ink-paper: var(--ink-paper);
+    --color-ink-black: var(--ink-black);
+    --color-ink-jade: var(--ink-jade);
+    --color-ink-red: var(--ink-seal-red);
+    --color-ink-sage: var(--ink-sage);
+    --color-ink-night: var(--ink-night);
+
+    /* semantic colors */
+    --color-ink-page: var(--ink-page-bg);
+    --color-ink-text: var(--ink-page-fg);
+    --color-ink-muted: var(--ink-page-muted);
+
+    --color-ink-panel: var(--ink-panel-bg);
+    --color-ink-panel-text: var(--ink-panel-fg);
+    --color-ink-panel-muted: var(--ink-panel-muted);
+
+    --color-ink-border: var(--ink-border);
+    --color-ink-panel-border: var(--ink-panel-border);
+
+    --color-ink-accent: var(--ink-accent-bg);
+    --color-ink-accent-text: var(--ink-accent-fg);
+
+    --color-ink-success: var(--ink-success-bg);
+    --color-ink-warning: var(--ink-warning-bg);
+    --color-ink-danger: var(--ink-danger-bg);
+    --color-ink-focus: var(--ink-focus-ring);
+
+    /* fonts */
+    --font-ink-body: var(--ink-font-body);
+    --font-ink-heading: var(--ink-font-heading);
+
+    /* border radii */
+    --radius-ink-panel: var(--ink-radius-panel);
+    --radius-ink-button: var(--ink-radius-button);
+    --radius-ink-dialog: var(--ink-radius-dialog);
+
+    /* shadows */
+    --shadow-ink-panel: var(--ink-shadow-panel);
+    --shadow-ink-board: var(--ink-shadow-board);
+}

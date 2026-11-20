@@ -2,16 +2,25 @@
 @import "./tokens.css";
 @import "./components.css";
 @import "./animations.css";
+@import "./ink-tokens.css";
 
 
 /* basic styling */
 :root {
-    font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family:
+        Inter,
+        system-ui,
+        -apple-system,
+        "Segoe UI",
+        sans-serif;
+
     color: var(--arena-text);
-    background:var(--arena-bg-deep);
+    background: var(--arena-bg-deep);
     color-scheme: dark;
+
     font-synthesis: none;
     text-rendering: optimizeLegibility;
+
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
@@ -31,7 +40,10 @@ body {
     min-height: 100vh;
 }
 
-button, input, textarea, select {
+button,
+input,
+textarea,
+select {
     font: inherit;
 }
 
