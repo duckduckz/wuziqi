@@ -1281,3 +1281,279 @@
         font-size: 0.63rem;
     }
 }
+
+/* ==================================================
+   Phase 5 — Frameless Ink Lobby Sections
+
+   Game Rooms and Players use an editorial,
+   borderless parchment layout.
+   ================================================== */
+
+
+/* 1. Shared editorial section */
+
+.ink-ui.ink-lobby .ink-lobby__editorial-section {
+    position: relative;
+
+    min-width: 0;
+    min-height: 0;
+
+    margin: 0;
+    padding: 10px 14px 18px;
+
+    border: none;
+    border-radius: 0;
+
+    box-shadow: none;
+
+    color: var(--ink-black);
+}
+
+
+/* 2. Light paper wash, without a card border */
+
+.ink-ui.ink-lobby .ink-lobby__room-section {
+    background: linear-gradient(180deg,
+            rgba(250, 247, 243, 0.46) 0%,
+            rgba(250, 247, 243, 0.22) 100%);
+}
+
+
+/* 3. Game Rooms heading */
+
+.ink-lobby__section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.ink-lobby__section-title {
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+    margin: 0;
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-heading);
+    font-size: clamp(1.45rem, 2vw, 1.85rem);
+    font-weight: 600;
+    line-height: 1.2;
+
+    white-space: nowrap;
+}
+
+
+/* Short ink-brush line beside the heading */
+
+.ink-lobby__section-title::after {
+    display: block;
+
+    width: 105px;
+    height: 3px;
+
+    background: linear-gradient(90deg,
+            rgba(55, 62, 59, 0.78),
+            rgba(55, 62, 59, 0.05));
+
+    clip-path: polygon(0 38%,
+            18% 5%,
+            55% 15%,
+            83% 40%,
+            100% 80%,
+            60% 100%,
+            15% 75%);
+
+    content: "";
+}
+
+
+/* 4. Remove the solid table header block */
+
+.ink-lobby__room-section .ink-lobby__table thead {
+    background: transparent;
+
+    border-top: 1px solid rgba(125, 113, 99, 0.40);
+
+    border-bottom: 1px solid rgba(125, 113, 99, 0.40);
+}
+
+.ink-lobby__room-section .ink-lobby__table th {
+    padding-top: 12px;
+    padding-bottom: 12px;
+
+    color: #6F6A64;
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+
+/* 5. Room rows: only fine ink dividers */
+
+.ink-lobby__room-section .ink-lobby__table td {
+    padding-top: 14px;
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid rgba(145, 130, 114, 0.27);
+}
+
+.ink-lobby__room-section .ink-lobby__table tbody tr:hover {
+    background: rgba(52, 84, 89, 0.045);
+}
+
+
+/* 6. Footer with a soft divider */
+
+.ink-lobby__room-section .ink-lobby__table-scroll+div {
+    border-color: rgba(145, 130, 114, 0.25);
+}
+
+
+/* 7. Players section without a card background */
+
+.ink-ui.ink-lobby .ink-lobby__players-section {
+    padding-top: 11px;
+
+    padding-right: 4px;
+    padding-bottom: 16px;
+    padding-left: 15px;
+
+    background: linear-gradient(180deg,
+            rgba(250, 247, 243, 0.42),
+            rgba(250, 247, 243, 0.12));
+}
+
+
+/* 8. Tab labels */
+
+.ink-ui.ink-lobby .ink-lobby__players-section .ink-tablist {
+    gap: 12px;
+
+    border-bottom: 1px solid rgba(145, 130, 114, 0.32);
+}
+
+.ink-ui.ink-lobby .ink-lobby__players-section .ink-tab {
+    padding: 10px 4px;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+
+    font-family: var(--ink-font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+
+/* 9. Players and friends as a clean list */
+
+.ink-lobby__players-section .ink-lobby__player-row {
+    min-height: 52px;
+
+    padding: 10px 0;
+
+    border-bottom: 1px solid rgba(145, 130, 114, 0.27);
+}
+
+.ink-lobby__players-section .ink-lobby__player-row:last-child {
+    border-bottom: none;
+}
+
+.ink-lobby__players-section .ink-lobby__player-row:hover {
+    background: rgba(52, 84, 89, 0.035);
+}
+
+
+/* 10. Empty state: remove oversized circular icon */
+
+.ink-lobby__players-section .ink-empty-state {
+    min-height: 0;
+
+    align-items: flex-start;
+
+    padding: 28px 4px;
+
+    text-align: left;
+}
+
+.ink-lobby__players-section .ink-empty-state> :first-child {
+    display: none;
+}
+
+.ink-lobby__players-section .ink-empty-state h3 {
+    color: #4F5C55;
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.ink-lobby__players-section .ink-empty-state p {
+    margin-top: 5px;
+
+    color: var(--ink-muted-color);
+    font-size: 0.8rem;
+}
+
+
+/* 11. Empty room list also stays compact */
+
+.ink-lobby__room-section .ink-empty-state {
+    min-height: 0;
+
+    align-items: flex-start;
+
+    padding: 24px 4px;
+
+    text-align: left;
+}
+
+.ink-lobby__room-section .ink-empty-state> :first-child {
+    display: none;
+}
+
+
+/* 12. Chat: only a softly divided message area */
+
+.ink-lobby__players-section .ink-lobby__chat-list {
+    border: 0;
+
+    border-top: 1px solid var(--ink-divider);
+    border-bottom: 1px solid var(--ink-divider);
+
+    border-radius: 0;
+
+    background: rgba(250, 247, 243, 0.22);
+}
+
+
+/* 13. Responsive layout */
+
+@media (max-width: 1279px) {
+    .ink-ui.ink-lobby .ink-lobby__players-section {
+        padding: 16px 14px;
+
+        border-top: 1px solid rgba(145, 130, 114, 0.28);
+    }
+}
+
+@media (max-width: 640px) {
+    .ink-ui.ink-lobby .ink-lobby__editorial-section {
+        padding: 10px 2px 16px;
+    }
+
+    .ink-lobby__section-title::after {
+        width: 48px;
+    }
+
+    .ink-lobby__section-heading {
+        gap: 10px;
+    }
+}

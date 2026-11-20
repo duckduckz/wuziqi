@@ -3,7 +3,7 @@ import { RefreshCw } from 'lucide-react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { Button, ErrorState, Panel } from '@/components/ui';
+import { Button, ErrorState } from '@/components/ui';
 
 import {
     RoomStatus,
@@ -248,14 +248,13 @@ export function LobbyPage() {
                     className="min-w-0 scroll-mt-28"
                     aria-label="Game Rooms"
                 >
-                    <Panel
-                        title="Game Rooms"
-                        tone="strong"
-                        className="
-                            ink-lobby__panel
-                            flex min-h-[520px] flex-col
-                        "
-                        action={
+
+                    <div className="ink-lobby__editorial-section ink-lobby__room-section">
+                        <div className="ink-lobby__section-heading">
+                            <h2 className="ink-lobby__section-title">
+                                Game Rooms
+                            </h2>
+
                             <button
                                 type="button"
                                 className="ink-lobby__text-action"
@@ -271,9 +270,9 @@ export function LobbyPage() {
 
                                 Refresh
                             </button>
-                        }
-                    >
-                        <div className="flex flex-1 flex-col gap-5">
+                        </div>
+
+                        <div className="flex flex-col gap-5">
                             {/* Search and server filters */}
                             <div
                                 className="
@@ -303,7 +302,7 @@ export function LobbyPage() {
                                 <div
                                     role="status"
                                     className="
-                                        flex min-h-56 flex-1
+                                        flex min-h-24 flex-1
                                         items-center justify-center
                                         text-sm text-ink-panel-muted
                                     "
@@ -357,7 +356,7 @@ export function LobbyPage() {
                                     <div
                                         className={
                                             visibleRooms.length === 0
-                                                ? 'flex min-h-56 flex-1 items-center justify-center'
+                                                ? 'flex min-h-24 flex-1 items-center justify-center'
                                                 : 'flex-1'
                                         }
                                     >
@@ -453,7 +452,7 @@ export function LobbyPage() {
                                 </>
                             )}
                         </div>
-                    </Panel>
+                    </div>
                 </section>
 
                 {/* Players / Friends / Lobby Chat */}

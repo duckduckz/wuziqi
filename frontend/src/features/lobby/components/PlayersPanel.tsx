@@ -1,6 +1,10 @@
 import { useState } from 'react';
 
-import { Panel, Tabs, type TabItem } from '@/components/ui';
+import {
+    Tabs,
+    type TabItem,
+} from '@/components/ui';
+
 import { OnlinePlayersTab } from './OnlinePlayersTab';
 import { FriendsTab } from './FriendsTab';
 import { LobbyChatTab } from './LobbyChatTab';
@@ -30,10 +34,11 @@ export function PlayersPanel() {
     ];
 
     return (
-        <Panel
+        <section
+            aria-label="Lobby player sections"
             className="
-                ink-lobby__panel
-                ink-lobby__side-panel
+                ink-lobby__editorial-section
+                ink-lobby__players-section
                 min-w-0
             "
         >
@@ -45,6 +50,6 @@ export function PlayersPanel() {
                 }}
                 ariaLabel="Lobby player sections"
             />
-        </Panel>
+        </section>
     );
 }
