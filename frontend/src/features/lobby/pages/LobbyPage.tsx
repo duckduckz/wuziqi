@@ -175,7 +175,7 @@ export function LobbyPage() {
                     "
                 >
                     <h1 className="ink-lobby__heading">
-                        Game Lobby
+                        Lobby
                     </h1>
 
 
