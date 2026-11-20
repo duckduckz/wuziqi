@@ -1,0 +1,538 @@
+.ink-lobby {
+    color: var(--ink-black);
+    font-family: var(--ink-font-body);
+}
+
+.ink-lobby__heading {
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-size: var(--ink-font-size-page);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.ink-lobby__subtitle {
+    color: var(--ink-muted-color);
+    font-family: var(--ink-font-heading);
+    font-size: clamp(0.95rem, 1.25vw, 1.125rem);
+}
+
+.ink-lobby__online-badge {
+    border: 1px solid var(--ink-seal-red);
+    border-radius: 5px;
+    background: rgba(250, 247, 243, 0.68);
+    color: var(--ink-seal-red);
+
+    font-family: var(--ink-font-heading);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.ink-lobby__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+}
+
+@media (min-width: 1280px) {
+    .ink-lobby__layout {
+        grid-template-columns:
+            minmax(0, 1fr) minmax(330px, 380px);
+    }
+}
+
+/* Traditional Parchment Panels */
+
+.ink-ui.ink-lobby .ink-lobby__panel {
+    position: relative;
+    isolation: isolate;
+
+    border: 1px solid rgba(137, 121, 105, 0.58);
+    border-radius: 4px;
+
+    background: rgba(250, 247, 243, 0.78);
+    color: var(--ink-black);
+
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+
+.ink-lobby .ink-lobby__panel::before {
+    position: absolute;
+    inset: 5px;
+    z-index: -1;
+
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C);
+
+    background-size:
+        16px 1px,
+        1px 16px,
+        16px 1px,
+        1px 16px,
+        16px 1px,
+        1px 16px,
+        16px 1px,
+        1px 16px;
+
+    background-position:
+        left top,
+        left top,
+        right top,
+        right top,
+        left bottom,
+        left bottom,
+        right bottom,
+        right bottom;
+
+    background-repeat: no-repeat;
+    content: "";
+}
+
+.ink-lobby__panel-title {
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-size: clamp(1.4rem, 1.8vw, 1.8rem);
+    font-weight: 600;
+}
+
+.ink-lobby__title-line {
+    display: inline-block;
+    width: 90px;
+    height: 2px;
+    margin-left: 10px;
+
+    background: linear-gradient(90deg,
+            rgba(37, 42, 43, 0.8),
+            rgba(37, 42, 43, 0));
+
+    vertical-align: middle;
+}
+
+/* Lobby-specific Panel heading */
+
+.ink-lobby .ink-lobby__panel .ink-panel__title {
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-size: clamp(1.4rem, 1.8vw, 1.8rem);
+    font-weight: 600;
+}
+
+/* Keep the decorative corner marks above the background. */
+
+.ink-lobby .ink-lobby__panel::before {
+    z-index: 0;
+}
+
+/* Current Room — Compact Parchment Strip */
+
+.ink-lobby__current-room {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 14px;
+    padding: 12px 18px;
+
+    border: 1px solid var(--ink-panel-border);
+    border-radius: 5px;
+
+    background: rgba(250, 247, 243, 0.78);
+    color: var(--ink-black);
+}
+
+.ink-lobby__current-room-name {
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.ink-lobby__current-room-meta {
+    color: var(--ink-muted-color);
+    font-size: 0.8rem;
+}
+
+.ink-lobby__current-room-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 36px;
+    padding: 6px 12px;
+
+    border: 1px solid var(--ink-jade);
+    border-radius: 4px;
+
+    color: var(--ink-jade);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.ink-lobby__current-room-link:hover {
+    background: rgba(52, 84, 89, 0.08);
+}
+
+/* Search and Filter Controls */
+
+.ink-lobby .ink-lobby__search,
+.ink-lobby .ink-lobby__select {
+    min-height: 40px;
+
+    border: 1px solid rgba(137, 121, 105, 0.58);
+    border-radius: 7px;
+
+    background: rgba(250, 247, 243, 0.60);
+    color: var(--ink-black);
+
+    box-shadow: none;
+}
+
+.ink-lobby .ink-lobby__search::placeholder {
+    color: var(--ink-muted-color);
+}
+
+.ink-lobby .ink-lobby__search:focus-visible,
+.ink-lobby .ink-lobby__select:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 1px;
+}
+
+.ink-lobby__text-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 4px 0;
+
+    border: 0;
+    background: transparent;
+
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-size: 0.9rem;
+
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.ink-lobby__text-action:hover {
+    color: var(--ink-seal-red);
+}
+
+.ink-lobby__text-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* HTML Room Table */
+
+.ink-lobby__table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ink-lobby__table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+
+    color: var(--ink-black);
+    font-size: 0.875rem;
+}
+
+.ink-lobby__table thead {
+    background: rgba(190, 178, 163, 0.23);
+}
+
+.ink-lobby__table th {
+    padding: 11px 12px;
+
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-weight: 600;
+    text-align: left;
+}
+
+.ink-lobby__table td {
+    padding: 10px 12px;
+
+    border-bottom: 1px solid rgba(145, 130, 114, 0.27);
+
+    vertical-align: middle;
+}
+
+.ink-lobby__table tbody tr {
+    transition:
+        background-color var(--ink-duration-fast) ease;
+}
+
+.ink-lobby__table tbody tr:hover {
+    background: rgba(52, 84, 89, 0.045);
+}
+
+.ink-lobby__room-name {
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-weight: 600;
+}
+
+.ink-lobby__room-host {
+    color: var(--ink-muted-color);
+    font-size: 0.75rem;
+}
+
+.ink-lobby__room-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 32px;
+    gap: 4px;
+    padding: 4px 7px;
+
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+
+    color: var(--ink-jade);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ink-lobby__room-action:hover {
+    background: rgba(52, 84, 89, 0.10);
+}
+
+.ink-lobby__room-action:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 2px;
+}
+
+.ink-lobby__room-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.ink-lobby__room-unavailable {
+    color: var(--ink-muted-color);
+    font-size: 0.75rem;
+}
+
+/* Players, Friends and Chat */
+
+.ink-lobby__side-panel {
+    min-height: 480px;
+}
+
+.ink-lobby .ink-lobby__side-panel .ink-tablist {
+    gap: 6px;
+    border-bottom: 1px solid var(--ink-divider);
+}
+
+.ink-lobby .ink-lobby__side-panel .ink-tab {
+    padding-inline: 5px;
+
+    font-family: var(--ink-font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ink-lobby__player-row {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+    min-height: 58px;
+    padding: 9px 0;
+
+    border-bottom: 1px solid var(--ink-divider);
+}
+
+.ink-lobby__player-row:last-child {
+    border-bottom: none;
+}
+
+.ink-lobby__player-name {
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.ink-lobby__player-name:hover {
+    color: var(--ink-seal-red);
+}
+
+.ink-lobby__player-presence {
+    color: var(--ink-muted-color);
+    font-size: 0.75rem;
+}
+
+.ink-lobby__player-action {
+    flex-shrink: 0;
+
+    border: 0;
+    background: transparent;
+    color: var(--ink-seal-red);
+
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ink-lobby__player-action:hover {
+    color: #802F2A;
+}
+
+.ink-lobby__player-action:disabled {
+    opacity: 0.5;
+}
+
+.ink-lobby__chat-list {
+    height: 340px;
+    overflow-y: auto;
+
+    border: 1px solid var(--ink-divider);
+    border-radius: 6px;
+
+    background: rgba(250, 247, 243, 0.32);
+    padding: 12px;
+}
+
+.ink-lobby__chat-message {
+    max-width: 92%;
+    padding: 9px 11px;
+    border: 1px solid var(--ink-divider);
+    border-radius: 6px;
+
+    background: rgba(250, 247, 243, 0.66);
+}
+
+.ink-lobby__chat-message--own {
+    border-color: rgba(52, 84, 89, 0.30);
+    background: rgba(220, 231, 219, 0.65);
+}
+
+.ink-lobby__chat-input {
+    min-height: 44px;
+
+    border: 1px solid var(--ink-input-border);
+    border-radius: 6px;
+
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--ink-black);
+}
+
+.ink-lobby__chat-input::placeholder {
+    color: var(--ink-muted-color);
+}
+
+.ink-lobby__chat-input:focus {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 1px;
+}
+
+/* Lobby Dialog Form Elements */
+
+.ink-lobby .ink-dialog input:not([type="checkbox"]),
+.ink-lobby .ink-dialog select {
+    color-scheme: light;
+}
+
+.ink-lobby__form-field {
+    width: 100%;
+    min-height: 44px;
+
+    border: 1px solid var(--ink-input-border);
+    border-radius: 6px;
+
+    background: var(--ink-input-bg);
+    color: var(--ink-black);
+
+    padding: 9px 12px;
+}
+
+.ink-lobby__form-field:focus {
+    border-color: var(--ink-jade);
+    outline: 2px solid rgba(52, 84, 89, 0.3);
+    outline-offset: 1px;
+}
+
+.ink-lobby__form-label {
+    color: var(--ink-black);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* Keep the Current Room Leave action in seal red. */
+
+.ink-lobby .ink-lobby__current-room .ink-button[data-variant="ghost"] {
+    color: var(--ink-seal-red);
+}
+
+/* Give the Game Rooms and Players panels enough spacing. */
+
+.ink-ui.ink-lobby .ink-lobby__panel {
+    padding: clamp(20px, 2vw, 28px);
+}
+
+/* Improve keyboard navigation for scrollable tables. */
+
+.ink-lobby__table-scroll:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 3px;
+}
+
+/* Keep the tab labels readable at medium widths. */
+
+@media (min-width: 768px) and (max-width: 1279px) {
+    .ink-lobby__side-panel {
+        min-height: 360px;
+    }
+}
+
+/* Reduce decoration on small screens without
+   changing the page's ink background. */
+
+@media (max-width: 640px) {
+    .ink-lobby__current-room {
+        align-items: flex-start;
+    }
+
+    .ink-lobby__title-line {
+        width: 48px;
+    }
+}
+/* Responsive */
+
+@media (max-width: 767px) {
+    .ink-lobby__side-panel {
+        min-height: 360px;
+    }
+
+    .ink-lobby__table {
+        min-width: 780px;
+    }
+
+    .ink-lobby__panel-title {
+        font-size: 1.45rem;
+    }
+}
+
