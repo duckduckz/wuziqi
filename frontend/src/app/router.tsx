@@ -19,6 +19,8 @@ import { AiSetupPage } from '@/features/ai/pages/AiSetupPage';
 import { AiGamePage } from '@/features/ai/pages/AiGamePage';
 import { FriendsPage } from '@/features/social/pages/FriendsPage';
 
+import { InkComponentsPreview } from '@/features/design-preview/InkComponentsPreview';
+
 export function AppRouter() {
     return (
         <Routes>
@@ -56,6 +58,13 @@ export function AppRouter() {
             path="/design-preview"
             element={<DesignSystemPreview />}
         />
+
+        {import.meta.env.DEV && (
+            <Route
+                path="/ink-preview"
+                element={<InkComponentsPreview />}
+            />
+        )}
 
         {/* Public pages with the shared navigation */}
         <Route element={<AppLayout />}>
