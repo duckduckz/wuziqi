@@ -185,27 +185,32 @@ export function LobbyPage() {
                 </p>
             </header>
 
-            <LobbyActions
-                hasActiveRoom={!canEnterNewRoom}
-                onCreateRoom={() => {
-                    setCreateOpen(true);
-                }}
-                currentRoomCard={
-                    currentRoom.roomId ? (
-                        <CurrentRoomCard
-                            room={currentRoom.room}
-                            roomId={currentRoom.roomId}
-                            isPlaying={
-                                currentRoom.profile?.isPlaying ?? false
-                            }
-                            isLeaving={leaveRoom.isPending}
-                            onLeave={(roomId) =>
-                                leaveRoom.mutateAsync(roomId)
-                            }
-                        />
-                    ) : null
-                }
-            />
+            <div
+                className="ink-ui"
+                data-ink-theme="light"
+            >
+                <LobbyActions
+                    hasActiveRoom={!canEnterNewRoom}
+                    onCreateRoom={() => {
+                        setCreateOpen(true);
+                    }}
+                    currentRoomCard={
+                        currentRoom.roomId ? (
+                            <CurrentRoomCard
+                                room={currentRoom.room}
+                                roomId={currentRoom.roomId}
+                                isPlaying={
+                                    currentRoom.profile?.isPlaying ?? false
+                                }
+                                isLeaving={leaveRoom.isPending}
+                                onLeave={(roomId) =>
+                                    leaveRoom.mutateAsync(roomId)
+                                }
+                            />
+                        ) : null
+                    }
+                />
+            </div>
 
             {/* Current player activity errors */}
             {currentRoom.profileQuery.isError && (
