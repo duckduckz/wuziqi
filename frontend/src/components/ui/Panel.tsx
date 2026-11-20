@@ -1,4 +1,3 @@
-
 import type { HTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '@/lib/utils/cn';
@@ -22,11 +21,11 @@ export function Panel({
     return (
         <section
             className={cn(
-                'arena-glass-panel p-4 sm:p-5',
+                'arena-glass-panel ink-panel p-4 sm:p-5',
                 tone === 'strong' &&
-                'arena-glass-panel--strong',
+                    'arena-glass-panel--strong ink-panel--strong',
                 tone === 'glow' &&
-                'arena-glass-panel--glow',
+                    'arena-glass-panel--glow ink-panel--accent',
                 className
             )}
             {...props}
@@ -34,7 +33,12 @@ export function Panel({
             {(title || action) && (
                 <div className="mb-4 flex items-center justify-between gap-3">
                     {title && (
-                        <h2 className="text-lg font-bold text-white">
+                        <h2
+                            className="
+                                ink-panel__title
+                                text-lg font-bold text-white
+                            "
+                        >
                             {title}
                         </h2>
                     )}
