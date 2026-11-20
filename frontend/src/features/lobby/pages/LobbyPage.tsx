@@ -178,20 +178,10 @@ export function LobbyPage() {
                         Game Lobby
                     </h1>
 
-                    <span
-                        className="
-                            ink-lobby__online-badge
-                            px-2 py-1 text-sm
-                        "
-                    >
-                        Online Gomoku
-                    </span>
+
                 </div>
 
-                <p className="ink-lobby__subtitle">
-                    Create a room, join another player,
-                    or chat with the community.
-                </p>
+
             </header>
 
             {/* ======================================
