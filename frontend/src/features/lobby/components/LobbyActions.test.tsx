@@ -1,3 +1,4 @@
+
 import {
     describe,
     expect,
@@ -17,7 +18,7 @@ import { MemoryRouter } from 'react-router';
 import { LobbyActions } from './LobbyActions';
 
 describe('LobbyActions', () => {
-    it('shows two actions when no current room exists', () => {
+    it('shows two banners when there is no current room', () => {
         render(
             <MemoryRouter>
                 <LobbyActions
@@ -27,31 +28,33 @@ describe('LobbyActions', () => {
             </MemoryRouter>
         );
 
+        const actions = screen.getByRole('region', {
+            name: 'Lobby actions',
+        });
+
+        expect(actions).toHaveAttribute(
+            'data-has-current-room',
+            'false'
+        );
+
         expect(
             screen.getByRole('button', {
-                name: /Create Room/i,
+                name: 'Create Room',
             })
-        ).toBeInTheDocument();
+        ).toBeEnabled();
 
         expect(
             screen.getByRole('link', {
-                name: /Play vs AI/i,
+                name: 'Play vs AI',
             })
-        ).toHaveAttribute(
-            'href',
-            '/play'
-        );
+        ).toHaveAttribute('href', '/play');
 
         expect(
             screen.queryByText('Current Room')
         ).not.toBeInTheDocument();
-
-        expect(
-            screen.queryByText('Browse Rooms')
-        ).not.toBeInTheDocument();
     });
 
-    it('opens the create room dialog through callback', async () => {
+    it('opens Create Room using the existing callback', async () => {
         const user = userEvent.setup();
         const onCreateRoom = vi.fn();
 
@@ -66,39 +69,61 @@ describe('LobbyActions', () => {
 
         await user.click(
             screen.getByRole('button', {
-                name: /Create Room/i,
+                name: 'Create Room',
             })
         );
 
         expect(onCreateRoom).toHaveBeenCalledOnce();
     });
 
-    it('shows the current room as the third card', () => {
+    it('uses the three-banner layout when a current room exists', () => {
         render(
             <MemoryRouter>
                 <LobbyActions
                     hasActiveRoom
                     onCreateRoom={vi.fn()}
                     currentRoomCard={
-                        <div>Current Room: Test Room</div>
+                        <article
+                            className="
+                                ink-action-banner
+                                ink-action-banner--current
+                            "
+                        >
+                            Current Room
+                        </article>
                     }
                 />
             </MemoryRouter>
         );
 
+        const actions = screen.getByRole('region', {
+            name: 'Lobby actions',
+        });
+
+        expect(actions).toHaveAttribute(
+            'data-has-current-room',
+            'true'
+        );
+
         expect(
-            screen.getByText('Current Room: Test Room')
+            actions.querySelectorAll(
+                ':scope > .ink-action-banner'
+            )
+        ).toHaveLength(3);
+
+        expect(
+            screen.getByText('Current Room')
         ).toBeInTheDocument();
 
         expect(
             screen.getByRole('button', {
-                name: /Create Room/i,
+                name: 'Create Room',
             })
         ).toBeDisabled();
 
         expect(
             screen.getByRole('link', {
-                name: /Play vs AI/i,
+                name: 'Play vs AI',
             })
         ).toBeInTheDocument();
     });

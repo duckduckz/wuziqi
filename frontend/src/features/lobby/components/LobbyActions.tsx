@@ -13,35 +13,28 @@ export function LobbyActions({
     onCreateRoom,
     currentRoomCard,
 }: LobbyActionsProps) {
+    const hasCurrentRoom = Boolean(currentRoomCard);
+
     return (
-        <div className="space-y-4">
-            <div
-                className="
-                    ink-ui
-                    grid grid-cols-1 gap-4
-                    md:grid-cols-2
-                "
-                data-ink-theme="light"
-            >
-                <InkActionBanner
-                    kind="create-room"
-                    title="Create Room"
-                    disabled={hasActiveRoom}
-                    onClick={onCreateRoom}
-                />
+        <section
+            aria-label="Lobby actions"
+            className="ink-lobby__action-row"
+            data-has-current-room={hasCurrentRoom}
+        >
+            <InkActionBanner
+                kind="create-room"
+                title="Create Room"
+                disabled={hasActiveRoom}
+                onClick={onCreateRoom}
+            />
 
-                <InkActionBanner
-                    kind="play-ai"
-                    title="Play vs AI"
-                    to="/play"
-                />
-            </div>
+            <InkActionBanner
+                kind="play-ai"
+                title="Play vs AI"
+                to="/play"
+            />
 
-            {currentRoomCard && (
-                <div className="min-w-0">
-                    {currentRoomCard}
-                </div>
-            )}
-        </div>
+            {hasCurrentRoom && currentRoomCard}
+        </section>
     );
 }

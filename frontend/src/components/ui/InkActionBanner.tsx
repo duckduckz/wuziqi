@@ -43,6 +43,7 @@ export function InkActionBanner({
                 src={bannerImages[kind]}
                 alt=""
                 aria-hidden="true"
+                draggable={false}
                 className="ink-action-banner__art"
             />
 
@@ -70,7 +71,10 @@ export function InkActionBanner({
     return (
         <button
             type="button"
-            disabled={disabled || (!to && !onClick)}
+            disabled={
+                disabled ||
+                (!to && !onClick)
+            }
             onClick={onClick}
             data-kind={kind}
             className={classes}
