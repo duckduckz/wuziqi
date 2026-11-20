@@ -32,6 +32,7 @@ export function NotificationIndicator() {
                 isError ? 'Unable to load notification count' : 'Notifications'
             }
             className="
+                ink-header__indicator
                 relative inline-flex h-10 w-10
                 shrink-0 items-center justify-center
                 rounded-xl border border-white/10
@@ -47,6 +48,7 @@ export function NotificationIndicator() {
                 <span
                     aria-hidden="true"
                     className="
+                        ink-header__count
                         absolute -top-2 -right-2
                         flex min-h-5 min-w-5 items-center
                         justify-center rounded-full
