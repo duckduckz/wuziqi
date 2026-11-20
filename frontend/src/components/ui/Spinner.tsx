@@ -18,17 +18,26 @@ export function Spinner({
     label = 'Loading',
     className,
 }: SpinnerProps) {
-  return (
-    <span role="status" className={cn('inline-flex items-center justify-center',className)}>
-      <LoaderCircle
-        aria-hidden="true"
-        className={cn(
-            'animate-spin text-arena-cyan',
-            sizes[size]
-        )}
-      />
+    return (
+        <span
+            role="status"
+            className={cn(
+                'inline-flex items-center justify-center',
+                className
+            )}
+        >
+            <LoaderCircle
+                aria-hidden="true"
+                className={cn(
+                    'ink-spinner',
+                    'animate-spin text-arena-cyan',
+                    sizes[size]
+                )}
+            />
 
-      <span className="sr-only">{label}</span>
-    </span>
-  );
+            <span className="sr-only">
+                {label}
+            </span>
+        </span>
+    );
 }

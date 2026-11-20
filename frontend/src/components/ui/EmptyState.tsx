@@ -13,8 +13,20 @@ export function EmptyState({
     action,
 }: EmptyStateProps) {
     return (
-        <div className="flex flex-col items-center justify-center px-5 py-10 text-center">
-            <div className="mb-4 rounded-full border border-cyan-400/20 bg-cyan-400/10 p-4">
+        <div
+            className="
+                ink-empty-state
+                flex flex-col items-center
+                justify-center px-5 py-10 text-center
+            "
+        >
+            <div
+                className="
+                    mb-4 rounded-full
+                    border border-cyan-400/20
+                    bg-cyan-400/10 p-4
+                "
+            >
                 <Inbox
                     size={30}
                     className="text-arena-cyan"
