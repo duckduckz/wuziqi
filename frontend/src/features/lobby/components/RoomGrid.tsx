@@ -1,5 +1,7 @@
 import type { RoomListItem } from '@/types/api';
+
 import { EmptyState } from '@/components/ui/EmptyState';
+
 import { RoomCard } from './RoomCard';
 
 interface RoomGridProps {
@@ -34,21 +36,43 @@ export function RoomGrid({
 
     return (
         <div
-            className="
-                grid grid-cols-1 gap-4
-                sm:grid-cols-2 xl:grid-cols-3
-            "
+            role="region"
+            aria-label="Game rooms table"
+            tabIndex={0}
+            className="ink-lobby__table-scroll"
         >
-            {rooms.map((room) => (
-                <RoomCard
-                    key={room.roomId}
-                    room={room}
-                    currentRoomId={currentRoomId}
-                    hasActiveRoom={hasActiveRoom}
-                    isJoining={joiningRoomId === room.roomId}
-                    onJoin={onJoin}
-                />
-            ))}
+            <table className="ink-lobby__table">
+                <thead>
+                    <tr>
+                        <th scope="col">Room</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Visibility</th>
+                        <th scope="col">Players</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Created</th>
+                        <th scope="col">
+                            <span className="sr-only">
+                                Actions
+                            </span>
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {rooms.map((room) => (
+                        <RoomCard
+                            key={room.roomId}
+                            room={room}
+                            currentRoomId={currentRoomId}
+                            hasActiveRoom={hasActiveRoom}
+                            isJoining={
+                                joiningRoomId === room.roomId
+                            }
+                            onJoin={onJoin}
+                        />
+                    ))}
+                </tbody>
+            </table>
         </div>
     );
 }

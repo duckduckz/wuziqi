@@ -1,18 +1,24 @@
-import { RoomStatus, RoomVisibility } from '@/types/api';
+import {
+    RoomStatus,
+    RoomVisibility,
+} from '@/types/api';
 
 interface RoomFiltersProps {
     status: RoomStatus | undefined;
     visibility: RoomVisibility | undefined;
-    onStatusChange: (status: RoomStatus | undefined) => void;
-    onVisibilityChange: (visibility: RoomVisibility | undefined) => void;
+
+    onStatusChange: (
+        status: RoomStatus | undefined
+    ) => void;
+
+    onVisibilityChange: (
+        visibility: RoomVisibility | undefined
+    ) => void;
 }
 
 const selectClass = `
-    min-h-10 rounded-xl
-    border border-cyan-400/25
-    bg-[#102448] px-3 text-sm
-    text-white outline-none
-    focus:border-cyan-300
+    ink-lobby__select
+    min-h-10 px-3 text-sm
 `;
 
 export function RoomFilters({
@@ -22,7 +28,7 @@ export function RoomFilters({
     onVisibilityChange,
 }: RoomFiltersProps) {
     return (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-3">
             <select
                 aria-label="Filter room status"
                 className={selectClass}
@@ -38,15 +44,19 @@ export function RoomFilters({
                 }}
             >
                 <option value="">All Statuses</option>
+
                 <option value={RoomStatus.Waiting}>
                     Waiting
                 </option>
+
                 <option value={RoomStatus.Playing}>
                     Playing
                 </option>
+
                 <option value={RoomStatus.Finished}>
-                    Waiting for next Match
+                    Between Matches
                 </option>
+
                 <option value={RoomStatus.Closed}>
                     Closed
                 </option>
@@ -67,9 +77,11 @@ export function RoomFilters({
                 }}
             >
                 <option value="">All Visibility</option>
+
                 <option value={RoomVisibility.Public}>
                     Public
                 </option>
+
                 <option value={RoomVisibility.Private}>
                     Private
                 </option>

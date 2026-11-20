@@ -37,13 +37,17 @@ function renderRoomCard(
 ) {
     render(
         <MemoryRouter>
-            <RoomCard
-                room={room}
-                currentRoomId={currentRoomId}
-                hasActiveRoom={hasActiveRoom}
-                isJoining={false}
-                onJoin={onJoin}
-            />
+            <table>
+                <tbody>
+                    <RoomCard
+                        room={room}
+                        currentRoomId={currentRoomId}
+                        hasActiveRoom={hasActiveRoom}
+                        isJoining={false}
+                        onJoin={onJoin}
+                    />
+                </tbody>
+            </table>
         </MemoryRouter>
     );
 
