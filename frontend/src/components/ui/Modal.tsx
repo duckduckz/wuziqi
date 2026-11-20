@@ -28,7 +28,6 @@ export function Modal({
     const titleId = useId();
     const descriptionId = useId();
 
-    // Synchronize the native dialog with React state.
     useEffect(() => {
         const dialog = dialogRef.current;
 
@@ -51,7 +50,6 @@ export function Modal({
         };
     }, [open]);
 
-  // close the modal when clicking its backdrop.
     function handleBackdropClick(
         event: MouseEvent<HTMLDialogElement>
     ) {
@@ -68,24 +66,37 @@ export function Modal({
             ref={dialogRef}
             className={
                 size === 'wide'
-                    ? 'arena-dialog arena-dialog--wide'
-                    : 'arena-dialog'
+                    ? 'arena-dialog arena-dialog--wide ink-dialog'
+                    : 'arena-dialog ink-dialog'
             }
             aria-labelledby={titleId}
-            aria-describedby={description ? descriptionId : undefined}
+            aria-describedby={
+                description ? descriptionId : undefined
+            }
             onClose={onClose}
             onClick={handleBackdropClick}
         >
             <div className="p-5 sm:p-6">
-                {/* modal header */}
                 <div className="mb-5 flex items-start justify-between gap-3">
                     <div>
-                        <h2 id={titleId} className="text-xl font-bold text-white">
+                        <h2
+                            id={titleId}
+                            className="
+                                ink-dialog__title
+                                text-xl font-bold text-white
+                            "
+                        >
                             {title}
                         </h2>
 
                         {description && (
-                            <p id={descriptionId} className="mt-2 text-sm text-slate-400">
+                            <p
+                                id={descriptionId}
+                                className="
+                                    ink-dialog__description
+                                    mt-2 text-sm text-slate-400
+                                "
+                            >
                                 {description}
                             </p>
                         )}
@@ -95,16 +106,24 @@ export function Modal({
                         autoFocus
                         icon={<X size={20} />}
                         label="Close dialog"
-                        onClick={() => dialogRef.current?.close()}
+                        onClick={() =>
+                            dialogRef.current?.close()
+                        }
                     />
                 </div>
 
-                {/* Modal content */}
-                <div>{children}</div>
+                <div>
+                    {children}
+                </div>
 
-                {/* Optional footer */}
                 {footer && (
-                    <div className="mt-6 flex justify-end gap-3 border-t border-white/10 pt-4">
+                    <div
+                        className="
+                            ink-dialog__footer
+                            mt-6 flex justify-end gap-3
+                            border-t border-white/10 pt-4
+                        "
+                    >
                         {footer}
                     </div>
                 )}
