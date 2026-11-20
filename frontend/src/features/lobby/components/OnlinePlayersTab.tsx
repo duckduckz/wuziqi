@@ -40,7 +40,9 @@ export function OnlinePlayersTab() {
     const queryClient = useQueryClient();
 
     const [page, setPage] = useState(1);
-    const [friendsOnly, setFriendsOnly] = useState(false);
+
+    const [friendsOnly, setFriendsOnly] =
+        useState(false);
 
     const [requestingId, setRequestingId] =
         useState<string | null>(null);
@@ -93,41 +95,71 @@ export function OnlinePlayersTab() {
 
     return (
         <div className="space-y-4">
-            <label
+            <div
                 className="
-                    flex items-center justify-between
-                    gap-3 text-sm text-slate-200
+                    flex flex-wrap items-center
+                    justify-between gap-3
+                    text-sm
                 "
             >
-                <span>Friends only</span>
+                <span className="inline-flex items-center gap-2">
+                    <span
+                        aria-hidden="true"
+                        className="
+                            h-2.5 w-2.5 rounded-full
+                            bg-[#5B9D72]
+                        "
+                    />
 
-                <input
-                    type="checkbox"
-                    checked={friendsOnly}
-                    onChange={(event) => {
-                        setFriendsOnly(event.target.checked);
-                        setPage(1);
-                    }}
-                    className="h-4 w-4 accent-cyan-400"
-                />
-            </label>
+                    <span className="text-ink-panel-text">
+                        Online (
+                        {onlineQuery.data?.totalCount ?? 0}
+                        )
+                    </span>
+                </span>
+
+                <label
+                    className="
+                        inline-flex items-center
+                        gap-2 text-xs
+                        text-ink-panel-text
+                    "
+                >
+                    <input
+                        type="checkbox"
+                        checked={friendsOnly}
+                        onChange={(event) => {
+                            setFriendsOnly(event.target.checked);
+                            setPage(1);
+                        }}
+                        className="ink-checkbox"
+                    />
+
+                    Friends only
+                </label>
+            </div>
 
             {feedback && (
                 <p
                     role="status"
-                    className="text-xs text-cyan-200"
+                    className="text-xs text-ink-jade"
                 >
                     {feedback}
                 </p>
             )}
 
             {onlineQuery.isPending ? (
-                <p role="status" className="text-sm text-slate-400">
+                <p
+                    role="status"
+                    className="text-sm text-ink-panel-muted"
+                >
                     Loading online players...
                 </p>
             ) : onlineQuery.isError ? (
                 <ErrorState
-                    message={toApiError(onlineQuery.error).message}
+                    message={toApiError(
+                        onlineQuery.error
+                    ).message}
                     onRetry={() => {
                         void onlineQuery.refetch();
                     }}
@@ -142,15 +174,11 @@ export function OnlinePlayersTab() {
                     }
                 />
             ) : (
-                <ul className="space-y-3">
+                <ul>
                     {players.map((player) => (
                         <li
                             key={player.userId}
-                            className="
-                                flex items-center gap-3
-                                rounded-xl border border-white/10
-                                bg-slate-900/40 p-2
-                            "
+                            className="ink-lobby__player-row"
                         >
                             <Avatar
                                 name={player.displayName}
@@ -166,24 +194,23 @@ export function OnlinePlayersTab() {
                                 <Link
                                     to={`/players/${player.userId}`}
                                     className="
-                                        block truncate text-sm
-                                        font-semibold text-white
-                                        hover:text-cyan-300
+                                        ink-lobby__player-name
+                                        block truncate
                                     "
                                 >
                                     {player.displayName}
                                 </Link>
 
-                                <p className="text-xs text-slate-400">
+                                <p className="ink-lobby__player-presence">
                                     {getPresenceText(
                                         player.presenceStatus
                                     )}
                                 </p>
                             </div>
 
-                            <Button
-                                variant="outline"
-                                size="sm"
+                            <button
+                                type="button"
+                                className="ink-lobby__player-action"
                                 disabled={
                                     friendRequest.isPending ||
                                     requestingId === player.userId
@@ -193,7 +220,7 @@ export function OnlinePlayersTab() {
                                 }}
                             >
                                 Add
-                            </Button>
+                            </button>
                         </li>
                     ))}
                 </ul>
@@ -203,7 +230,8 @@ export function OnlinePlayersTab() {
                 <div
                     className="
                         flex items-center justify-between
-                        gap-2 border-t border-white/10 pt-3
+                        gap-3 border-t
+                        border-ink-panel-border pt-3
                     "
                 >
                     <Button
@@ -213,16 +241,16 @@ export function OnlinePlayersTab() {
                             page <= 1 ||
                             onlineQuery.isFetching
                         }
-                        onClick={() =>
+                        onClick={() => {
                             setPage((previous) =>
                                 Math.max(1, previous - 1)
-                            )
-                        }
+                            );
+                        }}
                     >
                         Previous
                     </Button>
 
-                    <span className="text-xs text-slate-300">
+                    <span className="text-xs text-ink-panel-muted">
                         {page} / {totalPages}
                     </span>
 
@@ -233,11 +261,11 @@ export function OnlinePlayersTab() {
                             page >= totalPages ||
                             onlineQuery.isFetching
                         }
-                        onClick={() =>
+                        onClick={() => {
                             setPage((previous) =>
                                 previous + 1
-                            )
-                        }
+                            );
+                        }}
                     >
                         Next
                     </Button>

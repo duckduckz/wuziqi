@@ -14,7 +14,7 @@ export function PlayersPanel() {
     const items: TabItem[] = [
         {
             id: 'online',
-            label: 'Online',
+            label: 'Players',
             content: <OnlinePlayersTab />,
         },
         {
@@ -31,16 +31,18 @@ export function PlayersPanel() {
 
     return (
         <Panel
-            title="Players"
-            tone="glow"
-            className="min-w-0"
+            className="
+                ink-lobby__panel
+                ink-lobby__side-panel
+                min-w-0
+            "
         >
             <Tabs
                 items={items}
                 value={activeTab}
-                onValueChange={(value) =>
-                    setActiveTab(value as PlayerTab)
-                }
+                onValueChange={(value) => {
+                    setActiveTab(value as PlayerTab);
+                }}
                 ariaLabel="Lobby player sections"
             />
         </Panel>
