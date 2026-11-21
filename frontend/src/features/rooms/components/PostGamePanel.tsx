@@ -104,13 +104,10 @@ export function PostGamePanel({
             {boardState.isConsistent ? (
                 <div className="ink-room__board-preview">
                     <GomokuBoard
+                        mode="finished"
                         stones={boardState.stones}
-                        lastMoveId={
-                            boardState.lastMoveId
-                        }
-                        winningLine={
-                            boardState.winningLine
-                        }
+                        lastMoveId={boardState.lastMoveId}
+                        winningLine={boardState.winningLine}
                         interactive={false}
                         className="ink-room__board-surface"
                     />

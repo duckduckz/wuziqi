@@ -8,6 +8,7 @@ export function RoomWaitingBoard() {
     return (
         <div className="ink-room__board-preview">
             <GomokuBoard
+                mode="preview"
                 stones={EMPTY_STONES}
                 lastMoveId={null}
                 winningLine={null}

@@ -626,19 +626,7 @@
 
 .ink-page--waiting .ink-room__board-surface {
     width: min(100%, 520px);
-    max-width: 520px;
-
-    padding: 15px;
-
-    border: 1px solid #B78046;
-    border-radius: 9px;
-
-    background-color: #DEAD75;
-    background-size: cover;
-
-    box-shadow:
-        0 3px 0 rgba(111, 72, 41, 0.28),
-        0 10px 26px rgba(44, 34, 27, 0.19);
+        max-width: 520px;
 }
 
 .ink-room__board-footer {
@@ -1277,9 +1265,6 @@
         gap: 20px;
     }
 
-    .ink-page--waiting .ink-room__board-surface {
-        padding: 9px;
-    }
 
     .ink-room__info-value {
         max-width: 50%;
