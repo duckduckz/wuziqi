@@ -1,6 +1,14 @@
 import type { BoardPosition } from '../utils/boardCoordinates';
 
-export type StoneColor = 'black' | 'white';
+export type StoneColor =
+ | 'black'
+    | 'white';
+
+export type GomokuBoardMode =
+    | 'preview'
+    | 'interactive'
+    | 'spectator'
+    | 'finished';
 
 export interface BoardStone extends BoardPosition {
     id: string;
@@ -15,11 +23,12 @@ export interface BoardWinningLine {
 
 export interface GomokuBoardProps {
     stones: BoardStone[];
+    mode?: GomokuBoardMode;
     lastMoveId?: string | null;
     winningLine?: BoardWinningLine | null;
     interactive?: boolean;
     isSubmitting?: boolean;
-    onPlaceStone?: (position: BoardPosition) => void;
+    onPlaceStone?: ( position: BoardPosition) => void;
     className?: string;
     previewColor?: StoneColor;
 }

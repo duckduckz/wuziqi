@@ -16,27 +16,35 @@ const starPoints = [3, 7, 11];
 
 export function BoardGrid() {
     return (
-        <g aria-hidden="true">
+        <g
+            aria-hidden="true"
+            className="gomoku-board__grid"
+        >
             {lines.map((index) => {
-                const position = toSvgPosition(index, index);
+                const position = toSvgPosition(
+                    index,
+                    index
+                );
 
                 return (
                     <g key={index}>
                         <line
+                            data-board-grid-line="horizontal"
                             x1={BOARD_START_X}
                             y1={position.y}
                             x2={BOARD_END_X}
                             y2={position.y}
-                            stroke="#533116"
+                            stroke="#63472C"
                             strokeWidth={1.15}
                         />
 
                         <line
+                            data-board-grid-line="vertical"
                             x1={position.x}
                             y1={BOARD_START_Y}
                             x2={position.x}
                             y2={BOARD_END_Y}
-                            stroke="#533116"
+                            stroke="#63472C"
                             strokeWidth={1.15}
                         />
                     </g>
@@ -53,10 +61,11 @@ export function BoardGrid() {
                     return (
                         <circle
                             key={`${row}-${column}`}
+                            data-board-star-point={`${row}:${column}`}
                             cx={position.x}
                             cy={position.y}
                             r={4}
-                            fill="#42260f"
+                            fill="#49311D"
                         />
                     );
                 })

@@ -14,24 +14,28 @@ export function LastMoveMarker({
     );
 
     return (
-        <g aria-hidden="true">
+        <g
+            aria-hidden="true"
+            data-board-last-move={`${stone.row}:${stone.column}`}
+            pointerEvents="none"
+        >
             <circle
                 cx={x}
                 cy={y}
-                r={17.5}
+                r={18}
                 fill="none"
-                stroke="#00dcf5"
-                strokeWidth={2.3}
+                stroke="#A34038"
+                strokeWidth={2.2}
             />
 
             <circle
                 cx={x}
                 cy={y}
-                r={3.2}
+                r={3.1}
                 fill={
                     stone.color === 'black'
-                        ? '#ffffff'
-                        : '#15233d'
+                        ? '#F1DED1'
+                        : '#A34038'
                 }
             />
         </g>
