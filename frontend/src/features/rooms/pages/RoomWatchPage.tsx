@@ -1,13 +1,10 @@
 import { useEffect } from 'react';
-
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Eye, Radio } from 'lucide-react';
-import {Link,useNavigate,useParams} from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
-import {ErrorState,Panel,Spinner} from '@/components/ui';
-
-import {RoomStatus,RoomVisibility} from '@/types/api';
-
+import { ErrorState, Spinner } from '@/components/ui';
+import { RoomStatus, RoomVisibility } from '@/types/api';
 import { roomsApi } from '@/lib/api/roomsApi';
 import { queryKeys } from '@/lib/api/queryKeys';
 import { toApiError } from '@/lib/api/apiError';
@@ -28,17 +25,23 @@ export function RoomWatchPage() {
 
         queryFn: ({ signal }) => {
             if (!roomId) {
-                throw new Error('Room ID is required.');
+                throw new Error(
+                    'Room ID is required.'
+                );
             }
 
-            return roomsApi.getRoom(roomId, signal);
+            return roomsApi.getRoom(
+                roomId,
+                signal
+            );
         },
 
         enabled: Boolean(roomId),
 
         staleTime: 1_000,
 
-        // waiting room observers do not join the player-only RoomHub group.
+
+         // observers still use polling.
         refetchInterval: (query) => {
             const room = query.state.data;
 
@@ -68,8 +71,6 @@ export function RoomWatchPage() {
         room.allowSpectators
     );
 
-    // The room becomes Playing only after a new Game is created.
-    // Then enter the existing live spectator page.
     useEffect(() => {
         if (
             !canSpectate ||
@@ -81,7 +82,9 @@ export function RoomWatchPage() {
 
         navigate(
             `/games/${room.gameId}?spectate=1`,
-            { replace: true }
+            {
+                replace: true,
+            }
         );
     }, [
         canSpectate,
@@ -91,16 +94,18 @@ export function RoomWatchPage() {
 
     if (!roomId) {
         return (
-            <ErrorState
-                title="Invalid room"
-                message="The room ID is missing."
-            />
+            <div className="ink-ui ink-room">
+                <ErrorState
+                    title="Invalid room"
+                    message="The room ID is missing."
+                />
+            </div>
         );
     }
 
     if (roomQuery.isPending) {
         return (
-            <div className="flex min-h-96 items-center justify-center">
+            <div className="ink-ui ink-room ink-room__loading">
                 <Spinner
                     size="lg"
                     label="Loading room spectator view"
@@ -111,12 +116,14 @@ export function RoomWatchPage() {
 
     if (roomQuery.isError || !room) {
         return (
-            <div className="space-y-4">
+            <div className="ink-ui ink-room space-y-4">
                 <ErrorState
                     title="Unable to watch room"
                     message={
                         roomQuery.error
-                            ? toApiError(roomQuery.error).message
+                            ? toApiError(
+                                roomQuery.error
+                            ).message
                             : 'Room not found.'
                     }
                     onRetry={() => {
@@ -126,7 +133,7 @@ export function RoomWatchPage() {
 
                 <Link
                     to="/lobby"
-                    className="text-sm text-cyan-300 hover:underline"
+                    className="ink-room__text-link"
                 >
                     Return to Lobby
                 </Link>
@@ -136,7 +143,7 @@ export function RoomWatchPage() {
 
     if (!canSpectate) {
         return (
-            <div className="space-y-4">
+            <div className="ink-ui ink-room space-y-4">
                 <ErrorState
                     title="Spectator access unavailable"
                     message="This room does not allow public spectators."
@@ -144,7 +151,7 @@ export function RoomWatchPage() {
 
                 <Link
                     to="/lobby"
-                    className="text-sm text-cyan-300 hover:underline"
+                    className="ink-room__text-link"
                 >
                     Return to Lobby
                 </Link>
@@ -154,16 +161,15 @@ export function RoomWatchPage() {
 
     if (room.status === RoomStatus.Closed) {
         return (
-            <div className="space-y-4">
-                <Panel title="Room Closed">
-                    <p className="text-sm text-slate-300">
-                        This room is no longer available to watch.
-                    </p>
-                </Panel>
+            <div className="ink-ui ink-room space-y-4">
+                <ErrorState
+                    title="Room Closed"
+                    message="This room is no longer available to watch."
+                />
 
                 <Link
                     to="/lobby"
-                    className="text-sm text-cyan-300 hover:underline"
+                    className="ink-room__text-link"
                 >
                     Return to Lobby
                 </Link>
@@ -173,7 +179,7 @@ export function RoomWatchPage() {
 
     if (room.status === RoomStatus.Playing) {
         return (
-            <div className="flex min-h-96 items-center justify-center">
+            <div className="ink-ui ink-room ink-room__loading">
                 <Spinner
                     size="lg"
                     label="Opening the live game"
@@ -186,112 +192,106 @@ export function RoomWatchPage() {
         room.status === RoomStatus.Finished;
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <Link
-                    to="/lobby"
-                    className="
-                        inline-flex items-center gap-2
-                        text-sm text-cyan-200
-                        hover:text-white
-                    "
-                >
-                    <ArrowLeft size={16} />
-                    Back to Lobby
-                </Link>
+        <div
+            className="ink-ui ink-room"
+            data-ink-theme="light"
+        >
+            <header className="ink-room__header">
+                <div className="ink-room__watch-topline">
+                    <Link
+                        to="/lobby"
+                        className="ink-room__back-link"
+                    >
+                        <ArrowLeft
+                            size={16}
+                            aria-hidden="true"
+                        />
 
-                <span
-                    className="
-                        inline-flex items-center gap-2
-                        rounded-full border border-cyan-400/50
-                        bg-[#09284b]/80 px-4 py-2
-                        text-sm font-semibold text-cyan-200
-                    "
-                >
-                    <Eye size={16} />
-                    Room Observer
-                </span>
-            </div>
+                        Back to Lobby
+                    </Link>
 
-            <Panel tone="glow">
-                <div className="space-y-3 text-center">
-                    <h1 className="text-2xl font-bold text-white">
-                        {room.name}
-                    </h1>
+                    <span className="ink-room__observer-label">
+                        <Eye
+                            size={16}
+                            aria-hidden="true"
+                        />
 
-                    <p className="flex items-center justify-center gap-2 text-sm text-cyan-200">
-                        <Radio size={16} />
-                        {isBetweenMatches
-                            ? 'Waiting for the next match'
-                            : 'Waiting for the match to start'}
-                    </p>
-
-                    <p className="text-sm text-slate-300">
-                        You are observing this room without
-                        occupying a player slot.
-                    </p>
-
-                    <p className="text-xs text-slate-400">
-                        When the host starts a match, this page
-                        will automatically open the live
-                        spectator view.
-                    </p>
+                        Room Observer
+                    </span>
                 </div>
-            </Panel>
 
-            <div
-                className="
-                    grid items-start gap-6
-                    xl:grid-cols-[minmax(0,1fr)_320px]
-                "
-            >
-                <div className="min-w-0 space-y-5">
+                <h1 className="ink-room__title">
+                    {room.name}
+                </h1>
+
+                <p className="ink-room__muted">
+                    <Radio
+                        size={15}
+                        aria-hidden="true"
+                    />
+
+                    {isBetweenMatches
+                        ? 'Waiting for the next match'
+                        : 'Waiting for the match to start'}
+                </p>
+            </header>
+
+            <div className="ink-room__layout">
+                <section
+                    className="ink-room__game-area"
+                    aria-label="Observed room board"
+                >
                     <RoomPlayers room={room} />
 
                     {isBetweenMatches && room.gameId ? (
-                        <PostGamePanel gameId={room.gameId} />
+                        <PostGamePanel
+                            gameId={room.gameId}
+                        />
                     ) : (
                         <RoomWaitingBoard />
                     )}
-                </div>
+                </section>
 
-                <aside className="min-w-0 space-y-4">
+                <aside
+                    className="ink-room__sidebar"
+                    aria-label="Spectator information"
+                >
                     <RoomInfoPanel room={room} />
 
-                    <Panel title="Spectator Information">
-                        <div className="space-y-3">
-                            <p className="text-sm text-slate-300">
-                                The player slots are reserved
-                                for the host and their opponent.
-                            </p>
+                    <section className="ink-room__section">
+                        <h2 className="ink-room__section-heading">
+                            Spectator Information
+                        </h2>
 
-                            <p className="text-sm text-slate-300">
-                                You cannot start the game,
-                                place stones, resign or send
-                                draw offers.
-                            </p>
+                        <p className="ink-room__muted">
+                            You are observing without
+                            occupying a player slot.
+                        </p>
 
-                            <p className="text-xs text-slate-400">
-                                Live spectator counting begins
-                                when the game starts.
-                            </p>
+                        <p className="ink-room__muted">
+                            You cannot start the game,
+                            place stones, resign or
+                            send draw offers.
+                        </p>
 
-                            <Link
-                                to="/lobby"
-                                className="
-                                    inline-flex min-h-10 w-full
-                                    items-center justify-center
-                                    rounded-lg border
-                                    border-cyan-400/40
-                                    px-4 text-sm font-semibold
-                                    text-cyan-200
-                                    hover:bg-cyan-400/10
-                                "
-                            >
-                                Stop Watching
-                            </Link>
-                        </div>
-                    </Panel>
+                        <p className="ink-room__muted">
+                            When the host starts a match,
+                            this page will automatically
+                            open the live spectator view.
+                        </p>
+
+                        <p className="ink-room__muted">
+                            Live spectator counting begins
+                            when the game starts.
+                        </p>
+
+                        <Link
+                            to="/lobby"
+                            className="ink-room__text-link"
+                        >
+                            Stop Watching
+                        </Link>
+                    </section>
                 </aside>
             </div>
         </div>
