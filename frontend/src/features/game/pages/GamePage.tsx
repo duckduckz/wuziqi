@@ -305,7 +305,15 @@ export function GamePage() {
                         </div>
                     )}
 
+
                     <GomokuBoard
+                        mode={
+                            !isActive
+                                ? 'finished'
+                                : isSpectator
+                                    ? 'spectator'
+                                    : 'interactive'
+                        }
                         stones={boardState.stones}
                         lastMoveId={boardState.lastMoveId}
                         winningLine={boardState.winningLine}
@@ -314,6 +322,7 @@ export function GamePage() {
                         previewColor={previewColor}
                         onPlaceStone={placeMove.submitMove}
                     />
+
 
                     {placeMove.isError && (
                         <p
