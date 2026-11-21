@@ -263,6 +263,7 @@
 
     display: flex;
     align-items: center;
+    justify-content: center;
 
     width: 100%;
     min-width: 0;
@@ -363,11 +364,12 @@
 
 .ink-page--waiting .ink-room__player-content {
     display: flex;
-    flex: 1;
+    flex: 0 1 auto;
     flex-direction: column;
     justify-content: center;
 
     min-width: 0;
+    max-width: 250px;
     gap: 5px;
 }
 
@@ -441,7 +443,7 @@
     flex-direction: column;
 
     min-width: 0;
-    gap: 5px;
+    gap: 18px;
 }
 
 .ink-room__player-name {
@@ -524,6 +526,7 @@
     align-items: center;
 
     gap: 6px;
+    margin-left: 5.5rem;
 
     color: var(--ink-black);
     font-size: 0.75rem;
@@ -1284,6 +1287,10 @@
 
     .ink-room__chat-messages {
         height: 260px;
+    }
+
+    ink-room_stone-info {
+        margin-left: 8px;
     }
 }
 
