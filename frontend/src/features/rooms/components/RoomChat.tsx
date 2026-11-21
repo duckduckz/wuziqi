@@ -1,3 +1,4 @@
+
 import {
     useEffect,
     useRef,
@@ -11,10 +12,13 @@ import {
     useQueryClient,
 } from '@tanstack/react-query';
 
-import { Send, ChevronUp } from 'lucide-react';
-import { Link } from 'react-router';
+import {
+    Send,
+    ChevronUp,
+    MessageCircle,
+} from 'lucide-react';
 
-import { Button, Panel } from '@/components/ui';
+import { Link } from 'react-router';
 
 import type {
     Guid,
@@ -43,17 +47,25 @@ export function RoomChat({
     const queryClient = useQueryClient();
     const { user } = useAuth();
 
-    const [draft, setDraft] = useState('');
+    const [draft, setDraft] =
+        useState('');
 
-    const scrollContainer = useRef<HTMLDivElement>(null);
-    const lastNewestId = useRef<string | null>(null);
+    const scrollContainer =
+        useRef<HTMLDivElement>(null);
+
+    const lastNewestId =
+        useRef<string | null>(null);
 
     const messagesQuery = useInfiniteQuery({
-        queryKey: queryKeys.messages.room(roomId, {
-            take: PAGE_SIZE,
-        }),
+        queryKey: queryKeys.messages.room(
+            roomId,
+            {
+                take: PAGE_SIZE,
+            }
+        ),
 
-        initialPageParam: undefined as string | undefined,
+        initialPageParam:
+            undefined as string | undefined,
 
         queryFn: ({ pageParam, signal }) =>
             roomMessagesApi.getMessages(
@@ -66,11 +78,15 @@ export function RoomChat({
             ),
 
         getNextPageParam: (lastPage) => {
-            if (lastPage.length < PAGE_SIZE) {
+            if (
+                lastPage.length < PAGE_SIZE
+            ) {
                 return undefined;
             }
 
-            return lastPage[lastPage.length - 1]?.createdAt;
+            return lastPage[
+                lastPage.length - 1
+            ]?.createdAt;
         },
 
         staleTime: 10_000,
@@ -87,66 +103,94 @@ export function RoomChat({
             setDraft('');
 
             await queryClient.invalidateQueries({
-                queryKey: ['messages', 'room', roomId],
+                queryKey: [
+                    'messages',
+                    'room',
+                    roomId,
+                ],
             });
         },
     });
 
-    // Remove duplicates between history pages.
-    const messageMap = new Map<Guid, RoomMessage>();
+    
+   // preserve duplicate removal between pages.
+    const messageMap =
+        new Map<Guid, RoomMessage>();
 
-    for (const page of messagesQuery.data?.pages ?? []) {
+    for (
+        const page of
+        messagesQuery.data?.pages ?? []
+    ) {
         for (const message of page) {
-            messageMap.set(message.id, message);
+            messageMap.set(
+                message.id,
+                message
+            );
         }
     }
 
-    const messages = [...messageMap.values()].sort(
-        (first, second) => {
-            const difference =
-                Date.parse(first.createdAt) -
-                Date.parse(second.createdAt);
+    const messages = [
+        ...messageMap.values(),
+    ].sort((first, second) => {
+        const difference =
+            Date.parse(first.createdAt) -
+            Date.parse(second.createdAt);
 
-            return (
-                difference ||
-                first.id.localeCompare(second.id)
-            );
-        }
-    );
+        return (
+            difference ||
+            first.id.localeCompare(
+                second.id
+            )
+        );
+    });
 
     const newestId =
-        messages[messages.length - 1]?.id ?? null;
+        messages[messages.length - 1]?.id ??
+        null;
+
+     // Only scroll down automatically if the user is already near the bottom.
 
     useEffect(() => {
-        const container = scrollContainer.current;
+        const container =
+            scrollContainer.current;
 
         if (!container || !newestId) {
             return;
         }
 
-        const isInitialLoad = lastNewestId.current === null;
+        const isInitialLoad =
+            lastNewestId.current === null;
 
         const distanceFromBottom =
             container.scrollHeight -
             container.scrollTop -
             container.clientHeight;
 
-        if (isInitialLoad || distanceFromBottom < 120) {
-            container.scrollTop = container.scrollHeight;
+        if (
+            isInitialLoad ||
+            distanceFromBottom < 120
+        ) {
+            container.scrollTop =
+                container.scrollHeight;
         }
 
-        lastNewestId.current = newestId;
+        lastNewestId.current =
+            newestId;
     }, [newestId]);
 
-    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    function handleSubmit(
+        event: SubmitEvent<HTMLFormElement>
+    ): void {
         event.preventDefault();
 
-        const content = draft.trim();
+        const content =
+            draft.trim();
 
         if (
             !canSend ||
             !content ||
-            content.length > MAX_MESSAGE_LENGTH ||
+            content.length >
+                MAX_MESSAGE_LENGTH ||
             sendMessage.isPending
         ) {
             return;
@@ -156,86 +200,105 @@ export function RoomChat({
     }
 
     return (
-        <Panel title="Room Chat">
-            <div className="space-y-3">
+        <section
+            className="ink-room__section ink-room__chat-section"
+            aria-labelledby="room-chat-heading"
+        >
+            <h2
+                id="room-chat-heading"
+                className="ink-room__section-heading"
+            >
+                Room Chat
+
+                <MessageCircle
+                    size={18}
+                    aria-hidden="true"
+                />
+            </h2>
+
+            <div className="ink-room__chat-content">
                 {messagesQuery.isError && (
-                    <div className="space-y-2">
-                        <p role="alert" className="text-xs text-rose-300">
-                            {toApiError(messagesQuery.error).message}
+                    <div className="ink-room__chat-error">
+                        <p
+                            role="alert"
+                            className="ink-room__error"
+                        >
+                            {toApiError(
+                                messagesQuery.error
+                            ).message}
                         </p>
 
-                        <Button
-                            variant="outline"
-                            size="sm"
+                        <button
+                            type="button"
+                            className="ink-room__text-link"
                             onClick={() => {
                                 void messagesQuery.refetch();
                             }}
                         >
                             Retry
-                        </Button>
+                        </button>
                     </div>
                 )}
 
                 {messagesQuery.hasNextPage && (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={messagesQuery.isFetchingNextPage}
+                    <button
+                        type="button"
+                        className="ink-room__load-older"
+                        disabled={
+                            messagesQuery.isFetchingNextPage
+                        }
                         onClick={() => {
                             void messagesQuery.fetchNextPage();
                         }}
                     >
-                        <ChevronUp size={14} />
+                        <ChevronUp
+                            size={14}
+                            aria-hidden="true"
+                        />
+
                         Load older messages
-                    </Button>
+                    </button>
                 )}
 
                 <div
                     ref={scrollContainer}
                     aria-label="Room chat messages"
-                    className="
-                        h-72 space-y-3 overflow-y-auto
-                        rounded-xl border border-white/10
-                        bg-[#07162e]/70 p-3
-                    "
+                    className="ink-room__chat-messages"
                 >
                     {messagesQuery.isPending ? (
-                        <p className="text-sm text-slate-400">
+                        <p className="ink-room__chat-empty">
                             Loading messages...
                         </p>
                     ) : messages.length === 0 ? (
-                        <p className="py-10 text-center text-sm text-slate-400">
+                        <p className="ink-room__chat-empty">
                             No messages yet.
                         </p>
                     ) : (
                         messages.map((message) => {
                             const isOwn =
-                                message.senderUserId === user?.id;
+                                message.senderUserId ===
+                                user?.id;
 
                             return (
                                 <div
                                     key={message.id}
                                     className={
                                         isOwn
-                                            ? 'flex justify-end'
-                                            : 'flex justify-start'
+                                            ? 'ink-room__chat-row ink-room__chat-row--own'
+                                            : 'ink-room__chat-row'
                                     }
                                 >
                                     <div
-                                        className={`
-                                            max-w-[95%] rounded-xl
-                                            border px-3 py-2
-                                            ${
-                                                isOwn
-                                                    ? 'border-cyan-400/30 bg-cyan-500/15'
-                                                    : 'border-white/10 bg-slate-800/70'
-                                            }
-                                        `}
+                                        className={
+                                            isOwn
+                                                ? 'ink-room__chat-message ink-room__chat-message--own'
+                                                : 'ink-room__chat-message'
+                                        }
                                     >
-                                        <div className="flex flex-wrap items-center gap-2">
+                                        <div className="ink-room__chat-meta">
                                             <Link
                                                 to={`/players/${message.senderUserId}`}
-                                                className="text-xs font-bold text-cyan-200 hover:underline"
+                                                className="ink-room__chat-author"
                                             >
                                                 {message.senderDisplayName ||
                                                     message.senderUsername}
@@ -243,9 +306,11 @@ export function RoomChat({
 
                                             <time
                                                 dateTime={message.createdAt}
-                                                className="text-[10px] text-slate-400"
+                                                className="ink-room__chat-time"
                                             >
-                                                {new Date(message.createdAt).toLocaleTimeString(
+                                                {new Date(
+                                                    message.createdAt
+                                                ).toLocaleTimeString(
                                                     [],
                                                     {
                                                         hour: '2-digit',
@@ -255,7 +320,7 @@ export function RoomChat({
                                             </time>
                                         </div>
 
-                                        <p className="mt-1 whitespace-pre-wrap break-words text-sm text-white">
+                                        <p className="ink-room__chat-text">
                                             {message.content}
                                         </p>
                                     </div>
@@ -266,14 +331,19 @@ export function RoomChat({
                 </div>
 
                 {sendMessage.isError && (
-                    <p role="alert" className="text-xs text-rose-300">
-                        {toApiError(sendMessage.error).message}
+                    <p
+                        role="alert"
+                        className="ink-room__error"
+                    >
+                        {toApiError(
+                            sendMessage.error
+                        ).message}
                     </p>
                 )}
 
                 <form
                     onSubmit={handleSubmit}
-                    className="flex items-end gap-2"
+                    className="ink-room__chat-form"
                 >
                     <label
                         htmlFor="room-chat-input"
@@ -286,36 +356,46 @@ export function RoomChat({
                         id="room-chat-input"
                         value={draft}
                         onChange={(event) => {
-                            setDraft(event.target.value);
+                            setDraft(
+                                event.target.value
+                            );
                         }}
-                        maxLength={MAX_MESSAGE_LENGTH}
+                        maxLength={
+                            MAX_MESSAGE_LENGTH
+                        }
                         rows={2}
-                        disabled={!canSend || sendMessage.isPending}
+                        disabled={
+                            !canSend ||
+                            sendMessage.isPending
+                        }
                         placeholder={
                             canSend
                                 ? 'Type a message...'
                                 : 'Room chat is closed'
                         }
-                        className="
-                            min-h-12 flex-1 resize-none
-                            rounded-xl border border-cyan-400/25
-                            bg-slate-950/70 p-3
-                            text-sm text-white outline-none
-                            focus:border-cyan-300
-                        "
+                        className="ink-room__chat-input"
                     />
 
-                    <Button
+                    <button
                         type="submit"
-                        size="sm"
-                        disabled={!canSend || !draft.trim()}
-                        isLoading={sendMessage.isPending}
+                        className="ink-room__chat-send"
+                        disabled={
+                            !canSend ||
+                            !draft.trim() ||
+                            sendMessage.isPending
+                        }
                         aria-label="Send room message"
+                        aria-busy={
+                            sendMessage.isPending
+                        }
                     >
-                        <Send size={17} />
-                    </Button>
+                        <Send
+                            size={18}
+                            aria-hidden="true"
+                        />
+                    </button>
                 </form>
             </div>
-        </Panel>
+        </section>
     );
 }

@@ -1,26 +1,14 @@
 import { useState } from 'react';
-
-import {
-    useMutation,
-    useQuery,
-} from '@tanstack/react-query';
-
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { UserRoundPlus } from 'lucide-react';
 
-import {
-    Avatar,
-    Button,
-    Panel,
-} from '@/components/ui';
+import { Avatar } from '@/components/ui';
 
-import {
-    PresenceStatus,
-    type Guid,
-    type RoomDetails,
-} from '@/types/api';
+import { PresenceStatus, type Guid, type RoomDetails } from '@/types/api';
 
 import { queryKeys } from '@/lib/api/queryKeys';
 import { toApiError } from '@/lib/api/apiError';
+
 import { lobbyApi } from '@/features/lobby/api/lobbyApi';
 import { invitesApi } from '../api/invitesApi';
 
@@ -31,14 +19,16 @@ interface InviteFriendsPanelProps {
 export function InviteFriendsPanel({
     room,
 }: InviteFriendsPanelProps) {
-    const [searchText, setSearchText] = useState('');
-    const [invitedIds, setInvitedIds] = useState<Set<Guid>>(
-        () => new Set()
-    );
+    const [searchText, setSearchText] =
+        useState('');
 
-    const [feedback, setFeedback] = useState<string | null>(
-        null
-    );
+    const [invitedIds, setInvitedIds] =
+        useState<Set<Guid>>(
+            () => new Set()
+        );
+
+    const [feedback, setFeedback] =
+        useState<string | null>(null);
 
     const friendsQuery = useQuery({
         queryKey: queryKeys.social.friends,
@@ -51,45 +41,66 @@ export function InviteFriendsPanel({
 
     const sendInvite = useMutation({
         mutationFn: (friendId: Guid) =>
-            invitesApi.sendInvite(room.id, friendId),
+            invitesApi.sendInvite(
+                room.id,
+                friendId
+            ),
 
         onSuccess: (result) => {
             setInvitedIds((current) => {
                 const next = new Set(current);
+
                 next.add(result.inviteeUserId);
+
                 return next;
             });
 
-            setFeedback('Invitation sent successfully.');
+            setFeedback(
+                'Invitation sent successfully.'
+            );
         },
 
         onError: (reason: unknown) => {
-            setFeedback(toApiError(reason).message);
+            setFeedback(
+                toApiError(reason).message
+            );
         },
     });
 
-    const friends = (friendsQuery.data ?? []).filter(
-        (friend) => {
-            const term = searchText.trim().toLowerCase();
+    const friends = (
+        friendsQuery.data ?? []
+    ).filter((friend) => {
+        const term =
+            searchText.trim().toLowerCase();
 
-            return (
-                friend.displayName.toLowerCase().includes(term) ||
-                friend.username.toLowerCase().includes(term)
-            );
-        }
-    );
+        return (
+            friend.displayName
+                .toLowerCase()
+                .includes(term) ||
+            friend.username
+                .toLowerCase()
+                .includes(term)
+        );
+    });
 
     return (
-        <Panel
-            title="Invite Friends"
-            action={
+        <section
+            className="ink-room__section"
+            aria-labelledby="invite-friends-heading"
+        >
+            <h2
+                id="invite-friends-heading"
+                className="ink-room__section-heading"
+            >
+                Invite Friends
+
                 <UserRoundPlus
                     size={18}
-                    className="text-cyan-300"
+                    aria-hidden="true"
                 />
-            }
-        >
-            <div className="space-y-4">
+            </h2>
+
+            <div className="ink-room__invite-content">
                 <label
                     htmlFor="invite-friend-search"
                     className="sr-only"
@@ -102,110 +113,131 @@ export function InviteFriendsPanel({
                     type="search"
                     value={searchText}
                     onChange={(event) => {
-                        setSearchText(event.target.value);
+                        setSearchText(
+                            event.target.value
+                        );
                     }}
                     placeholder="Search friends..."
-                    className="
-                        min-h-10 w-full rounded-xl
-                        border border-cyan-400/25
-                        bg-slate-950/65 px-3
-                        text-sm text-white
-                        outline-none focus:border-cyan-300
-                    "
+                    className="ink-room__input"
                 />
 
                 {feedback && (
                     <p
                         role="status"
-                        className="text-xs text-cyan-200"
+                        className="ink-room__feedback"
                     >
                         {feedback}
                     </p>
                 )}
 
                 {friendsQuery.isPending && (
-                    <p className="text-sm text-slate-400">
+                    <p className="ink-room__muted">
                         Loading friends...
                     </p>
                 )}
 
                 {friendsQuery.isError && (
-                    <p role="alert" className="text-sm text-rose-300">
-                        {toApiError(friendsQuery.error).message}
+                    <p
+                        role="alert"
+                        className="ink-room__error"
+                    >
+                        {toApiError(
+                            friendsQuery.error
+                        ).message}
                     </p>
                 )}
 
-                {friendsQuery.isSuccess && friends.length === 0 && (
-                    <p className="text-sm text-slate-400">
+                {friendsQuery.isSuccess &&
+                    friends.length === 0 && (
+                    <p className="ink-room__muted">
                         No matching friends found.
                     </p>
                 )}
 
-                <ul className="max-h-64 space-y-3 overflow-y-auto">
+                <ul className="ink-room__friends-list">
                     {friends.map((friend) => {
-                        const alreadyInvited = invitedIds.has(
-                            friend.userId
-                        );
+                        const alreadyInvited =
+                            invitedIds.has(
+                                friend.userId
+                            );
 
                         const busyElsewhere =
-                            friend.presenceStatus === PresenceStatus.InRoom ||
-                            friend.presenceStatus === PresenceStatus.Playing;
+                            friend.presenceStatus ===
+                                PresenceStatus.InRoom ||
+                            friend.presenceStatus ===
+                                PresenceStatus.Playing;
 
                         const isSending =
                             sendInvite.isPending &&
-                            sendInvite.variables === friend.userId;
+                            sendInvite.variables ===
+                                friend.userId;
 
                         const isDisabled =
                             alreadyInvited ||
                             busyElsewhere ||
                             sendInvite.isPending ||
-                            room.playerCount >= room.maxPlayers;
+                            room.playerCount >=
+                                room.maxPlayers;
 
                         return (
                             <li
                                 key={friend.userId}
-                                className="flex items-center gap-3"
+                                className="ink-room__friend-row"
                             >
                                 <Avatar
                                     name={friend.displayName}
                                     src={friend.avatarUrl}
                                     size="sm"
                                     online={
-                                        friend.presenceStatus !== PresenceStatus.Offline
+                                        friend.presenceStatus !==
+                                        PresenceStatus.Offline
                                     }
                                 />
 
-                                <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm font-medium text-white">
+                                <div className="ink-room__friend-info">
+                                    <p className="ink-room__friend-name">
                                         {friend.displayName}
                                     </p>
 
-                                    <p className="text-xs text-slate-400">
+                                    <p className="ink-room__friend-status">
                                         {busyElsewhere
                                             ? 'In a room/game'
-                                            : friend.presenceStatus === PresenceStatus.Offline
+                                            : friend.presenceStatus ===
+                                                PresenceStatus.Offline
                                                 ? 'Offline'
                                                 : 'Available'}
                                     </p>
                                 </div>
 
-                                <Button
-                                    size="sm"
-                                    variant={alreadyInvited ? 'outline' : 'primary'}
+                                <button
+                                    type="button"
+                                    className="ink-room__invite-button"
                                     disabled={isDisabled}
-                                    isLoading={isSending}
+                                    aria-label={
+                                        `${alreadyInvited
+                                            ? 'Invited'
+                                            : 'Invite'} ${friend.displayName}`
+                                    }
+                                    aria-busy={isSending}
                                     onClick={() => {
                                         setFeedback(null);
-                                        sendInvite.mutate(friend.userId);
+
+                                        sendInvite.mutate(
+                                            friend.userId
+                                        );
                                     }}
                                 >
-                                    {alreadyInvited ? 'Invited' : 'Invite'}
-                                </Button>
+                                    {alreadyInvited
+                                        ? 'Invited'
+                                        : isSending
+                                            ? 'Sending...'
+                                            : 'Invite'}
+                                </button>
                             </li>
                         );
                     })}
                 </ul>
             </div>
-        </Panel>
+        </section>
     );
 }
