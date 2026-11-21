@@ -1,6 +1,7 @@
 import { Play, RotateCcw } from 'lucide-react';
 
 import { Button } from '@/components/ui';
+
 import { RoomStatus, type RoomDetails } from '@/types/api';
 
 interface StartGameButtonProps {
@@ -16,11 +17,14 @@ export function StartGameButton({
     isStarting,
     onStart,
 }: StartGameButtonProps) {
-    const isWaiting = room.status === RoomStatus.Waiting;
+    const isWaiting =
+        room.status === RoomStatus.Waiting;
 
-    const isPostGame = room.status === RoomStatus.Finished;
+    const isPostGame =
+        room.status === RoomStatus.Finished;
 
-    const canPrepareGame = isWaiting || isPostGame;
+    const canPrepareGame =
+        isWaiting || isPostGame;
 
     if (!canPrepareGame) {
         return null;
@@ -28,7 +32,7 @@ export function StartGameButton({
 
     if (!isHost) {
         return (
-            <p className="text-center text-sm text-slate-300">
+            <p className="ink-room__start-hint">
                 {isPostGame
                     ? 'Waiting for the host to start the next match.'
                     : 'Waiting for the host to start the game.'}
@@ -39,21 +43,29 @@ export function StartGameButton({
     const hasTwoPlayers =
         room.playerCount === room.maxPlayers;
 
-    const canStart = hasTwoPlayers && !isStarting;
+    const canStart =
+        hasTwoPlayers &&
+        !isStarting;
 
     return (
-        <div className="space-y-3 text-center">
+        <div className="ink-room__start-control">
             <Button
                 size="lg"
                 disabled={!canStart}
                 isLoading={isStarting}
                 onClick={onStart}
-                className="w-full max-w-sm"
+                className="ink-room__start-button"
             >
                 {isPostGame ? (
-                    <RotateCcw size={18} />
+                    <RotateCcw
+                        size={18}
+                        aria-hidden="true"
+                    />
                 ) : (
-                    <Play size={18} />
+                    <Play
+                        size={18}
+                        aria-hidden="true"
+                    />
                 )}
 
                 {!hasTwoPlayers
@@ -63,7 +75,7 @@ export function StartGameButton({
                         : 'Start Game'}
             </Button>
 
-            <p className="text-xs text-slate-300">
+            <p className="ink-room__start-hint">
                 {!hasTwoPlayers
                     ? 'Another player must join before the match can start.'
                     : isPostGame

@@ -1,7 +1,9 @@
 import { Crown, UserRoundPlus } from 'lucide-react';
+
 import { Link } from 'react-router';
 
 import { Avatar } from '@/components/ui';
+
 import type { RoomMember } from '@/types/api';
 
 interface RoomPlayerSlotProps {
@@ -15,76 +17,73 @@ export function RoomPlayerSlot({
 }: RoomPlayerSlotProps) {
     const isBlack = color === 'black';
 
-    const borderClass = isBlack
-        ? 'border-cyan-400/70 shadow-[0_0_22px_rgba(0,220,245,0.15)]'
-        : 'border-violet-400/70 shadow-[0_0_22px_rgba(180,100,255,0.15)]';
-
     return (
         <div
-            className={`
-                flex min-h-28 flex-1 items-center gap-4
-                rounded-2xl border bg-[#091b3b]/90 p-4
-                ${borderClass}
-            `}
+            className="ink-room__player-slot"
+            data-stone-color={color}
         >
             {player ? (
                 <>
                     <Avatar
-                        name={player.displayName}
+                        name={
+                            player.displayName ||
+                            player.userName
+                        }
                         size="lg"
+                        className="ink-room__player-avatar"
                     />
 
-                    <div className="min-w-0 flex-1">
+                    <div className="ink-room__player-content">
                         <Link
                             to={`/players/${player.userId}`}
-                            className="block truncate font-bold text-white hover:text-cyan-300"
+                            className="ink-room__player-name"
                         >
-                            {player.displayName || player.userName}
+                            {player.displayName ||
+                                player.userName}
                         </Link>
 
                         {player.isHost && (
-                            <span className="mt-1 inline-flex items-center gap-1 text-xs text-amber-300">
-                                <Crown size={13} />
+                            <span className="ink-room__host-label">
+                                <Crown
+                                    size={14}
+                                    aria-hidden="true"
+                                />
+
                                 Host
                             </span>
                         )}
-
-                        <p className="mt-1 text-xs text-emerald-300">
-                            Joined room
-                        </p>
                     </div>
                 </>
             ) : (
                 <>
-                    <div className="rounded-full border border-dashed border-slate-400/60 p-4 text-slate-400">
-                        <UserRoundPlus size={27} />
+                    <div
+                        className="ink-room__empty-avatar"
+                        aria-hidden="true"
+                    >
+                        <UserRoundPlus size={26} />
                     </div>
 
-                    <div className="flex-1">
-                        <p className="font-medium text-slate-200">
+                    <div className="ink-room__player-content">
+                        <p className="ink-room__waiting-player">
                             Waiting for opponent...
-                        </p>
-
-                        <p className="mt-1 text-xs text-slate-400">
-                            Empty player slot
                         </p>
                     </div>
                 </>
             )}
 
-            <div className="flex flex-col items-center gap-2 text-xs text-slate-300">
+            <div className="ink-room__stone-info">
                 <span
-                    className={`
-                        h-8 w-8 rounded-full border shadow-lg
-                        ${
-                            isBlack
-                                ? 'border-slate-500 bg-gradient-to-br from-slate-600 to-black'
-                                : 'border-slate-300 bg-gradient-to-br from-white to-slate-300'
-                        }
-                    `}
+                    className={
+                        isBlack
+                            ? 'ink-room__stone ink-room__stone--black'
+                            : 'ink-room__stone ink-room__stone--white'
+                    }
+                    aria-hidden="true"
                 />
 
-                {isBlack ? 'Black' : 'White'}
+                <span>
+                    {isBlack ? 'Black' : 'White'}
+                </span>
             </div>
         </div>
     );
