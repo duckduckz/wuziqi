@@ -1,0 +1,1202 @@
+/* 1. Page foundation */
+
+.ink-room {
+    width: 100%;
+    min-width: 0;
+
+    color: var(--ink-black);
+    font-family: var(--ink-font-body);
+}
+
+.ink-room__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 380px;
+}
+
+.ink-room__loading-small {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+    min-height: 100px;
+
+    color: var(--ink-muted-color);
+    font-size: 0.875rem;
+}
+
+.ink-room__muted,
+.ink-room__hint,
+.ink-room__observer-note {
+    color: var(--ink-muted-color);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.ink-room__error {
+    color: var(--ink-seal-red);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.ink-room__feedback {
+    color: var(--ink-jade);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+
+/* 2. Room header */
+
+.ink-room__header {
+    display: flex;
+    flex-direction: column;
+
+    gap: 15px;
+    margin-bottom: 28px;
+    padding-bottom: 18px;
+
+    border-bottom: 1px solid rgba(126, 113, 100, 0.42);
+}
+
+.ink-room__back-link {
+    display: inline-flex;
+    align-items: center;
+
+    align-self: flex-start;
+    gap: 9px;
+
+    color: var(--ink-black);
+    font-size: 0.875rem;
+
+    text-decoration: none;
+}
+
+.ink-room__back-link:hover {
+    color: var(--ink-seal-red);
+}
+
+.ink-room__header-main {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 20px;
+}
+
+.ink-room__header-details {
+    min-width: 0;
+}
+
+.ink-room__title {
+    position: relative;
+    display: inline-block;
+
+    max-width: 100%;
+    margin: 0 0 12px;
+    padding: 0 10px 0 12px;
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-heading);
+    font-size: clamp(2rem, 3.2vw, 3rem);
+    font-weight: 600;
+    font-style: italic;
+    line-height: 1.2;
+
+    overflow-wrap: anywhere;
+}
+
+.ink-room__title::before {
+    position: absolute;
+    top: -8px;
+    bottom: -5px;
+    left: 0;
+
+    z-index: -1;
+
+    width: 50px;
+
+    border: 5px solid rgba(95, 87, 77, 0.26);
+
+    border-right-color: transparent;
+    border-bottom-color:
+        rgba(95, 87, 77, 0.10);
+
+    border-radius: 50%;
+
+    transform: rotate(-22deg);
+
+    content: "";
+}
+
+.ink-room__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px 20px;
+    padding-left: 12px;
+}
+
+.ink-room__meta-item {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    color: var(--ink-black);
+
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.ink-room__meta-item svg {
+    color: var(--ink-muted-color);
+}
+
+.ink-room__header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px 20px;
+    padding-bottom: 6px;
+}
+
+.ink-room__header-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+    min-height: 36px;
+
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+
+    color: var(--ink-black);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ink-room__header-link:hover {
+    color: var(--ink-jade);
+}
+
+.ink-room__header-link--danger {
+    color: var(--ink-seal-red);
+}
+
+.ink-room__header-link--danger:hover {
+    color: #7F302B;
+}
+
+
+/* 3. Main two-column layout */
+
+.ink-room__layout {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr) minmax(295px, 350px);
+
+    align-items: start;
+    column-gap: clamp(24px, 3vw, 48px);
+    row-gap: 30px;
+}
+
+.ink-room__game-area {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    min-width: 0;
+    gap: 18px;
+}
+
+.ink-room__sidebar {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 18px;
+
+    padding: 0 0 20px 22px;
+
+    border-left: 1px solid rgba(126, 113, 100, 0.26);
+
+    background: linear-gradient(90deg,
+            rgba(250, 247, 243, 0.32),
+            rgba(250, 247, 243, 0.08));
+}
+
+
+/* 4. Players VS layout */
+
+.ink-page--waiting .ink-room__players {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr) auto minmax(0, 1fr);
+
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+}
+
+.ink-page--waiting .ink-room__player-slot {
+    display: flex;
+    align-items: center;
+
+    min-width: 0;
+    min-height: 90px;
+
+    gap: 12px;
+    padding: 12px 14px;
+
+    border: 0;
+    border-radius: 0;
+
+    background: linear-gradient(100deg,
+            rgba(236, 230, 220, 0.62),
+            rgba(250, 247, 243, 0.28));
+
+    box-shadow: none;
+}
+
+.ink-page--waiting .ink-room__player-slot[data-stone-color="white"] {
+    background: linear-gradient(100deg,
+            rgba(250, 247, 243, 0.50),
+            rgba(228, 223, 214, 0.42));
+}
+
+.ink-page--waiting .ink-room__player-avatar {
+    width: 58px;
+    height: 58px;
+
+    border: 1px solid rgba(135, 124, 113, 0.55);
+
+    box-shadow: none;
+}
+
+.ink-room__player-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 5px;
+}
+
+.ink-room__player-name {
+    display: block;
+
+    max-width: 100%;
+
+    overflow: hidden;
+
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-size: 1.02rem;
+    font-weight: 600;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ink-room__player-name:hover {
+    color: var(--ink-seal-red);
+}
+
+.ink-room__host-label {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    color: #9A6348;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ink-room__waiting-player {
+    color: var(--ink-muted-color);
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.88rem;
+    font-style: italic;
+    line-height: 1.3;
+}
+
+.ink-room__empty-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 54px;
+    height: 54px;
+
+    border: 1px dashed rgba(127, 112, 99, 0.62);
+    border-radius: 50%;
+
+    color: var(--ink-muted-color);
+
+    background: rgba(250, 247, 243, 0.35);
+}
+
+.ink-room__vs {
+    color: var(--ink-seal-red);
+
+    font-family: var(--ink-font-heading);
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1;
+
+    transform: rotate(-6deg);
+}
+
+
+/* 5. Black and white stones */
+
+.ink-room__stone-info {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 6px;
+
+    color: var(--ink-black);
+    font-size: 0.75rem;
+}
+
+.ink-room__stone {
+    display: block;
+
+    width: 27px;
+    height: 27px;
+
+    border-radius: 50%;
+}
+
+.ink-room__stone--black {
+    border: 1px solid #242424;
+
+    background: radial-gradient(circle at 32% 25%,
+            #717171 0%,
+            #242424 43%,
+            #090909 78%);
+
+    box-shadow:
+        inset -2px -3px 4px rgba(0, 0, 0, 0.35),
+        0 2px 3px rgba(30, 30, 30, 0.20);
+}
+
+.ink-room__stone--white {
+    border: 1px solid #B5B4B2;
+
+    background: radial-gradient(circle at 30% 25%,
+            #FFFFFF,
+            #F2F2F1 45%,
+            #C9C9C6 100%);
+
+    box-shadow:
+        inset -2px -3px 4px rgba(90, 90, 90, 0.15),
+        0 2px 3px rgba(30, 30, 30, 0.15);
+}
+
+
+/* 6. Start game controls */
+
+.ink-room__start-area {
+    text-align: center;
+}
+
+.ink-room__start-control {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 10px;
+}
+
+.ink-ui .ink-room__start-button {
+    width: min(100%, 270px);
+
+    border-color: rgba(50, 76, 75, 0.5);
+    border-radius: 5px;
+
+    background: var(--ink-jade);
+    color: var(--ink-paper);
+
+    box-shadow: none;
+}
+
+.ink-ui .ink-room__start-button:disabled {
+    background: #B4C0B8;
+    color: #495C52;
+
+    opacity: 0.85;
+}
+
+.ink-room__start-hint {
+    color: var(--ink-muted-color);
+
+    font-size: 0.78rem;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.ink-room__observer-note {
+    text-align: center;
+}
+
+
+/* 7. Waiting board */
+
+.ink-room__board-preview {
+    width: 100%;
+    min-width: 0;
+
+    display: flex;
+    justify-content: center;
+}
+
+.ink-page--waiting .ink-room__board-surface {
+    width: min(100%, 520px);
+    max-width: 520px;
+
+    padding: 15px;
+
+    border: 1px solid #B78046;
+    border-radius: 9px;
+
+    background-color: #DEAD75;
+    background-size: cover;
+
+    box-shadow:
+        0 3px 0 rgba(111, 72, 41, 0.28),
+        0 10px 26px rgba(44, 34, 27, 0.19);
+}
+
+.ink-room__board-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: min(100%, 520px);
+    margin: 0 auto;
+
+    gap: 5px;
+}
+
+.ink-room__board-footer p {
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.88rem;
+    font-style: italic;
+
+    text-align: center;
+}
+
+.ink-room__board-footer .ink-divider {
+    max-width: 230px;
+}
+
+
+/* 8. Sidebar sections */
+
+.ink-page--waiting .ink-room__section {
+    width: 100%;
+    min-width: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    box-shadow: none;
+}
+
+.ink-page--waiting .ink-room__section-heading {
+    position: relative;
+    z-index: 0;
+
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 34px;
+    margin: 0 0 12px;
+    padding: 2px 20px 2px 12px;
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-heading);
+    font-size: clamp(1.2rem, 1.65vw, 1.5rem);
+    font-weight: 600;
+    font-style: italic;
+    line-height: 1.2;
+}
+
+.ink-room__section-heading::before {
+    position: absolute;
+    z-index: -1;
+
+    inset: 4px 0 1px 0;
+
+    background: rgba(173, 150, 127, 0.24);
+
+    clip-path: polygon(0% 35%,
+            8% 15%,
+            38% 10%,
+            73% 20%,
+            100% 48%,
+            80% 75%,
+            42% 94%,
+            10% 86%);
+
+    content: "";
+}
+
+.ink-room__section-heading svg {
+    margin-left: 5px;
+}
+
+.ink-room__sidebar>.ink-divider {
+    color: #A9947E;
+    opacity: 0.8;
+}
+
+
+/* 9. Room information list */
+
+.ink-room__info-list {
+    margin: 0;
+    padding: 0;
+}
+
+.ink-room__info-row {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr) minmax(0, auto);
+
+    align-items: center;
+
+    gap: 10px;
+    min-height: 32px;
+
+    border-bottom: 1px solid rgba(145, 130, 114, 0.28);
+}
+
+.ink-room__info-row:last-child {
+    border-bottom: none;
+}
+
+.ink-room__info-label {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+    min-width: 0;
+
+    color: var(--ink-muted-color);
+    font-size: 0.8rem;
+}
+
+.ink-room__info-label svg {
+    flex-shrink: 0;
+
+    color: #74685F;
+}
+
+.ink-room__info-value {
+    max-width: 165px;
+
+    overflow: hidden;
+
+    color: var(--ink-black);
+
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: right;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* 10. Invite friends */
+
+.ink-room__invite-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.ink-room__input,
+.ink-room__form-field {
+    width: 100%;
+    min-height: 42px;
+
+    padding: 9px 13px;
+
+    border: 1px solid var(--ink-input-border);
+    border-radius: 6px;
+
+    background: rgba(250, 247, 243, 0.66);
+    color: var(--ink-black);
+
+    font-size: 0.875rem;
+    outline: none;
+}
+
+.ink-room__input::placeholder,
+.ink-room__form-field::placeholder {
+    color: #888079;
+}
+
+.ink-room__input:focus,
+.ink-room__form-field:focus {
+    border-color: var(--ink-jade);
+
+    box-shadow: 0 0 0 2px rgba(52, 84, 89, 0.10);
+}
+
+.ink-room__friends-list {
+    display: flex;
+    flex-direction: column;
+
+    max-height: 255px;
+    overflow-y: auto;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.ink-room__friend-row {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-height: 51px;
+    padding: 7px 0;
+
+    border-bottom: 1px solid rgba(145, 130, 114, 0.27);
+}
+
+.ink-room__friend-row:last-child {
+    border-bottom: none;
+}
+
+.ink-room__friend-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.ink-room__friend-name {
+    overflow: hidden;
+
+    color: var(--ink-black);
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ink-room__friend-status {
+    color: var(--ink-muted-color);
+    font-size: 0.73rem;
+}
+
+.ink-room__invite-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    min-height: 34px;
+
+    border: 0;
+
+    background: transparent;
+    color: var(--ink-seal-red);
+
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ink-room__invite-button:hover:not(:disabled) {
+    color: #7E312C;
+}
+
+.ink-room__invite-button:disabled {
+    color: #8D8B87;
+    cursor: not-allowed;
+    text-decoration: none;
+}
+
+
+/* 11. Room chat */
+
+.ink-room__chat-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.ink-room__chat-messages {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    height: 250px;
+    min-height: 250px;
+
+    overflow-y: auto;
+
+    padding: 12px;
+
+    border: 1px solid rgba(142, 129, 116, 0.28);
+    border-radius: 6px;
+
+    background: rgba(250, 247, 243, 0.40);
+}
+
+.ink-room__chat-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+    min-height: 100px;
+
+    color: var(--ink-muted-color);
+    font-family: var(--ink-font-heading);
+    font-size: 0.85rem;
+    font-style: italic;
+
+    text-align: center;
+}
+
+.ink-room__chat-row {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.ink-room__chat-row--own {
+    justify-content: flex-end;
+}
+
+.ink-room__chat-message {
+    max-width: 92%;
+
+    padding: 9px 11px;
+
+    border: 1px solid rgba(145, 130, 114, 0.22);
+    border-radius: 5px;
+
+    background: rgba(245, 241, 234, 0.84);
+}
+
+.ink-room__chat-message--own {
+    border-color: rgba(73, 103, 97, 0.20);
+
+    background: rgba(215, 226, 219, 0.75);
+}
+
+.ink-room__chat-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 4px 10px;
+}
+
+.ink-room__chat-author {
+    color: var(--ink-jade);
+
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.ink-room__chat-author:hover {
+    text-decoration: underline;
+}
+
+.ink-room__chat-time {
+    color: var(--ink-muted-color);
+    font-size: 0.68rem;
+}
+
+.ink-room__chat-text {
+    margin-top: 4px;
+
+    color: var(--ink-black);
+    font-size: 0.825rem;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.ink-room__chat-error {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+.ink-room__load-older,
+.ink-room__text-link {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    align-self: flex-start;
+
+    border: 0;
+    background: transparent;
+
+    color: var(--ink-jade);
+
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ink-room__load-older:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ink-room__chat-form {
+    display: flex;
+    align-items: end;
+
+    gap: 8px;
+}
+
+.ink-room__chat-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+
+    padding: 10px 12px;
+
+    resize: none;
+
+    border: 1px solid var(--ink-input-border);
+    border-radius: 6px;
+
+    background: rgba(250, 247, 243, 0.72);
+
+    color: var(--ink-black);
+    font-size: 0.83rem;
+    line-height: 1.35;
+
+    outline: none;
+}
+
+.ink-room__chat-input:focus {
+    border-color: var(--ink-jade);
+
+    box-shadow: 0 0 0 2px rgba(52, 84, 89, 0.10);
+}
+
+.ink-room__chat-send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 43px;
+    height: 43px;
+
+    border: 0;
+    border-radius: 5px;
+
+    background: var(--ink-jade);
+    color: var(--ink-paper);
+}
+
+.ink-room__chat-send:hover:not(:disabled) {
+    background: #45686A;
+}
+
+.ink-room__chat-send:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* 12. Previous match */
+
+.ink-room__post-game {
+    display: flex;
+    flex-direction: column;
+
+    gap: 16px;
+    min-width: 0;
+}
+
+.ink-room__post-game-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    text-align: left;
+}
+
+.ink-room__post-game-heading svg {
+    color: #A27A49;
+}
+
+.ink-room__post-game-title {
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-heading);
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+.ink-room__post-game-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 12px 22px;
+}
+
+.ink-room__post-game-actions .ink-room__muted {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+}
+
+
+/* 13. Modal form styling */
+
+.ink-room__form-label {
+    display: block;
+
+    color: var(--ink-black);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.ink-room__form-hint {
+    color: var(--ink-muted-color);
+
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.ink-room__form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    padding-top: 16px;
+
+    border-top: 1px solid var(--ink-divider);
+}
+
+
+/* 14. Shared interactive focus */
+
+.ink-page--waiting .ink-room button:focus-visible,
+.ink-page--waiting .ink-room a:focus-visible,
+.ink-page--waiting .ink-room input:focus-visible,
+.ink-page--waiting .ink-room textarea:focus-visible,
+.ink-page--waiting .ink-room select:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 3px;
+}
+
+
+/* 15. Laptop and tablet */
+
+@media (max-width: 1100px) {
+    .ink-room__layout {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 30px;
+    }
+
+    .ink-room__sidebar {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        align-items: start;
+
+        gap: 20px;
+        padding: 0;
+
+        border-left: 0;
+        background: transparent;
+    }
+
+    .ink-room__sidebar>.ink-divider {
+        display: none;
+    }
+
+    .ink-room__sidebar>.ink-room__chat-section {
+        grid-column: 1 / -1;
+    }
+
+    .ink-room__header-main {
+        align-items: flex-start;
+    }
+}
+
+
+/* 16. Mobile */
+
+@media (max-width: 700px) {
+    .ink-room__header {
+        margin-bottom: 20px;
+    }
+
+    .ink-room__header-main {
+        flex-direction: column;
+        align-items: flex-start;
+
+        gap: 12px;
+    }
+
+    .ink-room__meta {
+        gap: 9px 14px;
+    }
+
+    .ink-page--waiting .ink-room__players {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 10px;
+    }
+
+    .ink-page--waiting .ink-room__player-slot {
+        min-height: 75px;
+        padding: 10px;
+    }
+
+    .ink-page--waiting .ink-room__vs {
+        font-size: 1.55rem;
+        text-align: center;
+    }
+
+    .ink-page--waiting .ink-room__sidebar {
+        display: flex;
+        flex-direction: column;
+
+        gap: 20px;
+    }
+
+    .ink-page--waiting .ink-room__board-surface {
+        padding: 9px;
+    }
+
+    .ink-room__info-value {
+        max-width: 50%;
+    }
+
+    .ink-room__chat-messages {
+        height: 260px;
+    }
+}
+
+
+/* 17. Very narrow screens */
+
+@media (max-width: 380px) {
+    .ink-room__meta {
+        gap: 8px 11px;
+    }
+
+    .ink-room__header-actions {
+        gap: 8px 15px;
+    }
+
+    .ink-page--waiting .ink-room__player-avatar {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+
+/* 18. Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ink-room__header-link,
+    .ink-room__chat-send,
+    .ink-room__invite-button {
+        transition: none;
+    }
+}
+
+/* Waiting room spectator styling */
+
+.ink-room__watch-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+.ink-room__observer-label {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 7px;
+
+    color: var(--ink-jade);
+
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.ink-room__header>.ink-room__muted {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 7px;
+}
+
+.ink-room__sidebar .ink-room__section>.ink-room__muted {
+    margin-bottom: 11px;
+}

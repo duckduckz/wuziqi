@@ -5,6 +5,7 @@
 @import "./ink-tokens.css";
 @import "./ink-components.css";
 @import "./ink-layout.css";
+@import "../features/rooms/styles/ink-room.css";
 
 
 /* basic styling */
