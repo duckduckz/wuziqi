@@ -1,14 +1,11 @@
 import {
-    Bot,
     Crown,
     Shield,
     Sprout,
 } from 'lucide-react';
 
-import {
-    AiDifficulty,
-    type AiDifficulty as AiDifficultyType,
-} from '@/types/api';
+import { AiDifficulty, type AiDifficulty as AiDifficultyType } from '@/types/api';
+import { InkSectionTitle } from '@/components/ui';
 
 interface AiDifficultySelectorProps {
     value: AiDifficultyType;
@@ -20,23 +17,23 @@ const difficulties = [
     {
         value: AiDifficulty.Beginner,
         title: 'Beginner',
-        description: 'A friendly opponent that chooses random moves.',
+        description:
+            'A friendly opponent that chooses random moves.',
         icon: Sprout,
-        color: 'border-cyan-400',
     },
     {
         value: AiDifficulty.Intermediate,
         title: 'Intermediate',
-        description: 'Looks for wins, blocks threats, and builds lines.',
+        description:
+            'Looks for wins, blocks threats, and builds lines.',
         icon: Shield,
-        color: 'border-purple-400',
     },
     {
         value: AiDifficulty.Advanced,
         title: 'Advanced',
-        description: 'Uses stronger positional attack and defense.',
+        description:
+            'Uses stronger positional attack and defense.',
         icon: Crown,
-        color: 'border-amber-400',
     },
 ] as const;
 
@@ -46,76 +43,55 @@ export function AiDifficultySelector({
     disabled = false,
 }: AiDifficultySelectorProps) {
     return (
-        <div className="space-y-4">
-            <div className="flex items-center gap-3">
-                <Bot
-                    size={22}
-                    className="text-cyan-300"
-                />
+        <div className="ink-ai-setup__difficulty">
+            <InkSectionTitle>
+                Choose AI Difficulty
+            </InkSectionTitle>
 
-                <div>
-                    <h2 className="text-lg font-bold text-white">
-                        Choose AI Difficulty
-                    </h2>
-
-                    <p className="text-sm text-slate-300">
-                        Select the opponent you want to challenge.
-                    </p>
-                </div>
-            </div>
+            <p className="ink-ai-setup__section-description">
+                Select the opponent you want to challenge.
+            </p>
 
             <div
                 aria-label="AI difficulty"
-                className="grid gap-3 md:grid-cols-3"
+                className="ink-ai-setup__difficulty-list"
             >
                 {difficulties.map((difficulty) => {
                     const Icon = difficulty.icon;
-                    const selected = value === difficulty.value;
+
+                    const selected =
+                        value === difficulty.value;
 
                     return (
                         <button
                             key={difficulty.value}
                             type="button"
                             aria-pressed={selected}
+                            data-selected={selected}
                             disabled={disabled}
+                            className="ink-ai-setup__difficulty-option"
                             onClick={() => {
-                                onChange(difficulty.value);
+                                onChange(
+                                    difficulty.value
+                                );
                             }}
-                            className={`
-                                flex min-h-44 flex-col
-                                items-start rounded-xl border-2
-                                p-4 text-left transition-all
-                                focus-visible:outline-2
-                                focus-visible:outline-offset-2
-                                focus-visible:outline-cyan-300
-                                disabled:cursor-not-allowed
-                                disabled:opacity-50
-                                ${
-                                    selected
-                                        ? `${difficulty.color} bg-[#153569] shadow-[0_0_20px_rgba(34,211,238,0.12)]`
-                                        : 'border-white/15 bg-[#0b2042]/85 hover:border-cyan-400/40'
-                                }
-                            `}
                         >
                             <Icon
                                 size={28}
-                                className={
-                                    selected
-                                        ? 'text-cyan-200'
-                                        : 'text-slate-300'
-                                }
+                                aria-hidden="true"
+                                className="ink-ai-setup__difficulty-icon"
                             />
 
-                            <h3 className="mt-4 font-bold text-white">
+                            <span className="ink-ai-setup__difficulty-name">
                                 {difficulty.title}
-                            </h3>
+                            </span>
 
-                            <p className="mt-2 text-xs leading-5 text-slate-300">
+                            <span className="ink-ai-setup__difficulty-description">
                                 {difficulty.description}
-                            </p>
+                            </span>
 
                             {selected && (
-                                <span className="mt-3 text-xs font-semibold text-cyan-300">
+                                <span className="ink-ai-setup__selected">
                                     Selected
                                 </span>
                             )}

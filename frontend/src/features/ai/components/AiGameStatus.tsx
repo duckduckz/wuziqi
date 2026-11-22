@@ -43,14 +43,14 @@ export function AiGameStatus({
         return (
             <div
                 role="status"
-                className="
-                    flex items-center justify-center
-                    gap-2 rounded-xl border
-                    border-cyan-400/30 bg-[#0d2852]/80
-                    p-3 text-center text-sm text-cyan-100
-                "
+                className="ink-ai-game__status"
+                data-state="finished"
             >
-                <CheckCircle2 size={18} />
+                <CheckCircle2
+                    size={18}
+                    aria-hidden="true"
+                />
+
                 {message}
             </div>
         );
@@ -60,17 +60,13 @@ export function AiGameStatus({
         return (
             <div
                 role="status"
-                className="
-                    flex items-center justify-center
-                    gap-2 rounded-xl border
-                    border-purple-400/35
-                    bg-purple-500/15 p-3
-                    text-sm text-purple-100
-                "
+                className="ink-ai-game__status"
+                data-state="thinking"
             >
                 <LoaderCircle
                     size={18}
                     className="animate-spin"
+                    aria-hidden="true"
                 />
 
                 AI is thinking...
@@ -81,15 +77,14 @@ export function AiGameStatus({
     return (
         <div
             role="status"
-            className="
-                flex items-center justify-center
-                gap-2 rounded-xl border
-                border-emerald-400/35
-                bg-emerald-500/10 p-3
-                text-sm text-emerald-200
-            "
+            className="ink-ai-game__status"
+            data-state="turn"
         >
-            <Bot size={18} />
+            <Bot
+                size={18}
+                aria-hidden="true"
+            />
+
             Your turn — place a black stone
         </div>
     );

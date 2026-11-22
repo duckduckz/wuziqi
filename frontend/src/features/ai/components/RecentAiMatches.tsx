@@ -4,7 +4,7 @@ import { ArrowRight, History } from 'lucide-react';
 
 import { AiMatchResult, GameStatus, type AiMatchSummary } from '@/types/api';
 
-import { Panel, Spinner } from '@/components/ui';
+import { InkSectionTitle, Spinner } from '@/components/ui';
 
 import { queryKeys } from '@/lib/api/queryKeys';
 import { toApiError } from '@/lib/api/apiError';
@@ -48,90 +48,90 @@ export function RecentAiMatches() {
     });
 
     return (
-        <Panel title="Recent AI Matches">
+        <div className="ink-ai-setup__history">
+            <InkSectionTitle>
+                Recent AI Matches
+            </InkSectionTitle>
+
             {matchesQuery.isPending ? (
-                <div className="flex justify-center py-6">
+                <div className="ink-ai-setup__loading">
                     <Spinner
                         size="md"
                         label="Loading recent matches"
                     />
                 </div>
             ) : matchesQuery.isError ? (
-                <div className="space-y-3">
-                    <p role="alert" className="text-sm text-rose-300">
-                        {toApiError(matchesQuery.error).message}
+                <div className="ink-ai-setup__history-error">
+                    <p role="alert">
+                        {toApiError(
+                            matchesQuery.error
+                        ).message}
                     </p>
 
                     <button
                         type="button"
+                        className="ink-ai-setup__text-link"
                         onClick={() => {
                             void matchesQuery.refetch();
                         }}
-                        className="text-sm text-cyan-300 hover:underline"
                     >
                         Try again
                     </button>
                 </div>
             ) : matchesQuery.data.length === 0 ? (
-                <p className="text-sm text-slate-300">
-                    No AI matches yet. Start your first challenge!
+                <p className="ink-ai-setup__empty">
+                    No AI matches yet.
+                    Start your first challenge!
                 </p>
             ) : (
-                <div className="space-y-2">
+                <ul className="ink-ai-setup__match-list">
                     {matchesQuery.data.map((match) => (
-                        <Link
-                            key={match.id}
-                            to={`/ai/${match.id}`}
-                            className="
-                                flex items-center justify-between
-                                gap-3 rounded-xl border
-                                border-white/10
-                                bg-[#0b2042]/70 p-3
-                                transition-colors
-                                hover:border-cyan-400/50
-                                hover:bg-[#102e5a]
-                            "
-                        >
-                            <div className="flex min-w-0 items-center gap-3">
+                        <li key={match.id}>
+                            <Link
+                                to={`/ai/${match.id}`}
+                                className="ink-ai-setup__match-row"
+                            >
                                 <History
                                     size={19}
-                                    className="shrink-0 text-cyan-300"
+                                    aria-hidden="true"
                                 />
 
-                                <div className="min-w-0">
-                                    <p className="font-semibold text-white">
-                                        {getDifficultyName(match.difficulty)}
-                                    </p>
+                                <span className="ink-ai-setup__match-details">
+                                    <strong>
+                                        {getDifficultyName(
+                                            match.difficulty
+                                        )}
+                                    </strong>
 
-                                    <p className="mt-1 text-xs text-slate-400">
+                                    <small>
                                         {new Date(
                                             match.startedAt
                                         ).toLocaleString()}
                                         {' · '}
-                                        {match.lastMoveNumber} moves
-                                    </p>
-                                </div>
-                            </div>
+                                        {match.lastMoveNumber}
+                                        {' '}moves
+                                    </small>
+                                </span>
 
-                            <div className="flex shrink-0 items-center gap-2">
                                 <span
-                                    className="
-                                        text-xs font-semibold
-                                        text-cyan-200
-                                    "
+                                    className="ink-ai-setup__match-status"
+                                    data-active={
+                                        match.status ===
+                                        GameStatus.Active
+                                    }
                                 >
                                     {getResultLabel(match)}
                                 </span>
 
                                 <ArrowRight
-                                    size={16}
-                                    className="text-cyan-300"
+                                    size={17}
+                                    aria-hidden="true"
                                 />
-                            </div>
-                        </Link>
+                            </Link>
+                        </li>
                     ))}
-                </div>
+                </ul>
             )}
-        </Panel>
+        </div>
     );
 }

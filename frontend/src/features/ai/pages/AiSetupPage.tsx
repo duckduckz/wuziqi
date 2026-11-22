@@ -5,7 +5,7 @@ import { ArrowLeft, Bot, Play } from 'lucide-react';
 
 import { AiDifficulty, type AiDifficulty as AiDifficultyType } from '@/types/api';
 
-import { Button, Panel } from '@/components/ui';
+import { Button } from '@/components/ui';
 
 import { toApiError } from '@/lib/api/apiError';
 
@@ -22,68 +22,65 @@ export function AiSetupPage() {
     const createGame = useCreateAiGame();
 
     return (
-        <div className="space-y-6">
+        <div
+            className="ink-ui ink-ai-setup"
+            data-ink-theme="light"
+        >
             <Link
                 to="/lobby"
-                className="
-                    inline-flex items-center gap-2
-                    text-sm text-cyan-200
-                    hover:text-white
-                "
+                className="ink-ai-setup__back"
             >
-                <ArrowLeft size={16} />
+                <ArrowLeft
+                    size={16}
+                    aria-hidden="true"
+                />
+
                 Back to Lobby
             </Link>
 
-            <Panel tone="glow">
-                <div
-                    className="
-                        grid items-center gap-6
-                        md:grid-cols-[minmax(0,1fr)_240px]
-                    "
-                >
-                    <div>
-                        <span
-                            className="
-                                inline-flex items-center gap-2
-                                rounded-full border
-                                border-purple-400/40
-                                bg-purple-500/15 px-3 py-1
-                                text-xs font-bold text-purple-200
-                            "
-                        >
-                            <Bot size={15} />
-                            Solo Practice
-                        </span>
+            <header className="ink-ai-setup__hero">
+                <span
+                    className="ink-ai-setup__hero-decoration"
+                    aria-hidden="true"
+                />
 
-                        <h1 className="mt-4 text-3xl font-black text-white">
-                            Play vs AI
-                        </h1>
+                <div className="ink-ai-setup__hero-copy">
+                    <p className="ink-ai-setup__eyebrow">
+                        <Bot
+                            size={16}
+                            aria-hidden="true"
+                        />
 
-                        <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">
-                            Challenge CloudBoard AI, practice your
-                            Gomoku strategy, and improve at your
-                            own pace. Your AI matches are saved
-                            independently from multiplayer games.
-                        </p>
+                        Solo Practice
+                    </p>
 
-                        <p className="mt-3 text-xs text-cyan-200">
-                            You play Black and always make the first move.
-                        </p>
-                    </div>
+                    <h1 className="ink-ai-setup__title">
+                        Play vs AI
+                    </h1>
 
-                    <img
-                        src="/assets/decorations/moon-glow.webp"
-                        alt=""
-                        className="
-                            mx-auto h-44 w-full
-                            object-contain
-                        "
-                    />
+                    <p className="ink-ai-setup__description">
+                        Challenge CloudBoard AI, practice
+                        your Gomoku strategy, and improve
+                        at your own pace.
+                    </p>
+
+                    <p className="ink-ai-setup__description">
+                        Your AI matches are saved
+                        independently from multiplayer
+                        games.
+                    </p>
+
+                    <p className="ink-ai-setup__note">
+                        You play Black and always make
+                        the first move.
+                    </p>
                 </div>
-            </Panel>
+            </header>
 
-            <Panel>
+            <section
+                className="ink-ai-setup__main"
+                aria-label="AI match setup"
+            >
                 <AiDifficultySelector
                     value={difficulty}
                     onChange={setDifficulty}
@@ -93,13 +90,15 @@ export function AiSetupPage() {
                 {createGame.isError && (
                     <p
                         role="alert"
-                        className="mt-4 text-sm text-rose-300"
+                        className="ink-ai-setup__error"
                     >
-                        {toApiError(createGame.error).message}
+                        {toApiError(
+                            createGame.error
+                        ).message}
                     </p>
                 )}
 
-                <div className="mt-6 flex justify-center">
+                <div className="ink-ai-setup__start">
                     <Button
                         size="lg"
                         isLoading={createGame.isPending}
@@ -108,13 +107,22 @@ export function AiSetupPage() {
                             createGame.mutate(difficulty);
                         }}
                     >
-                        <Play size={18} />
+                        <Play
+                            size={18}
+                            aria-hidden="true"
+                        />
+
                         Start AI Match
                     </Button>
                 </div>
-            </Panel>
+            </section>
 
-            <RecentAiMatches />
+            <section
+                className="ink-ai-setup__recent"
+                aria-label="Recent AI matches"
+            >
+                <RecentAiMatches />
+            </section>
         </div>
     );
 }
