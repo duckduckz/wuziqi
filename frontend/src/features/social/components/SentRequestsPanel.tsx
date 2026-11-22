@@ -61,10 +61,7 @@ export function SentRequestsPanel({
                     return (
                         <li
                             key={request.requestId}
-                            className="
-                                flex flex-wrap items-center
-                                gap-3 py-3
-                            "
+                            className="ink-social__request-row"
                         >
                             <Avatar
                                 name={request.displayName}
@@ -91,8 +88,8 @@ export function SentRequestsPanel({
                             <span
                                 className={
                                     isPending
-                                        ? 'text-xs font-semibold text-amber-300'
-                                        : 'text-xs font-semibold text-slate-300'
+                                        ? 'ink-social__request-status ink-social__request-status--pending'
+                                        : 'ink-social__request-status'
                                 }
                             >
                                 {getRequestStatusLabel(request.status)}

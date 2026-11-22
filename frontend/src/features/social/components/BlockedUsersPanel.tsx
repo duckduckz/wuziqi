@@ -45,10 +45,7 @@ export function BlockedUsersPanel({
                     {users.map((user) => (
                         <li
                             key={user.userId}
-                            className="
-                                flex flex-wrap items-center
-                                gap-3 py-3
-                            "
+                            className="ink-social__request-row"
                         >
                             <Avatar
                                 name={user.displayName}

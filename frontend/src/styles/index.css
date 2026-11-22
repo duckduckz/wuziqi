@@ -9,6 +9,7 @@
 @import "../features/game/styles/ink-board.css";
 @import "../features/game/styles/ink-game.css";
 @import "./ink-dialogs.css";
+@import "../features/social/styles/ink-social.css";
 
 
 /* basic styling */

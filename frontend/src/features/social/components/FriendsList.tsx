@@ -26,82 +26,98 @@ interface FriendsListProps {
 export function FriendsList({
     friends,
 }: FriendsListProps) {
-    const [search, setSearch] = useState('');
+    const [search, setSearch] =
+        useState('');
+
     const [filter, setFilter] =
         useState<StatusFilter>('all');
-    const [page, setPage] = useState(1);
 
-    const presenceQuery = useFriendPresence();
+    const [page, setPage] =
+        useState(1);
+
+    const presenceQuery =
+        useFriendPresence();
+
     const presence = presenceQuery.data;
 
-    const filteredFriends = friends.filter((friend) => {
-        const status =
-            presence?.[friend.userId]?.status ??
-            friend.presenceStatus;
+    const filteredFriends = friends.filter(
+        (friend) => {
+            const status =
+                presence?.[friend.userId]?.status ??
+                friend.presenceStatus;
 
-        const term = search.trim().toLowerCase();
+            const term =
+                search.trim().toLowerCase();
 
-        const matchesSearch =
-            friend.displayName.toLowerCase().includes(term) ||
-            friend.username.toLowerCase().includes(term);
+            const matchesSearch =
+                friend.displayName
+                    .toLowerCase()
+                    .includes(term) ||
+                friend.username
+                    .toLowerCase()
+                    .includes(term);
 
-        let matchesStatus = true;
+            let matchesStatus = true;
 
-        switch (filter) {
-            case 'online':
-                matchesStatus =
-                    status !== PresenceStatus.Offline;
-                break;
+            switch (filter) {
+                case 'online':
+                    matchesStatus =
+                        status !== PresenceStatus.Offline;
+                    break;
 
-            case 'offline':
-                matchesStatus =
-                    status === PresenceStatus.Offline;
-                break;
+                case 'offline':
+                    matchesStatus =
+                        status === PresenceStatus.Offline;
+                    break;
 
-            case 'lobby':
-                matchesStatus =
-                    status === PresenceStatus.InLobby;
-                break;
+                case 'lobby':
+                    matchesStatus =
+                        status === PresenceStatus.InLobby;
+                    break;
 
-            case 'room':
-                matchesStatus =
-                    status === PresenceStatus.InRoom;
-                break;
+                case 'room':
+                    matchesStatus =
+                        status === PresenceStatus.InRoom;
+                    break;
 
-            case 'game':
-                matchesStatus =
-                    status === PresenceStatus.Playing;
-                break;
+                case 'game':
+                    matchesStatus =
+                        status === PresenceStatus.Playing;
+                    break;
+            }
+
+            return matchesSearch && matchesStatus;
         }
-
-        return matchesSearch && matchesStatus;
-    });
+    );
 
     const totalPages = Math.max(
         1,
-        Math.ceil(filteredFriends.length / PAGE_SIZE)
+        Math.ceil(
+            filteredFriends.length / PAGE_SIZE
+        )
     );
 
-    const currentPage = Math.min(page, totalPages);
+    const currentPage =
+        Math.min(page, totalPages);
 
-    const start = (currentPage - 1) * PAGE_SIZE;
+    const start =
+        (currentPage - 1) * PAGE_SIZE;
 
-    const visibleFriends = filteredFriends.slice(
-        start,
-        start + PAGE_SIZE
-    );
+    const visibleFriends =
+        filteredFriends.slice(
+            start,
+            start + PAGE_SIZE
+        );
 
     return (
-        <div className="space-y-4">
-            <div className="flex flex-wrap gap-3">
-                <div className="relative min-w-44 flex-1">
+        <div className="ink-social__friends-list">
+            {/* Search and status filter */}
+            <div className="ink-social__filters">
+                <div className="ink-social__search-wrap">
                     <Search
                         size={18}
+                        className="ink-social__search-icon"
                         aria-hidden="true"
-                        className="
-                            absolute left-3 top-1/2
-                            -translate-y-1/2 text-slate-400
-                        "
                     />
 
                     <input
@@ -113,14 +129,7 @@ export function FriendsList({
                             setPage(1);
                         }}
                         placeholder="Search friends..."
-                        className="
-                            min-h-11 w-full rounded-xl
-                            border border-cyan-400/30
-                            bg-[#10284e]/80
-                            pl-10 pr-3 text-sm text-white
-                            outline-none
-                            focus:border-cyan-300
-                        "
+                        className="ink-social__search"
                     />
                 </div>
 
@@ -131,35 +140,50 @@ export function FriendsList({
                         setFilter(
                             event.target.value as StatusFilter
                         );
+
                         setPage(1);
                     }}
-                    className="
-                        min-h-11 rounded-xl
-                        border border-cyan-400/30
-                        bg-[#10284e] px-3
-                        text-sm text-white
-                    "
+                    className="ink-social__select"
                 >
-                    <option value="all">All Statuses</option>
-                    <option value="online">Online</option>
-                    <option value="offline">Offline</option>
-                    <option value="lobby">In Lobby</option>
-                    <option value="room">In Room</option>
-                    <option value="game">In Game</option>
+                    <option value="all">
+                        All Statuses
+                    </option>
+
+                    <option value="online">
+                        Online
+                    </option>
+
+                    <option value="offline">
+                        Offline
+                    </option>
+
+                    <option value="lobby">
+                        In Lobby
+                    </option>
+
+                    <option value="room">
+                        In Room
+                    </option>
+
+                    <option value="game">
+                        In Game
+                    </option>
                 </select>
             </div>
 
+            {/* Actual friends */}
             {friends.length === 0 ? (
                 <EmptyState
                     title="No friends yet"
                     description="Search for players and send your first friend request."
                 />
             ) : filteredFriends.length === 0 ? (
-                <p className="py-8 text-center text-sm text-slate-400">
-                    No friends match your search and status filters.
+                <p className="ink-social__empty">
+                    No friends match your search
+                    and status filters.
                 </p>
             ) : (
-                <ul className="divide-y divide-white/10">
+                <ul className="ink-social__list">
                     {visibleFriends.map((friend) => {
                         const snapshot =
                             presence?.[friend.userId];
@@ -182,24 +206,20 @@ export function FriendsList({
                 </ul>
             )}
 
+            {/* Pagination */}
             {filteredFriends.length > 0 && (
-                <div
-                    className="
-                        flex flex-wrap items-center
-                        justify-between gap-3
-                        border-t border-white/10 pt-4
-                    "
-                >
-                    <span className="text-xs text-slate-400">
+                <div className="ink-social__pagination">
+                    <span className="ink-social__muted">
                         Showing {start + 1}–
                         {Math.min(
                             start + PAGE_SIZE,
                             filteredFriends.length
                         )}
-                        {' '}of {filteredFriends.length} friends
+                        {' '}of {filteredFriends.length}
+                        {' '}friends
                     </span>
 
-                    <div className="flex items-center gap-2">
+                    <div className="ink-social__pagination-actions">
                         <Button
                             variant="outline"
                             size="sm"
@@ -211,14 +231,16 @@ export function FriendsList({
                             Previous
                         </Button>
 
-                        <span className="text-xs text-white">
+                        <span className="ink-social__page-number">
                             {currentPage}/{totalPages}
                         </span>
 
                         <Button
                             variant="outline"
                             size="sm"
-                            disabled={currentPage >= totalPages}
+                            disabled={
+                                currentPage >= totalPages
+                            }
                             onClick={() => {
                                 setPage(currentPage + 1);
                             }}
@@ -229,14 +251,14 @@ export function FriendsList({
                 </div>
             )}
 
-            <p
-                className="
-                    flex items-center gap-2
-                    text-xs text-slate-400
-                "
-            >
-                <UsersRound size={14} />
-                Presence updates automatically while connected.
+            <p className="ink-social__presence-note">
+                <UsersRound
+                    size={14}
+                    aria-hidden="true"
+                />
+
+                Presence updates automatically
+                while connected.
             </p>
         </div>
     );

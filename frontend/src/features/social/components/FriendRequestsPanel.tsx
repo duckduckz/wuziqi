@@ -23,7 +23,7 @@ export function FriendRequestsPanel({
 
     if (pendingRequests.length === 0) {
         return (
-            <p className="py-5 text-sm text-slate-400">
+            <p className="ink-social__muted py-5">
                 No pending friend requests.
             </p>
         );
@@ -34,13 +34,13 @@ export function FriendRequestsPanel({
             {action.isError && (
                 <p
                     role="alert"
-                    className="text-sm text-rose-300"
+                    className="ink-social__error"
                 >
                     {toApiError(action.error).message}
                 </p>
             )}
 
-            <ul className="divide-y divide-white/10">
+            <ul className="ink-social__list">
                 {pendingRequests.map((request) => {
                     const isCurrent =
                         action.isPending &&
@@ -50,10 +50,7 @@ export function FriendRequestsPanel({
                     return (
                         <li
                             key={request.requestId}
-                            className="
-                                flex flex-wrap items-center
-                                gap-3 py-3
-                            "
+                            className="ink-social__request-row"
                         >
                             <Avatar
                                 name={request.displayName}
@@ -62,15 +59,15 @@ export function FriendRequestsPanel({
                             />
 
                             <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-bold text-white">
+                                <p className="ink-social__request-name">
                                     {request.displayName}
                                 </p>
 
-                                <p className="text-xs text-slate-400">
+                                <p className="ink-social__muted">
                                     @{request.username}
                                 </p>
 
-                                <p className="mt-1 text-xs text-slate-400">
+                                <p className="mt-1 ink-social__muted">
                                     Wants to add you as a friend
                                 </p>
                             </div>
