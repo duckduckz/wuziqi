@@ -372,96 +372,98 @@ export function GamePage() {
                 </section>
 
                 {/* left side information */}
+
                 <aside
-                    className="
-                        ink-game__paper
-                        ink-game__left
-                    "
+                    className="ink-game__sidebar ink-game__left"
                     data-ink-theme="light"
                     aria-label="Game information and actions"
                 >
-                    <GameInfoPanel
-                        game={game}
-                        room={room}
-                    />
+                    <div className="ink-game__paper ink-game__paper-sidebar">
+                        <GameInfoPanel
+                            game={game}
+                            room={room}
+                        />
 
-                    <InkDivider
-                        variant="brush"
-                        className="ink-game__divider"
-                    />
+                        <InkDivider
+                            variant="brush"
+                            className="ink-game__divider"
+                        />
 
-                    <GamePlayersPanel
-                        game={game}
-                        room={room}
-                        viewerUserId={user?.id}
-                    />
+                        <GamePlayersPanel
+                            game={game}
+                            room={room}
+                            viewerUserId={user?.id}
+                        />
 
-                    {isPlayer && isActive && (
-                        <>
-                            <InkDivider
-                                variant="brush"
-                                className="ink-game__divider"
-                            />
-
-                            <section
-                                className="ink-game__section"
-                                aria-label="Game Actions"
-                            >
-                                <InkSectionTitle>
-                                    Game Actions
-                                </InkSectionTitle>
-
-                                <GameActions
-                                    game={game}
-                                    viewerUserId={user?.id}
+                        {isPlayer && isActive && (
+                            <>
+                                <InkDivider
+                                    variant="brush"
+                                    className="ink-game__divider"
                                 />
-                            </section>
-                        </>
-                    )}
+
+                                <section
+                                    className="ink-game__section"
+                                    aria-label="Game Actions"
+                                >
+                                    <InkSectionTitle>
+                                        Game Actions
+                                    </InkSectionTitle>
+
+                                    <GameActions
+                                        game={game}
+                                        viewerUserId={user?.id}
+                                    />
+                                </section>
+                            </>
+                        )}
+                    </div>
                 </aside>
 
+
                 {/* right side information */}
+
                 <aside
-                    className="
-                        ink-game__paper
-                        ink-game__right
-                    "
+                    className="ink-game__sidebar ink-game__right"
                     data-ink-theme="light"
                     aria-label="Match history spectators and chat"
                 >
-                    <MoveHistory
-                        moves={
-                            boardState.isConsistent
-                                ? moves
-                                : []
-                        }
-                        blackPlayerId={game.blackPlayerId}
-                    />
+                    <div className="ink-game__paper ink-game__paper-sidebar">
+                        <MoveHistory
+                            moves={
+                                boardState.isConsistent
+                                    ? moves
+                                    : []
+                            }
+                            blackPlayerId={game.blackPlayerId}
+                        />
 
-                    <InkDivider
-                        variant="brush"
-                        className="ink-game__divider"
-                    />
+                        <InkDivider
+                            variant="brush"
+                            className="ink-game__divider"
+                        />
 
-                    <SpectatorPanel
-                        count={spectatorCount}
-                        isSpectator={isSpectator}
-                        isLive={isActive}
-                        canWatchLive={canWatchLive}
-                    />
+                        <SpectatorPanel
+                            count={spectatorCount}
+                            isSpectator={isSpectator}
+                            isLive={isActive}
+                            canWatchLive={canWatchLive}
+                        />
 
-                    <InkDivider
-                        variant="brush"
-                        className="ink-game__divider"
-                    />
+                        <InkDivider
+                            variant="brush"
+                            className="ink-game__divider"
+                        />
 
-                    <GameChatPanel
-                        gameId={game.gameId}
-                        canRead={canReadChat}
-                        canSend={canSendChat}
-                        isSpectator={isSpectator}
-                    />
+                        <GameChatPanel
+                            gameId={game.gameId}
+                            canRead={canReadChat}
+                            canSend={canSendChat}
+                            isSpectator={isSpectator}
+                        />
+                    </div>
                 </aside>
+
             </div>
 
             {/* keep original result modal */}

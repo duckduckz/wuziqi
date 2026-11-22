@@ -248,51 +248,159 @@
 
 /* 4. sidebars */
 
-.ink-game__paper {
+.ink-ui.ink-game .ink-game__paper {
     position: relative;
     isolation: isolate;
 
     display: flex;
     flex-direction: column;
 
+    width: 100%;
     min-width: 0;
 
     gap: 18px;
 
-    padding: 19px 18px 24px;
+    padding: 26px 20px 34px;
 
     border: 0;
-    border-top: 1px solid rgba(164, 148, 127, 0.64);
-
     border-radius: 0;
 
-    background:
-        linear-gradient(180deg,
-            rgba(250, 247, 242, 0.96),
-            rgba(240, 235, 225, 0.94));
+    background: transparent;
+    box-shadow: none;
 
     color: var(--ink-black);
-
     color-scheme: light;
 
-    box-shadow:
-        0 6px 22px rgba(9, 17, 17, 0.16);
+    overflow: visible;
 }
 
-.ink-game__paper::before {
+
+/* paper silhouette */
+
+.ink-ui.ink-game .ink-game__paper::before {
     position: absolute;
-    top: 0;
-    left: 12%;
+    inset: -18px -18px;
 
-    width: 76%;
-    height: 2px;
+    z-index: -1;
 
-    background: linear-gradient(90deg,
-            transparent,
-            rgba(71, 79, 72, 0.48),
-            transparent);
+    display: block;
+
+    background:
+        radial-gradient(ellipse at 25% 4%,
+            rgba(255, 255, 255, 0.55),
+            transparent 45%),
+        radial-gradient(ellipse at 68% 90%,
+            rgba(99, 117, 108, 0.15),
+            transparent 42%),
+        linear-gradient(180deg,
+            rgba(245, 241, 232, 0.95) 0%,
+            rgba(244, 239, 229, 0.94) 45%,
+            rgba(236, 232, 221, 0.92) 100%);
+
+    -webkit-mask-image:
+        url("/assets/ink/decorations/game-paper-brush-mask.svg");
+
+    mask-image:
+        url("/assets/ink/decorations/game-paper-brush-mask.svg");
+
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+
+    -webkit-mask-position: center;
+    mask-position: center;
+
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+
+    mask-mode: alpha;
+
+    filter: drop-shadow(0 8px 12px rgba(9, 18, 22, 0.14));
+
+    pointer-events: none;
 
     content: "";
+}
+
+
+/* ink wash and paper discoloration */
+
+.ink-ui.ink-game .ink-game__paper::after {
+    position: absolute;
+    inset: -18px -18px;
+
+    z-index: -1;
+
+    background:
+        radial-gradient(ellipse at 5% 42%,
+            rgba(69, 85, 82, 0.13),
+            transparent 24%),
+        radial-gradient(ellipse at 96% 67%,
+            rgba(76, 87, 82, 0.11),
+            transparent 28%),
+        radial-gradient(ellipse at 45% 101%,
+            rgba(66, 85, 81, 0.22),
+            transparent 46%),
+        radial-gradient(ellipse at 48% 0%,
+            rgba(109, 98, 84, 0.12),
+            transparent 32%);
+
+    -webkit-mask-image:
+        url("/assets/ink/decorations/game-paper-brush-mask.svg");
+
+    mask-image:
+        url("/assets/ink/decorations/game-paper-brush-mask.svg");
+
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+
+    mask-mode: alpha;
+
+    opacity: 0.72;
+
+    pointer-events: none;
+
+    content: "";
+}
+
+
+.ink-ui.ink-game .ink-game__paper>* {
+    position: relative;
+    z-index: 1;
+}
+
+.ink-ui.ink-game .ink-game__paper>.ink-game__section {
+    min-width: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    box-shadow: none;
+}
+
+
+/*  brush dividers */
+
+.ink-ui.ink-game .ink-game__paper>.ink-game__divider {
+    margin: 2px 0;
+
+    opacity: 0.64;
+}
+
+
+/* ink wash for each paper column */
+
+.ink-ui.ink-game .ink-game__left .ink-game__paper::after,
+.ink-ui.ink-game .ink-game__paper.ink-game__left::after {
+    opacity: 0.82;
+}
+
+.ink-ui.ink-game .ink-game__right .ink-game__paper::after,
+.ink-ui.ink-game .ink-game__paper.ink-game__right::after {
+    opacity: 0.62;
 }
 
 
@@ -1130,5 +1238,22 @@
     .ink-game__chat-send,
     .ink-game__text-link {
         transition: none;
+    }
+}
+
+@media (max-width: 759px) {
+    .ink-ui.ink-game .ink-game__paper {
+        padding: 22px 16px 28px;
+    }
+
+    .ink-ui.ink-game .ink-game__paper::before,
+    .ink-ui.ink-game .ink-game__paper::after {
+        inset: -10px -6px;
+    }
+}
+
+@media (max-width: 380px) {
+    .ink-ui.ink-game .ink-game__paper {
+        padding: 20px 13px 25px;
     }
 }

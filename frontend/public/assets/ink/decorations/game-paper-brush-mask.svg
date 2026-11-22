@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1400" viewBox="0 0 1000 1400" preserveAspectRatio="none">
+    <defs>
+        <!-- Soft fading at the paper's top and bottom -->
+        <linearGradient id="paper-opacity" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+            <stop offset="3%" stop-color="#ffffff" stop-opacity="0.96" />
+            <stop offset="10%" stop-color="#ffffff" stop-opacity="1" />
+            <stop offset="88%" stop-color="#ffffff" stop-opacity="1" />
+            <stop offset="97%" stop-color="#ffffff" stop-opacity="0.90" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.38" />
+        </linearGradient>
+
+        <!-- Organic ink-brush edge displacement -->
+        <filter id="rough-brush" x="-10%" y="-8%" width="120%" height="116%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.024 0.018" numOctaves="3" seed="12" result="noise" />
+
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="40" xChannelSelector="R" yChannelSelector="G" result="distorted" />
+
+            <feGaussianBlur in="distorted" stdDeviation="2.5" />
+        </filter>
+    </defs>
+
+    <!-- Main irregular paper surface -->
+    <path fill="url(#paper-opacity)" filter="url(#rough-brush)" d="
+            M 42 56
+            C 158 24, 270 44, 384 32
+            C 504 19, 616 44, 748 30
+            C 849 24, 927 36, 958 58
+
+            L 969 98
+            L 958 178
+            L 971 262
+            L 959 357
+            L 969 477
+            L 960 588
+            L 971 704
+            L 961 834
+            L 970 951
+            L 958 1072
+            L 968 1202
+            L 951 1328
+
+            C 885 1372, 777 1353, 678 1365
+            C 560 1375, 465 1352, 354 1368
+            C 247 1376, 137 1351, 53 1339
+
+            L 36 1279
+            L 45 1157
+            L 31 1030
+            L 43 925
+            L 30 805
+            L 42 688
+            L 28 561
+            L 42 442
+            L 30 327
+            L 43 214
+            L 29 110
+
+            Z
+        " />
+
+    <!-- Dry-brush fragments near the upper edge -->
+    <g fill="#ffffff" opacity="0.35">
+        <path d="
+                M 20 64
+                C 118 35, 180 40, 260 42
+                C 165 47, 105 49, 20 76
+                Z
+            " />
+
+        <path d="
+                M 625 25
+                C 738 8, 840 22, 951 44
+                C 846 32, 746 24, 625 34
+                Z
+            " />
+
+        <path d="
+                M 16 1160
+                C 23 1200, 23 1250, 38 1305
+                L 28 1313
+                C 11 1257, 12 1206, 16 1160
+                Z
+            " />
+
+        <path d="
+                M 145 1367
+                C 284 1383, 381 1370, 483 1377
+                C 357 1386, 262 1392, 145 1367
+                Z
+            " />
+
+        <path d="
+                M 757 1362
+                C 844 1352, 917 1348, 978 1319
+                C 948 1354, 854 1375, 757 1362
+                Z
+            " />
+    </g>
+</svg>
