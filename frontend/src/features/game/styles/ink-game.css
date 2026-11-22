@@ -1,0 +1,1134 @@
+/* 1. page base */
+
+.ink-game {
+    width: 100%;
+    min-width: 0;
+
+    color: var(--ink-paper);
+    font-family: var(--ink-font-body);
+}
+
+.ink-game__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 420px;
+}
+
+.ink-game__error {
+    margin: 0;
+
+    color: var(--ink-seal-red);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.ink-game__muted {
+    margin: 0;
+
+    color: var(--ink-muted-color);
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.ink-game__empty-text {
+    padding: 18px 4px;
+
+    color: var(--ink-muted-color);
+    font-family: var(--ink-font-heading);
+    font-size: 0.84rem;
+    font-style: italic;
+
+    text-align: center;
+}
+
+
+/* 2. dark ink page header */
+
+.ink-game__header {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 15px;
+
+    margin-bottom: 27px;
+    padding: 4px 0 19px;
+
+    border-bottom: 1px solid rgba(236, 229, 215, 0.30);
+}
+
+.ink-game__header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+.ink-game__navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px 23px;
+}
+
+.ink-game__header-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    min-height: 32px;
+    padding: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+
+    color: #E8E8DD;
+
+    font-family: var(--ink-font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: color 180ms ease;
+}
+
+.ink-game__header-link:hover {
+    color: #E7BDB4;
+}
+
+.ink-game__header-link:focus-visible {
+    outline: 2px solid var(--ink-sage);
+    outline-offset: 4px;
+}
+
+.ink-game__header-state {
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 30px;
+
+    padding: 4px 12px;
+
+    border: 1px solid rgba(227, 219, 201, 0.35);
+
+    border-radius: 3px;
+
+    background: rgba(28, 41, 47, 0.40);
+    color: #E5E8DC;
+
+    font-size: 0.77rem;
+    font-weight: 600;
+}
+
+.ink-game__heading-group {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 12px 25px;
+}
+
+.ink-game__title {
+    position: relative;
+
+    width: fit-content;
+    margin: 0;
+
+    color: #F6F2EE;
+
+    font-family: var(--ink-font-heading);
+    font-size: clamp(2.1rem, 3.2vw, 3.2rem);
+    font-weight: 600;
+    line-height: 1.2;
+
+    letter-spacing: -0.02em;
+
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+}
+
+.ink-game__title::after {
+    position: absolute;
+    right: 8%;
+    bottom: -5px;
+    left: 3%;
+
+    height: 4px;
+
+    background: var(--ink-seal-red);
+
+    clip-path: polygon(0 55%,
+            12% 5%,
+            41% 15%,
+            74% 30%,
+            100% 56%,
+            86% 93%,
+            32% 83%);
+
+    content: "";
+}
+
+.ink-game__subtitle {
+    margin: 11px 0 0;
+
+    color: #CDD4CF;
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.88rem;
+    font-style: italic;
+}
+
+.ink-game__mode-label {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 5px 0;
+
+    color: #E4E5DC;
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+
+/* 3. main layout */
+
+.ink-game__layout {
+    display: grid;
+
+    grid-template-areas:
+        "board"
+        "left"
+        "right";
+
+    grid-template-columns: minmax(0, 1fr);
+
+    align-items: start;
+
+    gap: 22px;
+
+    width: 100%;
+}
+
+.ink-game__board-column {
+    grid-area: board;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    min-width: 0;
+
+    gap: 13px;
+}
+
+.ink-game__left {
+    grid-area: left;
+}
+
+.ink-game__right {
+    grid-area: right;
+}
+
+
+/* 4. sidebars */
+
+.ink-game__paper {
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 18px;
+
+    padding: 19px 18px 24px;
+
+    border: 0;
+    border-top: 1px solid rgba(164, 148, 127, 0.64);
+
+    border-radius: 0;
+
+    background:
+        linear-gradient(180deg,
+            rgba(250, 247, 242, 0.96),
+            rgba(240, 235, 225, 0.94));
+
+    color: var(--ink-black);
+
+    color-scheme: light;
+
+    box-shadow:
+        0 6px 22px rgba(9, 17, 17, 0.16);
+}
+
+.ink-game__paper::before {
+    position: absolute;
+    top: 0;
+    left: 12%;
+
+    width: 76%;
+    height: 2px;
+
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(71, 79, 72, 0.48),
+            transparent);
+
+    content: "";
+}
+
+
+/* 5. sections and brush titles */
+
+.ink-game__section {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 13px;
+}
+
+.ink-game__section>.ink-section-title {
+    align-self: flex-start;
+
+    max-width: 100%;
+    margin: 0;
+
+    font-size: 1.04rem;
+}
+
+.ink-game__divider {
+    margin: 0;
+
+    color: #9D8C78;
+
+    opacity: 0.75;
+}
+
+
+/* 6. game information list */
+
+.ink-game__info .ink-info-list__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    min-height: 36px;
+
+    padding: 8px 0;
+
+    border-bottom: 1px solid rgba(132, 120, 106, 0.25);
+}
+
+.ink-game__info .ink-info-list__row:last-child {
+    border-bottom: 0;
+}
+
+.ink-game__info .ink-info-list__label {
+    flex-shrink: 0;
+
+    color: #756C63;
+
+    font-size: 0.76rem;
+}
+
+.ink-game__info .ink-info-list__label svg {
+    color: #857466;
+}
+
+.ink-game__info .ink-info-list__value {
+    min-width: 0;
+    max-width: 58%;
+
+    overflow: hidden;
+
+    color: #303735;
+
+    font-size: 0.77rem;
+    font-weight: 600;
+
+    text-align: right;
+    text-overflow: ellipsis;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* 7. player list */
+
+.ink-game__player-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+}
+
+.ink-game__player {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 0;
+
+    padding: 11px 3px;
+
+    border-bottom: 1px solid rgba(132, 120, 106, 0.24);
+
+    background: transparent;
+}
+
+.ink-game__player[data-turn="true"] {
+    border-bottom-color: rgba(163, 64, 56, 0.50);
+
+    background: linear-gradient(90deg,
+            rgba(169, 72, 62, 0.075),
+            transparent);
+}
+
+.ink-game__player-avatar {
+    flex-shrink: 0;
+
+    border: 1px solid rgba(119, 109, 97, 0.48);
+}
+
+.ink-game__player-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.ink-game__player-name {
+    display: block;
+
+    max-width: 100%;
+
+    overflow: hidden;
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.91rem;
+    font-weight: 600;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ink-game__player-name:hover {
+    color: var(--ink-seal-red);
+}
+
+.ink-game__you-label {
+    color: var(--ink-jade);
+
+    font-family: var(--ink-font-body);
+    font-size: 0.69rem;
+    font-weight: 500;
+}
+
+.ink-game__player-rating {
+    margin: 3px 0 0;
+
+    color: var(--ink-muted-color);
+    font-size: 0.73rem;
+}
+
+.ink-game__player-labels {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 5px 9px;
+
+    margin-top: 5px;
+}
+
+.ink-game__host,
+.ink-game__winner,
+.ink-game__turn-label {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 4px;
+
+    font-size: 0.69rem;
+    font-weight: 600;
+}
+
+.ink-game__host {
+    color: #9B6847;
+}
+
+.ink-game__winner {
+    color: var(--ink-seal-red);
+}
+
+.ink-game__turn-label {
+    color: var(--ink-jade);
+}
+
+.ink-game__vs {
+    align-self: center;
+
+    margin: -5px 0;
+
+    color: var(--ink-seal-red);
+
+    font-family: var(--ink-font-heading);
+    font-size: 1.45rem;
+    font-style: italic;
+    font-weight: 700;
+
+    transform: rotate(-7deg);
+}
+
+
+/* 8. stones */
+
+.ink-game__stone {
+    display: inline-block;
+
+    flex-shrink: 0;
+
+    width: 27px;
+    height: 27px;
+
+    border-radius: 50%;
+}
+
+.ink-game__stone[data-color="black"] {
+    border: 1px solid #292929;
+
+    background: radial-gradient(circle at 28% 25%,
+            #777 0%,
+            #282828 43%,
+            #090909 92%);
+
+    box-shadow:
+        inset -2px -2px 3px rgba(0, 0, 0, 0.35),
+        0 2px 3px rgba(31, 28, 26, 0.20);
+}
+
+.ink-game__stone[data-color="white"] {
+    border: 1px solid #B9B5AB;
+
+    background: radial-gradient(circle at 28% 23%,
+            #FFFFFF,
+            #F2F1EB 48%,
+            #CAC7BD 100%);
+
+    box-shadow:
+        inset -2px -2px 3px rgba(65, 65, 65, 0.12),
+        0 2px 3px rgba(31, 28, 26, 0.12);
+}
+
+.ink-game__stone--small {
+    width: 17px;
+    height: 17px;
+}
+
+
+/* 9. current turn */
+
+.ink-game__turn-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 7px;
+
+    margin: 0;
+    padding: 9px 7px;
+
+    border-top: 1px solid rgba(132, 120, 106, 0.28);
+
+    color: #344843;
+
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
+
+    text-align: center;
+}
+
+.ink-game__turn-emphasis {
+    color: var(--ink-seal-red);
+}
+
+.ink-game__turn-indicator--finished {
+    color: var(--ink-seal-red);
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.9rem;
+}
+
+
+/* 10. game actions */
+
+.ink-game__actions {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.ink-game__action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 9px;
+}
+
+.ink-game__action-buttons .ink-button {
+    flex: 1 1 100px;
+
+    min-width: 0;
+
+    padding-inline: 10px;
+
+    border-radius: 4px;
+    box-shadow: none;
+
+    font-size: 0.77rem;
+}
+
+.ink-game__action-buttons .ink-game__resign-button {
+    background: var(--ink-seal-red);
+    color: #FFFFFF;
+}
+
+.ink-game__action-buttons .ink-game__draw-button {
+    border-color: #9C9B8E;
+    background: transparent;
+    color: var(--ink-jade);
+}
+
+.ink-game__action-notice {
+    margin: 0;
+
+    padding: 9px 10px;
+
+    border-left: 3px solid var(--ink-seal-red);
+
+    background: rgba(163, 64, 56, 0.075);
+
+    color: #615048;
+
+    font-size: 0.79rem;
+    line-height: 1.45;
+}
+
+
+/* 11. board placement */
+
+.ink-game__board-column .gomoku-board {
+    width: 100%;
+    max-width: 740px;
+}
+
+.ink-game__board-column .gomoku-board[data-mode="finished"] {
+    max-width: 600px;
+}
+
+.ink-game__board-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    width: min(100%, 740px);
+
+    gap: 8px 15px;
+
+    padding: 1px 4px;
+
+    color: #E2E4DD;
+
+    font-size: 0.79rem;
+}
+
+.ink-game__board-instruction {
+    color: #CBD8CF;
+}
+
+.ink-game__board-notice {
+    width: min(100%, 740px);
+    margin: 0;
+
+    padding: 11px 13px;
+
+    border-left: 3px solid #D8BF8C;
+
+    background: rgba(26, 38, 40, 0.82);
+
+    color: #F3E7CF;
+
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.ink-game__board-notice--error {
+    border-left-color: #CB8076;
+    color: #F6D4CD;
+}
+
+.ink-game__retry {
+    display: inline-flex;
+
+    margin-top: 9px;
+    padding: 5px 0;
+
+    border: 0;
+    background: transparent;
+
+    color: #F3D4BD;
+
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+
+/* 12. move history */
+
+.ink-game__moves {
+    display: flex;
+    flex-direction: column;
+
+    max-height: 235px;
+    overflow-y: auto;
+
+    gap: 0;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.ink-game__move-row {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-height: 36px;
+    padding: 7px 2px;
+
+    border-bottom: 1px solid rgba(132, 120, 106, 0.25);
+
+    color: var(--ink-black);
+
+    font-size: 0.8rem;
+}
+
+.ink-game__move-number {
+    flex-shrink: 0;
+
+    width: 35px;
+
+    color: var(--ink-muted-color);
+}
+
+.ink-game__move-coordinate {
+    flex: 1;
+
+    font-family: var(--ink-font-heading);
+    font-weight: 600;
+}
+
+
+/* 13. spectators */
+
+.ink-game__spectator-content {
+    display: flex;
+    flex-direction: column;
+
+    align-items: flex-start;
+    gap: 11px;
+}
+
+.ink-game__spectator-row {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    color: var(--ink-jade);
+}
+
+.ink-game__spectator-count {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    margin: 0;
+
+    color: var(--ink-black);
+
+    font-size: 0.83rem;
+    font-weight: 600;
+}
+
+.ink-game__spectator-note {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    padding: 9px 0;
+}
+
+.ink-game__small-note {
+    font-size: 0.7rem;
+}
+
+.ink-game__text-link {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    min-height: 30px;
+
+    padding: 1px 0;
+
+    border: 0;
+    background: transparent;
+
+    color: var(--ink-jade);
+
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ink-game__text-link:hover {
+    color: var(--ink-seal-red);
+}
+
+.ink-game__text-link:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* 14. chat container */
+
+.ink-game__chat-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.ink-game__chat-messages {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    height: 265px;
+    overflow-y: auto;
+
+    padding: 11px;
+
+    border: 1px solid rgba(144, 131, 116, 0.28);
+
+    border-radius: 3px;
+
+    background: rgba(252, 250, 245, 0.44);
+}
+
+.ink-game__chat-row {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.ink-game__chat-row[data-own="true"] {
+    justify-content: flex-end;
+}
+
+.ink-game__chat-message {
+    max-width: 96%;
+    min-width: 0;
+
+    padding: 9px 10px;
+
+    border: 1px solid rgba(145, 130, 114, 0.24);
+
+    border-radius: 3px;
+
+    background: rgba(244, 239, 231, 0.90);
+}
+
+.ink-game__chat-row[data-own="true"] .ink-game__chat-message {
+    border-color: rgba(73, 103, 97, 0.20);
+
+    background: rgba(216, 227, 218, 0.76);
+}
+
+.ink-game__chat-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 5px 10px;
+}
+
+.ink-game__chat-author {
+    color: var(--ink-jade);
+
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.ink-game__chat-author:hover {
+    text-decoration: underline;
+}
+
+.ink-game__chat-time {
+    color: var(--ink-muted-color);
+    font-size: 0.67rem;
+}
+
+.ink-game__chat-text {
+    margin: 4px 0 0;
+
+    color: var(--ink-black);
+
+    font-size: 0.8rem;
+    line-height: 1.45;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ink-game__chat-error {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+
+/* 15. chat input */
+
+.ink-game__chat-form {
+    display: flex;
+    align-items: flex-end;
+
+    gap: 8px;
+}
+
+.ink-game__chat-input {
+    flex: 1;
+
+    min-width: 0;
+    min-height: 44px;
+
+    padding: 10px 11px;
+
+    resize: vertical;
+
+    border: 1px solid var(--ink-input-border);
+
+    border-radius: 4px;
+
+    background: rgba(250, 247, 243, 0.84);
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-body);
+    font-size: 0.81rem;
+
+    outline: none;
+}
+
+.ink-game__chat-input:focus {
+    border-color: var(--ink-jade);
+
+    box-shadow: 0 0 0 2px rgba(52, 84, 89, 0.10);
+}
+
+.ink-game__chat-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.ink-game__chat-send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 43px;
+    height: 43px;
+
+    border: 0;
+    border-radius: 4px;
+
+    background: var(--ink-jade);
+    color: #FFFFFF;
+
+    transition: background 180ms ease;
+}
+
+.ink-game__chat-send:hover:not(:disabled) {
+    background: #45686A;
+}
+
+.ink-game__chat-send:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* 16. keyboard focus */
+
+.ink-game__paper button:focus-visible,
+.ink-game__paper a:focus-visible,
+.ink-game__paper textarea:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 3px;
+}
+
+
+/* 17. tablet layout */
+
+@media (min-width: 760px) and (max-width: 1359px) {
+    .ink-game__layout {
+        grid-template-areas:
+            "board board"
+            "left right";
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        align-items: start;
+        gap: 20px;
+    }
+
+    .ink-game__board-column {
+        width: 100%;
+    }
+}
+
+
+/* 18. desktop layout */
+
+@media (min-width: 1360px) {
+    .ink-game__layout {
+        grid-template-areas:
+            "left board right";
+
+        grid-template-columns:
+            minmax(235px, 275px) minmax(0, 1fr) minmax(265px, 305px);
+
+        gap: clamp(16px, 1.5vw, 26px);
+    }
+
+    .ink-game__paper {
+        min-height: 570px;
+    }
+}
+
+
+/* 19. mobile layout */
+
+@media (max-width: 759px) {
+    .ink-game__layout {
+        grid-template-columns: minmax(0, 1fr);
+
+        grid-template-areas:
+            "board"
+            "left"
+            "right";
+
+        gap: 18px;
+    }
+
+    .ink-game__paper {
+        padding: 17px 15px 20px;
+    }
+
+    .ink-game__header {
+        margin-bottom: 19px;
+    }
+
+    .ink-game__title {
+        font-size: 2.1rem;
+    }
+
+    .ink-game__board-footer {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .ink-game__navigation {
+        gap: 10px 15px;
+    }
+
+    .ink-game__chat-messages {
+        height: 280px;
+    }
+}
+
+
+/* 20. narrow screens */
+
+@media (max-width: 380px) {
+    .ink-game__paper {
+        padding-inline: 12px;
+    }
+
+    .ink-game__action-buttons {
+        flex-direction: column;
+    }
+
+    .ink-game__action-buttons .ink-button {
+        flex-basis: auto;
+        width: 100%;
+    }
+}
+
+
+/* 21. reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ink-game__header-link,
+    .ink-game__chat-send,
+    .ink-game__text-link {
+        transition: none;
+    }
+}
