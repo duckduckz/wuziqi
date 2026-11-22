@@ -69,7 +69,7 @@ export function PostGameActions({
     }
 
     return (
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="ink-result__actions">
             <Button
                 variant="outline"
                 onClick={() => navigate('/lobby')}
@@ -91,9 +91,7 @@ export function PostGameActions({
             {canPrepareRematch && (
                 <Button
                     onClick={handlePlayAgain}
-                    className="
-                        shadow-[0_0_20px_rgba(34,211,238,0.4)]
-                    "
+
                 >
                     <RotateCcw size={17} />
                     Play Again

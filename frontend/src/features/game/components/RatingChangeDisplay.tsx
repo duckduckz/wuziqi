@@ -90,12 +90,13 @@ export function RatingChangeDisplay({
         confirmedLiveRating?.newRating ??
         storedRating?.newRating;
 
+
     if (
         oldRating === undefined ||
         newRating === undefined
     ) {
         return (
-            <p className="text-xs text-slate-400">
+            <p className="ink-result__rating-unavailable">
                 {historyQuery.isFetching
                     ? 'Loading rating change...'
                     : 'Verified rating change unavailable.'}
@@ -103,69 +104,47 @@ export function RatingChangeDisplay({
         );
     }
 
+
+
     const change = newRating - oldRating;
 
-    const changeColor =
+    const changeKind =
         change > 0
-            ? 'text-emerald-300'
+            ? 'positive'
             : change < 0
-                ? 'text-rose-300'
-                : 'text-slate-200';
-
+                ? 'negative'
+                : 'neutral';
 
     return (
         <div
-            className={`
-                rounded-xl border p-3
-                ${
-                    isWinner
-                        ? `
-                            border-amber-300/50
-                            bg-gradient-to-r
-                            from-amber-400/15
-                            to-[#172d59]/90
-                        `
-                        : `
-                            border-purple-400/30
-                            bg-purple-500/10
-                        `
-                }
-            `}
+            className="ink-result__rating"
+            data-winner={isWinner}
         >
-            <div className="flex items-center justify-center gap-2">
+            <div className="ink-result__rating-heading">
                 <Star
-                    size={17}
-                    fill="currentColor"
-                    className={
-                        isWinner
-                            ? 'text-amber-300'
-                            : 'text-purple-300'
-                    }
+                    size={16}
+                    aria-hidden="true"
                 />
 
-                <span className="text-xs text-slate-200">
-                    Rating Change
-                </span>
+                <span>Rating Change</span>
             </div>
 
-
             <p
-                className={`mt-2 text-2xl font-black ${changeColor}`}
+                className="ink-result__rating-value"
+                data-change={changeKind}
                 aria-label={`Rating change ${change}`}
             >
                 {change > 0 ? '+' : ''}
                 {change}
             </p>
 
-
-            <p className="mt-1 text-xs text-slate-300">
+            <p className="ink-result__rating-detail">
                 {oldRating} → {newRating}
             </p>
 
-            <p className="mt-1 text-[11px] text-slate-400">
-                Verified ELO
+            <p className="ink-result__rating-detail">
+                Verified Elo
             </p>
         </div>
     );
-
 }

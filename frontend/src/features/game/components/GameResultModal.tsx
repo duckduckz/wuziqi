@@ -73,7 +73,7 @@ export function GameResultModal({
     return (
         <dialog
             ref={dialogRef}
-            className="arena-result-dialog"
+            className="arena-result-dialog ink-result-dialog"
             aria-label="Game result"
             onCancel={handleCancel}
             onClick={handleBackdropClick}
@@ -84,16 +84,8 @@ export function GameResultModal({
                     autoFocus
                     aria-label="Close game result"
                     onClick={onClose}
-                    className="
-                        absolute right-4 top-4 z-20
-                        flex h-10 w-10 items-center
-                        justify-center rounded-full
-                        border border-sky-300/50
-                        bg-[#06132d]/85 text-white
-                        transition
-                        hover:border-cyan-300
-                        hover:bg-[#102c58]
-                    "
+                    className="ink-result__close"
+
                 >
                     <X size={21} />
                 </button>
