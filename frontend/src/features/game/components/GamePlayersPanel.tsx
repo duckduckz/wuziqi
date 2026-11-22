@@ -1,4 +1,4 @@
-import { Panel } from '@/components/ui';
+import { InkSectionTitle } from '@/components/ui';
 
 import { GameStatus, type GameDetails, type Guid, type RoomDetails } from '@/types/api';
 import { GamePlayerCard } from './GamePlayerCard';
@@ -15,62 +15,82 @@ export function GamePlayersPanel({
     room,
     viewerUserId,
 }: GamePlayersPanelProps) {
-    const isFinished = game.status === GameStatus.Finished;
+    const isFinished =
+        game.status === GameStatus.Finished;
 
     const blackIsTurn =
         !isFinished &&
-        game.currentTurnUserId === game.blackPlayerId;
+        game.currentTurnUserId ===
+            game.blackPlayerId;
 
     const whiteIsTurn =
         !isFinished &&
-        game.currentTurnUserId === game.whitePlayerId;
+        game.currentTurnUserId ===
+            game.whitePlayerId;
 
     const isMyTurn =
         !isFinished &&
-        game.currentTurnUserId === viewerUserId;
+        game.currentTurnUserId ===
+            viewerUserId;
 
     return (
-        <Panel title="Players">
-            <div className="space-y-4">
+        <section
+            className="ink-game__section ink-game__players"
+            aria-label="Players"
+        >
+            <InkSectionTitle>
+                Players
+            </InkSectionTitle>
+
+            <div className="ink-game__player-list">
                 <GamePlayerCard
                     userId={game.blackPlayerId}
                     color="black"
                     isHost={
-                        room?.hostUserId === game.blackPlayerId
+                        room?.hostUserId ===
+                        game.blackPlayerId
                     }
                     isTurn={blackIsTurn}
                     isWinner={
-                        game.winnerUserId === game.blackPlayerId
+                        game.winnerUserId ===
+                        game.blackPlayerId
                     }
                     isSelf={
-                        viewerUserId === game.blackPlayerId
+                        viewerUserId ===
+                        game.blackPlayerId
                     }
                 />
 
-                <p className="text-center text-xl font-black tracking-widest text-cyan-300">
+                <div
+                    className="ink-game__vs"
+                    aria-hidden="true"
+                >
                     VS
-                </p>
+                </div>
 
                 <GamePlayerCard
                     userId={game.whitePlayerId}
                     color="white"
                     isHost={
-                        room?.hostUserId === game.whitePlayerId
+                        room?.hostUserId ===
+                        game.whitePlayerId
                     }
                     isTurn={whiteIsTurn}
                     isWinner={
-                        game.winnerUserId === game.whitePlayerId
+                        game.winnerUserId ===
+                        game.whitePlayerId
                     }
                     isSelf={
-                        viewerUserId === game.whitePlayerId
+                        viewerUserId ===
+                        game.whitePlayerId
                     }
                 />
-
-                <TurnIndicator
-                    game={game}
-                    isMyTurn={isMyTurn}
-                />
             </div>
-        </Panel>
+
+            <TurnIndicator
+                game={game}
+                isMyTurn={isMyTurn}
+            />
+        </section>
     );
 }

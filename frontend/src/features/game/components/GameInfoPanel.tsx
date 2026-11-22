@@ -1,12 +1,5 @@
-import {
-    CalendarDays,
-    Eye,
-    Globe2,
-    Hash,
-    ListOrdered,
-} from 'lucide-react';
-
-import { Panel } from '@/components/ui';
+import { CalendarDays, Eye, Globe2, Hash, ListOrdered } from 'lucide-react';
+import { Badge, InkInfoList, InkSectionTitle, type InkInfoItem } from '@/components/ui';
 
 import {
     GameStatus,
@@ -24,78 +17,80 @@ export function GameInfoPanel({
     game,
     room,
 }: GameInfoPanelProps) {
-    const details = [
+    const isActive =
+        game.status === GameStatus.Active;
+
+    const details: InkInfoItem[] = [
         {
+            id: 'game-id',
             label: 'Game ID',
             value: game.gameId.slice(0, 8),
-            icon: Hash,
+            icon: <Hash size={14} />,
         },
         {
+            id: 'room',
             label: 'Room',
-            value: room?.name ?? game.roomId.slice(0, 8),
-            icon: Globe2,
+            value:
+                room?.name ??
+                game.roomId.slice(0, 8),
+            icon: <Globe2 size={14} />,
         },
         {
+            id: 'mode',
             label: 'Mode',
-            value: 'Standard (15×15)',
-            icon: ListOrdered,
+            value: 'Standard 15×15',
+            icon: <ListOrdered size={14} />,
         },
         {
+            id: 'visibility',
             label: 'Visibility',
             value: room
                 ? room.visibility === RoomVisibility.Public
                     ? 'Public'
                     : 'Private'
                 : 'Unknown',
-            icon: Globe2,
+            icon: <Globe2 size={14} />,
         },
         {
+            id: 'spectators',
             label: 'Spectators',
             value: room
                 ? String(room.spectatorCount)
                 : 'Unknown',
-            icon: Eye,
+            icon: <Eye size={14} />,
         },
         {
+            id: 'started',
             label: 'Started',
-            value: new Date(game.startedAt).toLocaleString(),
-            icon: CalendarDays,
+            value: new Date(
+                game.startedAt
+            ).toLocaleString(),
+            icon: <CalendarDays size={14} />,
         },
         {
+            id: 'status',
             label: 'Status',
-            value: game.status === GameStatus.Active
-                ? 'Playing'
-                : 'Finished',
-            icon: ListOrdered,
+            value: (
+                <Badge
+                    tone={isActive ? 'success' : 'neutral'}
+                >
+                    {isActive ? 'Playing' : 'Finished'}
+                </Badge>
+            ),
+            icon: <ListOrdered size={14} />,
         },
     ];
 
     return (
-        <Panel title="Game Information" tone="glow">
-            <dl className="divide-y divide-white/10">
-                {details.map((detail) => {
-                    const Icon = detail.icon;
+        <section
+            className="ink-game__section ink-game__info"
+            aria-label="Game Information"
+        >
+            <InkSectionTitle>
+                Game Information
+            </InkSectionTitle>
 
-                    return (
-                        <div
-                            key={detail.label}
-                            className="flex items-center justify-between gap-3 py-2.5"
-                        >
-                            <dt className="flex items-center gap-2 text-xs text-slate-300">
-                                <Icon
-                                    size={15}
-                                    className="text-cyan-300"
-                                />
-                                {detail.label}
-                            </dt>
-
-                            <dd className="min-w-0 truncate text-right text-xs font-semibold text-white">
-                                {detail.value}
-                            </dd>
-                        </div>
-                    );
-                })}
-            </dl>
-        </Panel>
+            <InkInfoList items={details} />
+        </section>
     );
 }

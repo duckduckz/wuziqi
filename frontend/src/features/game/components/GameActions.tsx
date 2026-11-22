@@ -11,7 +11,9 @@ import { ResignConfirmDialog } from './ResignConfirmDialog';
 import { DrawOfferDialog, type DrawAction } from './DrawOfferDialog';
 
 
-type GameAction = 'resign' | DrawAction;
+type GameAction =
+    | 'resign'
+    | DrawAction;
 
 interface GameActionsProps {
     game: GameDetails;
@@ -24,46 +26,69 @@ export function GameActions({
 }: GameActionsProps) {
     const queryClient = useQueryClient();
 
-    const [resignOpen, setResignOpen] = useState(false);
-    const [drawOpen, setDrawOpen] = useState(false);
+    const [resignOpen, setResignOpen] =
+        useState(false);
+
+    const [drawOpen, setDrawOpen] =
+        useState(false);
 
     const isPlayer =
         viewerUserId === game.blackPlayerId ||
         viewerUserId === game.whitePlayerId;
 
-    const isActive = game.status === GameStatus.Active;
+    const isActive =
+        game.status === GameStatus.Active;
 
-    const offeredBy = game.pendingDrawOfferedByUserId;
+    const offeredBy =
+        game.pendingDrawOfferedByUserId;
 
-    const hasPendingOffer = offeredBy !== null;
+    const hasPendingOffer =
+        offeredBy !== null;
 
-    const myOffer = hasPendingOffer && offeredBy === viewerUserId;
+    const myOffer =
+        hasPendingOffer &&
+        offeredBy === viewerUserId;
 
-    const opponentOffer = hasPendingOffer && offeredBy !== viewerUserId;
+    const opponentOffer =
+        hasPendingOffer &&
+        offeredBy !== viewerUserId;
 
+    /*all five original game actions.*/
     const actionMutation = useMutation({
         mutationFn: (action: GameAction) => {
             switch (action) {
                 case 'resign':
-                    return gamesApi.resign(game.gameId);
+                    return gamesApi.resign(
+                        game.gameId
+                    );
 
                 case 'offer':
-                    return gamesApi.offerDraw(game.gameId);
+                    return gamesApi.offerDraw(
+                        game.gameId
+                    );
 
                 case 'accept':
-                    return gamesApi.acceptDraw(game.gameId);
+                    return gamesApi.acceptDraw(
+                        game.gameId
+                    );
 
                 case 'decline':
-                    return gamesApi.declineDraw(game.gameId);
+                    return gamesApi.declineDraw(
+                        game.gameId
+                    );
 
                 case 'cancel':
-                    return gamesApi.cancelDraw(game.gameId);
+                    return gamesApi.cancelDraw(
+                        game.gameId
+                    );
             }
         },
 
         onSuccess: async (updatedGame) => {
             queryClient.setQueryData(
-                queryKeys.games.detail(game.gameId),
+                queryKeys.games.detail(
+                    game.gameId
+                ),
                 updatedGame
             );
 
@@ -99,10 +124,14 @@ export function GameActions({
     }
 
     const error = actionMutation.isError
-        ? toApiError(actionMutation.error).message
+        ? toApiError(
+            actionMutation.error
+        ).message
         : null;
 
-    function performAction(action: GameAction): void {
+    function performAction(
+        action: GameAction
+    ): void {
         if (actionMutation.isPending) {
             return;
         }
@@ -111,15 +140,11 @@ export function GameActions({
     }
 
     return (
-        <div className="space-y-4">
+        <div className="ink-game__actions">
             {hasPendingOffer && (
                 <p
                     role="status"
-                    className="
-                        rounded-lg border border-amber-400/30
-                        bg-amber-400/10 p-3 text-sm
-                        text-amber-200
-                    "
+                    className="ink-game__action-notice"
                 >
                     {myOffer
                         ? 'Your draw offer is waiting for a response.'
@@ -128,35 +153,47 @@ export function GameActions({
             )}
 
             {error && !resignOpen && !drawOpen && (
-                <p role="alert" className="text-sm text-rose-300">
+                <p
+                    role="alert"
+                    className="ink-game__error"
+                >
                     {error}
                 </p>
             )}
 
-            <div className="flex flex-wrap gap-2">
+            <div className="ink-game__action-buttons">
                 <Button
                     variant="danger"
                     size="sm"
+                    className="ink-game__resign-button"
                     disabled={actionMutation.isPending}
                     onClick={() => {
                         actionMutation.reset();
                         setResignOpen(true);
                     }}
                 >
-                    <Flag size={16} />
+                    <Flag
+                        size={16}
+                        aria-hidden="true"
+                    />
+
                     Resign
                 </Button>
 
                 <Button
                     variant="outline"
                     size="sm"
+                    className="ink-game__draw-button"
                     disabled={actionMutation.isPending}
                     onClick={() => {
                         actionMutation.reset();
                         setDrawOpen(true);
                     }}
                 >
-                    <Handshake size={16} />
+                    <Handshake
+                        size={16}
+                        aria-hidden="true"
+                    />
 
                     {opponentOffer
                         ? 'Respond to Draw'
@@ -168,8 +205,14 @@ export function GameActions({
 
             <ResignConfirmDialog
                 open={resignOpen}
-                isSubmitting={actionMutation.isPending}
-                error={resignOpen ? error : null}
+                isSubmitting={
+                    actionMutation.isPending
+                }
+                error={
+                    resignOpen
+                        ? error
+                        : null
+                }
                 onClose={() => {
                     if (!actionMutation.isPending) {
                         setResignOpen(false);
@@ -184,8 +227,14 @@ export function GameActions({
                 open={drawOpen}
                 game={game}
                 viewerUserId={viewerUserId}
-                isSubmitting={actionMutation.isPending}
-                error={drawOpen ? error : null}
+                isSubmitting={
+                    actionMutation.isPending
+                }
+                error={
+                    drawOpen
+                        ? error
+                        : null
+                }
                 onClose={() => {
                     if (!actionMutation.isPending) {
                         setDrawOpen(false);
