@@ -1,4 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
+
 import { Button } from './Button';
 
 interface ErrorStateProps {
@@ -15,43 +16,30 @@ export function ErrorState({
     return (
         <div
             role="alert"
-            className="
-                ink-error-state
-                flex flex-col items-center
-                justify-center px-5 py-10 text-center
-            "
+            className="ink-feedback ink-feedback--error"
         >
             <div
-                className="
-                    mb-4 rounded-full
-                    border border-red-400/20
-                    bg-red-400/10 p-4
-                "
+                className="ink-feedback__icon"
+                aria-hidden="true"
             >
-                <AlertTriangle
-                    size={30}
-                    className="text-red-300"
-                    aria-hidden="true"
-                />
+                <AlertTriangle size={29} />
             </div>
 
-            <h3 className="font-semibold text-white">
+            <h3 className="ink-feedback__title">
                 {title}
             </h3>
 
-            <p className="mt-2 max-w-sm text-sm text-slate-400">
+            <p className="ink-feedback__description">
                 {message}
             </p>
 
             {onRetry && (
-                <div className="mt-5">
-                    <Button
-                        variant="outline"
-                        onClick={onRetry}
-                    >
-                        Try again
-                    </Button>
-                </div>
+                <Button
+                    variant="outline"
+                    onClick={onRetry}
+                >
+                    Try again
+                </Button>
             )}
         </div>
     );

@@ -1,4 +1,5 @@
 import { Inbox } from 'lucide-react';
+
 import type { ReactNode } from 'react';
 
 interface EmptyStateProps {
@@ -13,39 +14,26 @@ export function EmptyState({
     action,
 }: EmptyStateProps) {
     return (
-        <div
-            className="
-                ink-empty-state
-                flex flex-col items-center
-                justify-center px-5 py-10 text-center
-            "
-        >
+        <div className="ink-feedback ink-feedback--empty">
             <div
-                className="
-                    mb-4 rounded-full
-                    border border-cyan-400/20
-                    bg-cyan-400/10 p-4
-                "
+                className="ink-feedback__icon"
+                aria-hidden="true"
             >
-                <Inbox
-                    size={30}
-                    className="text-arena-cyan"
-                    aria-hidden="true"
-                />
+                <Inbox size={29} />
             </div>
 
-            <h3 className="font-semibold text-white">
+            <h3 className="ink-feedback__title">
                 {title}
             </h3>
 
             {description && (
-                <p className="mt-2 max-w-sm text-sm text-slate-400">
+                <p className="ink-feedback__description">
                     {description}
                 </p>
             )}
 
             {action && (
-                <div className="mt-5">
+                <div className="ink-feedback__action">
                     {action}
                 </div>
             )}

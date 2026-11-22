@@ -30,7 +30,7 @@ export function Spinner({
                 aria-hidden="true"
                 className={cn(
                     'ink-spinner',
-                    'animate-spin text-arena-cyan',
+                    'animate-spin',
                     sizes[size]
                 )}
             />
