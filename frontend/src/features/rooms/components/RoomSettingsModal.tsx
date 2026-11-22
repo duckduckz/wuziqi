@@ -124,11 +124,8 @@ export function RoomSettingsModal({
                         }}
                         maxLength={100}
                         required
-                        className="
-                            min-h-11 w-full rounded-xl
-                            border border-cyan-400/30
-                            bg-slate-950/70 px-4 text-white
-                        "
+                        className="ink-room__form-field"
+
                     />
                 </div>
 
@@ -148,11 +145,9 @@ export function RoomSettingsModal({
                                 Number(event.target.value) as RoomVisibility
                             );
                         }}
-                        className="
-                            min-h-11 w-full rounded-xl
-                            border border-cyan-400/30
-                            bg-slate-950/70 px-4 text-white
-                        "
+                        
+                        className="ink-room__form-field"
+
                     >
                         <option value={RoomVisibility.Public}>
                             Public
@@ -185,11 +180,7 @@ export function RoomSettingsModal({
                             required
                             autoComplete="new-password"
                             placeholder="Enter password to save settings"
-                            className="
-                                min-h-11 w-full rounded-xl
-                                border border-cyan-400/30
-                                bg-slate-950/70 px-4 text-white
-                            "
+                            className="ink-room__form-field"
                         />
 
                         <p className="ink-room__form-hint">

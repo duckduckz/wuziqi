@@ -120,9 +120,10 @@ export function AddFriendModal({
                         className="
                             absolute left-3 top-1/2
                             -translate-y-1/2
-                            text-slate-400
+                            text-ink-panel-muted
                         "
                     />
+
 
                     <input
                         type="search"
@@ -135,19 +136,13 @@ export function AddFriendModal({
                         placeholder="Enter at least 2 characters..."
                         maxLength={50}
                         autoFocus
-                        className="
-                            min-h-11 w-full rounded-xl
-                            border border-cyan-400/40
-                            bg-[#0d2345] pl-10 pr-3
-                            text-sm text-white
-                            outline-none
-                            focus:border-cyan-300
-                        "
+                        className="w-full pl-10 pr-3"
                     />
+
                 </div>
 
                 {term.length < 2 ? (
-                    <p className="py-5 text-center text-sm text-slate-400">
+                    <p className="py-5 text-center text-sm text-ink-panel-muted">
                         Enter at least 2 characters to search.
                     </p>
                 ) : isDebouncing || searchQuery.isPending ? (
@@ -174,11 +169,11 @@ export function AddFriendModal({
                         </Button>
                     </div>
                 ) : results.length === 0 ? (
-                    <p className="py-5 text-center text-sm text-slate-400">
+                    <p className="py-5 text-center text-sm text-ink-panel-muted">
                         No players found.
                     </p>
                 ) : (
-                    <ul className="divide-y divide-white/10">
+                    <ul className="ink-dialog__list">
                         {results.map((player) => {
                             const isFriend = friends.some(
                                 (friend) =>
@@ -235,13 +230,13 @@ export function AddFriendModal({
                                             className="
                                                 block truncate
                                                 text-sm font-semibold
-                                                text-white hover:text-cyan-300
+                                                text-ink-black hover:text-ink-red
                                             "
                                         >
                                             {player.displayName}
                                         </Link>
 
-                                        <p className="text-xs text-slate-400">
+                                        <p className="text-xs text-ink-panel-muted">
                                             @{player.username}
                                         </p>
                                     </div>

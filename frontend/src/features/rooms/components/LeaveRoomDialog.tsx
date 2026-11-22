@@ -48,6 +48,7 @@ export function LeaveRoomDialog({
             open={open}
             title="Leave Room?"
             description={getDescription()}
+            closeOnBackdrop={!isLeaving}
             onClose={() => {
                 if (!isLeaving) {
                     onClose();
