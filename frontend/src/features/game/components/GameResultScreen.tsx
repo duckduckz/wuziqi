@@ -2,8 +2,6 @@ import {
     CalendarDays,
     Clock3,
     Grid3X3,
-    Handshake,
-    HeartCrack,
     Trophy,
 } from 'lucide-react';
 
@@ -75,6 +73,13 @@ function getMatchScore(
     return '–';
 }
 
+const sealCharacters = {
+    victory: '胜',
+    defeat: '败',
+    draw: '和',
+    spectator: '终',
+} as const;
+
 export function GameResultScreen({
     game,
     room,
@@ -94,18 +99,8 @@ export function GameResultScreen({
         game.winnerUserId ===
         game.whitePlayerId;
 
-    const roomLabel =
-        room?.name ??
-        game.roomId.slice(0, 8);
-
-    const ResultIcon =
-        result.kind === 'victory'
-            ? Trophy
-            : result.kind === 'defeat'
-                ? HeartCrack
-                : result.kind === 'draw'
-                    ? Handshake
-                    : Trophy;
+    const sealCharacter =
+        sealCharacters[result.kind];
 
     return (
         <section
@@ -113,21 +108,49 @@ export function GameResultScreen({
             data-result={result.kind}
             aria-label="Game result"
         >
-            {/* Traditional result seal */}
+
+            <span
+                className="
+                    ink-result__art
+                    ink-result__art--plum
+                "
+                aria-hidden="true"
+            />
+
+            <span
+                className="
+                    ink-result__art
+                    ink-result__art--bamboo
+                "
+                aria-hidden="true"
+            />
+
+            <span
+                className="
+                    ink-result__art
+                    ink-result__art--pavilion
+                "
+                aria-hidden="true"
+            />
+
+            {/* Result heading */}
             <header className="ink-result__hero">
-                <p className="ink-result__eyebrow">
-                    CloudBoard Arena
-                </p>
 
                 <div
                     className="ink-result__seal"
                     aria-hidden="true"
                 >
-                    <ResultIcon
-                        size={38}
-                        strokeWidth={1.6}
-                    />
+                    <span className="ink-result__seal-character">
+                        {sealCharacter}
+                    </span>
                 </div>
+
+                {/* <p
+                    className="ink-result__motto"
+                    aria-hidden="true"
+                >
+                    Game Result
+                </p> */}
 
                 <h2 className="ink-result__title">
                     {result.title}
@@ -137,13 +160,6 @@ export function GameResultScreen({
                     {result.description}
                 </p>
 
-                <p className="ink-result__room">
-                    Standard (15×15)
-                    <span aria-hidden="true">
-                        {' · '}
-                    </span>
-                    Room: {roomLabel}
-                </p>
 
                 {result.isForfeit && (
                     <span className="ink-result__forfeit">
@@ -152,7 +168,7 @@ export function GameResultScreen({
                 )}
             </header>
 
-            {/* Real match players and score */}
+            {/* Final game details */}
             <div className="ink-result__body">
                 <div className="ink-result__players">
                     <GameResultPlayerCard
@@ -192,7 +208,13 @@ export function GameResultScreen({
                     />
                 </div>
 
-                {/* Match metadata */}
+                {/* Thin ink divider */}
+                <div
+                    className="ink-result__brush-divider"
+                    aria-hidden="true"
+                />
+
+                {/* Real match statistics */}
                 <div className="ink-result__statistics">
                     <div className="ink-result__stat">
                         <Grid3X3
@@ -254,7 +276,13 @@ export function GameResultScreen({
                     </div>
                 </div>
 
-                {/* Existing navigation business logic */}
+                <div
+                    className="ink-result__brush-divider"
+                    aria-hidden="true"
+                />
+
+                {/* Preserve all original navigation
+                    and rematch permission checks. */}
                 <PostGameActions
                     game={game}
                     room={room}

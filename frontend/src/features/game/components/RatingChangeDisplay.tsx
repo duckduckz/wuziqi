@@ -126,7 +126,7 @@ export function RatingChangeDisplay({
                     aria-hidden="true"
                 />
 
-                <span>Rating Change</span>
+                <span>Score</span>
             </div>
 
             <p
@@ -142,9 +142,7 @@ export function RatingChangeDisplay({
                 {oldRating} → {newRating}
             </p>
 
-            <p className="ink-result__rating-detail">
-                Verified Elo
-            </p>
+
         </div>
     );
 }

@@ -425,137 +425,230 @@ dialog.ink-dialog::backdrop {
     }
 }
 
-/* ==================================================
-   13. Multiplayer Game Result
+/* 13.  Game Result */
 
-   Traditional parchment and seal design.
-   Replaces the old cyan-glow result presentation.
-   ================================================== */
+
+/* 1. Modal surface */
 
 dialog.arena-result-dialog.ink-result-dialog {
-    width: min(95vw, 900px);
-    max-width: none;
-    max-height: 92dvh;
+    position: fixed;
+    inset: 0;
 
+    width: min(94vw, 950px);
+    max-width: none;
+    max-height: 90dvh;
+
+    margin: auto;
     padding: 0;
 
     overflow-x: hidden;
     overflow-y: auto;
 
-    border: 1px solid rgba(121, 104, 86, 0.55);
-
+    border: 1px solid rgba(119, 105, 91, 0.62);
     border-radius: 6px;
 
-    background: #F5F0E8;
-    color: var(--ink-black);
+    background: #F4F0E8;
 
+    color: var(--ink-black);
     color-scheme: light;
 
     box-shadow:
-        0 25px 75px rgba(5, 13, 17, 0.45);
+        0 24px 75px rgba(6, 14, 17, 0.43),
+        0 0 0 4px rgba(245, 239, 227, 0.10);
+
+    scrollbar-width: thin;
+    scrollbar-color: #AD9F90 transparent;
 }
 
 dialog.arena-result-dialog.ink-result-dialog::backdrop {
-    background: rgba(8, 17, 20, 0.75);
+    background: rgba(10, 19, 23, 0.76);
 
     backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
 }
+
+dialog.arena-result-dialog.ink-result-dialog:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 3px;
+}
+
+
+/* 2. Main rice-paper canvas */
 
 .ink-result {
     --ink-result-accent: var(--ink-jade);
 
     position: relative;
+    isolation: isolate;
+
+    overflow: hidden;
 
     color: var(--ink-black);
 
-    background:
-        radial-gradient(ellipse at 85% 0%,
-            rgba(162, 179, 165, 0.18),
+    background-color: #F5F1E9;
+
+    background-image:
+        radial-gradient(ellipse at 50% 2%,
+            rgba(255, 255, 255, 0.75),
+            transparent 44%),
+        radial-gradient(ellipse at 87% 66%,
+            rgba(159, 175, 162, 0.13),
+            transparent 40%),
+        radial-gradient(ellipse at 9% 96%,
+            rgba(120, 140, 134, 0.14),
             transparent 48%),
         linear-gradient(180deg,
-            #FAF7F2,
-            #F0E9DF);
+            #F9F6F0 0%,
+            #F2ECE2 60%,
+            #EEE7DC 100%);
 }
 
+
+/* Result-dependent accents */
+
 .ink-result[data-result="victory"] {
-    --ink-result-accent: #9B633E;
+    --ink-result-accent: #9A6240;
 }
 
 .ink-result[data-result="defeat"] {
-    --ink-result-accent: var(--ink-seal-red);
+    --ink-result-accent: #A34038;
 }
 
-.ink-result[data-result="draw"],
+.ink-result[data-result="draw"] {
+    --ink-result-accent: #49685E;
+}
+
 .ink-result[data-result="spectator"] {
-    --ink-result-accent: var(--ink-jade);
+    --ink-result-accent: #49685E;
 }
 
 
-/* Modal close */
+/* 3. Existing transparent decorations */
 
-.ink-result__close {
+.ink-result__art {
     position: absolute;
-    top: 15px;
-    right: 15px;
 
-    z-index: 10;
+    z-index: 0;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
 
-    width: 38px;
-    height: 38px;
+    background-repeat: no-repeat;
+    background-size: contain;
 
-    border: 1px solid rgba(121, 104, 86, 0.40);
-
-    border-radius: 5px;
-
-    background: rgba(250, 247, 243, 0.88);
-    color: var(--ink-black);
-}
-
-.ink-result__close:hover {
-    background: var(--ink-paper-dark);
+    pointer-events: none;
+    user-select: none;
 }
 
 
-/* Result hero */
+/* Plum blossom: upper-left corner */
+
+.ink-result__art--plum {
+    top: -16px;
+    left: -23px;
+
+    width: 260px;
+    height: 280px;
+
+    background-image:
+        url("/assets/ink/decorations/plum-branch.webp");
+
+    background-position: left top;
+
+    opacity: 0.48;
+}
+
+
+/* Bamboo: upper-right corner */
+
+.ink-result__art--bamboo {
+    top: 0;
+    right: -37px;
+
+    width: 218px;
+    height: 315px;
+
+    background-image:
+        url("/assets/ink/decorations/bamboo.webp");
+
+    background-position: right top;
+
+    opacity: 0.28;
+}
+
+
+/* Pavilion landscape: bottom-left ink scenery */
+
+.ink-result__art--pavilion {
+    bottom: -16px;
+    left: -50px;
+
+    width: 380px;
+    height: 310px;
+
+    background-image:
+        url("/assets/ink/decorations/pavilion-blossom.webp");
+
+    background-position: left bottom;
+
+    opacity: 0.17;
+}
+
+
+/* 4. Keep real content above the artwork */
+
+.ink-result__hero,
+.ink-result__body {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* 5. Result heading */
 
 .ink-result__hero {
-    position: relative;
-
     display: flex;
     flex-direction: column;
     align-items: center;
 
     gap: 9px;
 
-    padding: 32px 52px 28px;
+    min-height: 275px;
+
+    padding: 24px 42px 25px;
+
+    border-bottom: 1px solid rgba(111, 109, 95, 0.27);
+
+    background: transparent;
 
     text-align: center;
-
-    border-bottom: 1px solid rgba(130, 113, 95, 0.30);
-
-    background:
-        radial-gradient(ellipse at 50% 100%,
-            rgba(121, 151, 138, 0.18),
-            transparent 66%);
 }
+
+
+/* Brushstroke separator under heading */
 
 .ink-result__hero::after {
     position: absolute;
 
-    right: 8%;
-    bottom: -4px;
-    left: 8%;
+    right: 19%;
+    bottom: -3px;
+    left: 19%;
 
-    height: 7px;
+    height: 5px;
 
     background: linear-gradient(90deg,
-            transparent,
-            rgba(103, 121, 110, 0.22),
-            transparent);
+            transparent 0%,
+            rgba(71, 83, 77, 0.30) 26%,
+            rgba(71, 83, 77, 0.40) 50%,
+            rgba(71, 83, 77, 0.26) 74%,
+            transparent 100%);
+
+    clip-path: polygon(0 40%,
+            14% 8%,
+            39% 28%,
+            67% 12%,
+            100% 55%,
+            81% 90%,
+            31% 76%);
 
     content: "";
 }
@@ -563,135 +656,260 @@ dialog.arena-result-dialog.ink-result-dialog::backdrop {
 .ink-result__eyebrow {
     margin: 0;
 
-    color: var(--ink-muted-color);
+    color: #797066;
 
     font-family: var(--ink-font-heading);
-    font-size: 0.83rem;
-    letter-spacing: 0.16em;
+    font-size: 0.78rem;
+    font-weight: 600;
+
+    letter-spacing: 0.19em;
     text-transform: uppercase;
 }
+
+
+/* 6. Traditional seal */
 
 .ink-result__seal {
     display: flex;
     align-items: center;
     justify-content: center;
 
-    width: 78px;
-    height: 78px;
+    width: 65px;
+    height: 65px;
 
-    margin-top: 6px;
+    margin-top: 10px;
 
-    border: 3px double var(--ink-result-accent);
+    border: 2px solid var(--ink-result-accent);
+    border-radius: 3px;
 
-    border-radius: 9px;
+    background: rgba(250, 246, 238, 0.43);
 
     color: var(--ink-result-accent);
 
-    background: rgba(248, 243, 235, 0.58);
+    outline: 1px solid color-mix(in srgb,
+            var(--ink-result-accent),
+            transparent 35%);
+
+    outline-offset: 4px;
 
     transform: rotate(-6deg);
 }
 
+.ink-result__seal-character {
+    display: block;
+
+    font-family:
+        "Noto Serif SC",
+        "Songti SC",
+        "SimSun",
+        serif;
+
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1;
+
+    transform: rotate(6deg);
+}
+
+.ink-result__motto {
+    margin: 5px 0 0;
+
+    color: #817569;
+
+    font-family:
+        "Noto Serif SC",
+        "Songti SC",
+        "SimSun",
+        serif;
+
+    font-size: 0.76rem;
+    letter-spacing: 0.28em;
+}
+
+
+/* 7. Victory / Defeat / Draw typography */
+
 .ink-result__title {
-    margin: 8px 0 0;
+    margin: 2px 0 0;
 
     color: var(--ink-result-accent);
 
     font-family: var(--ink-font-heading);
-    font-size: clamp(2.1rem, 5vw, 3.3rem);
+    font-size: clamp(2.15rem, 4.4vw, 3rem);
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.12;
+
+    letter-spacing: -0.015em;
 }
 
 .ink-result__description {
-    max-width: 560px;
+    max-width: 460px;
 
-    margin: 0;
+    margin: 3px 0 0;
 
-    color: var(--ink-black);
+    color: #343936;
 
-    font-size: 0.9rem;
-    line-height: 1.55;
+    font-size: 0.88rem;
+    line-height: 1.6;
 }
 
 .ink-result__room {
-    margin: 4px 0 0;
+    margin: 2px 0 0;
 
-    color: var(--ink-muted-color);
+    color: #766E65;
 
     font-size: 0.78rem;
+    line-height: 1.5;
 }
 
 .ink-result__forfeit {
     display: inline-flex;
+    align-items: center;
 
-    margin-top: 8px;
-    padding: 5px 12px;
+    margin-top: 7px;
+    padding: 4px 11px;
 
     border: 1px solid rgba(163, 64, 56, 0.35);
 
     border-radius: 3px;
 
-    background: rgba(163, 64, 56, 0.08);
+    background: rgba(163, 64, 56, 0.07);
 
     color: var(--ink-seal-red);
 
-    font-size: 0.76rem;
+    font-size: 0.73rem;
     font-weight: 600;
 }
 
 
-/* Result body */
+/* 8. Result details */
 
 .ink-result__body {
     display: flex;
     flex-direction: column;
 
-    gap: 24px;
+    gap: 19px;
 
-    padding: 26px 30px 30px;
+    padding: 19px 28px 29px;
 }
+
+
+/* 9. Player layout */
 
 .ink-result__players {
     display: grid;
 
     grid-template-columns:
-        minmax(0, 1fr) minmax(115px, 145px) minmax(0, 1fr);
+        minmax(0, 1fr) minmax(110px, 135px) minmax(0, 1fr);
 
     align-items: center;
 
-    gap: 16px;
+    gap: 15px;
 }
 
+
+/* 10. Remove modern rectangular player cards */
+
 .ink-result__player {
+    position: relative;
+    isolation: isolate;
+
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
 
     min-width: 0;
-    min-height: 218px;
+    min-height: 235px;
 
-    gap: 9px;
+    gap: 8px;
+    padding: 23px 15px 17px;
 
-    padding: 20px 13px;
+    border: 0;
+    border-radius: 0;
 
-    border: 1px solid rgba(128, 115, 100, 0.30);
-
-    border-radius: 4px;
-
-    background: rgba(250, 247, 243, 0.42);
+    background: transparent;
+    box-shadow: none;
 
     text-align: center;
 }
 
-.ink-result__player[data-winner="true"] {
-    border-color:
-        rgba(155, 99, 62, 0.55);
+
+/* Irregular rice-paper wash behind each player */
+
+.ink-result__player::before {
+    position: absolute;
+
+    inset: -5px -7px;
+
+    z-index: -1;
 
     background:
+        radial-gradient(ellipse at 45% 20%,
+            rgba(255, 255, 255, 0.62),
+            transparent 68%),
         linear-gradient(180deg,
-            rgba(225, 210, 184, 0.40),
-            rgba(250, 247, 243, 0.38));
+            rgba(227, 224, 213, 0.79),
+            rgba(240, 235, 226, 0.64));
+
+    -webkit-mask-image:
+        url("/assets/ink/decorations/game-paper-brush-mask.svg");
+
+    mask-image:
+        url("/assets/ink/decorations/game-paper-brush-mask.svg");
+
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+
+    pointer-events: none;
+
+    content: "";
+}
+
+
+/* A muted sage wash highlights the actual winner */
+
+.ink-result__player[data-winner="true"]::before {
+    background:
+        radial-gradient(ellipse at 50% 16%,
+            rgba(248, 241, 220, 0.70),
+            transparent 60%),
+        linear-gradient(180deg,
+            rgba(205, 217, 199, 0.78),
+            rgba(229, 225, 209, 0.69));
+}
+
+
+/* Small dry-ink line below player details */
+
+.ink-result__player::after {
+    position: absolute;
+
+    right: 14%;
+    bottom: 7px;
+    left: 14%;
+
+    height: 2px;
+
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(94, 104, 98, 0.33),
+            transparent);
+
+    pointer-events: none;
+
+    content: "";
+}
+
+
+/* Keep avatars, names and Elo readable */
+
+.ink-result__player>* {
+    position: relative;
+    z-index: 1;
 }
 
 .ink-result__winner-label {
@@ -700,14 +918,17 @@ dialog.arena-result-dialog.ink-result-dialog::backdrop {
 
     gap: 5px;
 
-    color: #906340;
+    color: #986443;
 
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     font-weight: 700;
 }
 
 .ink-result__player-avatar {
-    border: 2px solid rgba(128, 115, 100, 0.48);
+    border: 2px solid rgba(128, 115, 100, 0.45);
+
+    box-shadow:
+        0 2px 5px rgba(38, 39, 34, 0.12);
 }
 
 .ink-result__player-name {
@@ -717,33 +938,39 @@ dialog.arena-result-dialog.ink-result-dialog::backdrop {
 
     overflow-wrap: anywhere;
 
-    color: var(--ink-black);
+    color: #282D2C;
 
     font-family: var(--ink-font-heading);
     font-size: 1rem;
     font-weight: 700;
+    line-height: 1.35;
 }
 
 .ink-result__you {
     color: var(--ink-jade);
 
     font-family: var(--ink-font-body);
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 500;
 }
 
 .ink-result__player-color {
-    display: flex;
+    display: inline-flex;
     align-items: center;
 
-    gap: 7px;
+    gap: 8px;
 
-    color: var(--ink-muted-color);
-    font-size: 0.8rem;
+    color: #66665D;
+    font-size: 0.79rem;
 }
+
+
+/* 11. Black and white stones */
 
 .ink-result__stone {
     display: inline-block;
+
+    flex-shrink: 0;
 
     width: 17px;
     height: 17px;
@@ -752,77 +979,132 @@ dialog.arena-result-dialog.ink-result-dialog::backdrop {
 }
 
 .ink-result__stone[data-color="black"] {
-    background: radial-gradient(circle at 30% 25%,
-            #737373,
-            #161616 65%,
-            #050505);
+    background: radial-gradient(circle at 28% 23%,
+            #777777,
+            #282828 45%,
+            #080808 92%);
+
+    box-shadow:
+        0 2px 3px rgba(20, 20, 20, 0.17);
 }
 
 .ink-result__stone[data-color="white"] {
-    border: 1px solid #B2AEA6;
+    border: 1px solid #B4B0A8;
 
-    background: radial-gradient(circle at 30% 25%,
+    background: radial-gradient(circle at 28% 23%,
             #FFFFFF,
-            #F1F0EB 52%,
-            #BFBAB1);
+            #EFEDE7 55%,
+            #BBB6AD);
+
+    box-shadow:
+        0 2px 3px rgba(20, 20, 20, 0.12);
 }
 
 
-/* Match score */
+/* 12. Central match score */
 
 .ink-result__score {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
 
     gap: 10px;
+
+    min-width: 0;
 
     text-align: center;
 }
 
-.ink-result__score-label {
-    color: var(--ink-muted-color);
+.ink-result__score::before,
+.ink-result__score::after {
+    width: 48px;
+    height: 2px;
 
-    font-size: 0.74rem;
+    background: linear-gradient(90deg,
+            transparent,
+            var(--ink-result-accent),
+            transparent);
+
+    opacity: 0.55;
+
+    content: "";
+}
+
+.ink-result__score-label {
+    color: #786E64;
+
+    font-size: 0.72rem;
     font-weight: 600;
+
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
 .ink-result__score-value {
-    color: var(--ink-black);
+    color: #27302D;
 
     font-family: var(--ink-font-heading);
-    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    font-weight: 700;
+
+    white-space: nowrap;
 }
 
 .ink-result__score-caption {
-    color: var(--ink-muted-color);
+    color: #776F66;
     font-size: 0.73rem;
 }
 
 
-/* Match metadata */
+/* 13. Brush divider */
+
+.ink-result__brush-divider {
+    width: 100%;
+    height: 7px;
+
+    background: linear-gradient(90deg,
+            transparent 1%,
+            rgba(78, 91, 85, 0.20) 15%,
+            rgba(78, 91, 85, 0.33) 51%,
+            rgba(78, 91, 85, 0.18) 84%,
+            transparent 99%);
+
+    clip-path: polygon(0 45%,
+            14% 20%,
+            35% 30%,
+            61% 14%,
+            82% 40%,
+            100% 45%,
+            88% 73%,
+            48% 92%,
+            16% 70%);
+
+    opacity: 0.75;
+}
+
+
+/* 14. Match metadata — no boxed tiles */
 
 .ink-result__statistics {
     display: grid;
+
     grid-template-columns:
         repeat(4, minmax(0, 1fr));
 
     gap: 0;
-
-    border-top: 1px solid rgba(128, 115, 100, 0.30);
-
-    border-bottom: 1px solid rgba(128, 115, 100, 0.30);
 }
 
 .ink-result__stat {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+
+    min-width: 0;
 
     gap: 7px;
-
-    padding: 18px 8px;
+    padding: 8px 10px;
 
     color: var(--ink-black);
 
@@ -830,35 +1112,38 @@ dialog.arena-result-dialog.ink-result-dialog::backdrop {
 }
 
 .ink-result__stat:not(:last-child) {
-    border-right: 1px solid rgba(128, 115, 100, 0.24);
+    border-right: 1px solid rgba(128, 115, 100, 0.23);
 }
 
 .ink-result__stat svg {
-    color: var(--ink-jade);
+    color: #516B64;
 }
 
 .ink-result__stat span {
-    color: var(--ink-muted-color);
+    color: #777065;
     font-size: 0.73rem;
 }
 
 .ink-result__stat strong {
-    overflow-wrap: anywhere;
+    color: #292F2D;
 
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 700;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
 }
 
 
-/* Rating values */
+/* 15. Keep verified Elo prominent */
 
 .ink-result__rating {
     width: 100%;
+
     margin-top: auto;
+    padding-top: 9px;
 
-    padding-top: 11px;
-
-    border-top: 1px solid rgba(128, 115, 100, 0.24);
+    border-top: 1px solid rgba(128, 115, 100, 0.21);
 
     text-align: center;
 }
@@ -870,12 +1155,12 @@ dialog.arena-result-dialog.ink-result-dialog::backdrop {
 
     gap: 6px;
 
-    color: var(--ink-muted-color);
+    color: #777065;
     font-size: 0.74rem;
 }
 
 .ink-result__rating-value {
-    margin: 7px 0 0;
+    margin: 5px 0 0;
 
     font-family: var(--ink-font-heading);
     font-size: 1.45rem;
@@ -891,19 +1176,21 @@ dialog.arena-result-dialog.ink-result-dialog::backdrop {
 }
 
 .ink-result__rating-value[data-change="neutral"] {
-    color: var(--ink-black);
+    color: #303735;
 }
 
 .ink-result__rating-detail,
 .ink-result__rating-unavailable {
-    margin: 5px 0 0;
+    margin: 4px 0 0;
 
-    color: var(--ink-muted-color);
+    color: #746E65;
+
     font-size: 0.75rem;
+    line-height: 1.4;
 }
 
 
-/* Post-game actions */
+/* 16. Post-game actions */
 
 .ink-result__actions {
     display: flex;
@@ -911,12 +1198,16 @@ dialog.arena-result-dialog.ink-result-dialog::backdrop {
     justify-content: center;
     flex-wrap: wrap;
 
-    gap: 12px;
+    gap: 11px;
+
+    padding-top: 2px;
 }
 
 .ink-result-dialog .ink-button {
+    min-height: 43px;
+
     border: 1px solid transparent;
-    border-radius: 5px;
+    border-radius: 4px;
 
     background: var(--ink-jade);
     color: #FFFFFF;
@@ -927,55 +1218,174 @@ dialog.arena-result-dialog.ink-result-dialog::backdrop {
 .ink-result-dialog .ink-button[data-variant="outline"] {
     border-color: rgba(119, 105, 91, 0.55);
 
-    background: transparent;
-    color: var(--ink-black);
+    background: rgba(251, 248, 242, 0.60);
+    color: #303735;
 }
 
-.ink-result-dialog .ink-button[data-variant="outline"]:hover {
-    background: rgba(52, 84, 89, 0.08);
+.ink-result-dialog .ink-button[data-variant="outline"]:hover:not(:disabled) {
+    background: rgba(52, 84, 89, 0.09);
 }
 
-.ink-result-dialog .ink-button[data-variant="primary"]:hover {
+.ink-result-dialog .ink-button[data-variant="primary"]:hover:not(:disabled) {
     background: #456970;
 }
 
 
-/* Responsive result dialog */
+/* 17. Modal close button */
 
-@media (max-width: 700px) {
+.ink-result__close {
+    position: absolute;
+
+    top: 14px;
+    right: 14px;
+
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    border: 1px solid rgba(121, 104, 86, 0.38);
+
+    border-radius: 4px;
+
+    background: rgba(250, 247, 241, 0.87);
+
+    color: #303735;
+}
+
+.ink-result__close:hover {
+    background: var(--ink-paper-dark);
+}
+
+.ink-result__close:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 3px;
+}
+
+
+/* 18. Tablet */
+
+@media (max-width: 760px) {
+    .ink-result__art--plum {
+        width: 195px;
+        height: 218px;
+
+        opacity: 0.34;
+    }
+
+    .ink-result__art--bamboo {
+        right: -55px;
+
+        width: 170px;
+        height: 260px;
+
+        opacity: 0.20;
+    }
+
+    .ink-result__art--pavilion {
+        width: 280px;
+        height: 225px;
+
+        opacity: 0.12;
+    }
+
     .ink-result__hero {
-        padding: 30px 45px 23px;
+        min-height: 255px;
+
+        padding: 28px 46px 22px;
     }
 
     .ink-result__body {
-        padding: 20px 17px 24px;
+        padding: 18px 16px 25px;
     }
 
     .ink-result__players {
         grid-template-columns:
             repeat(2, minmax(0, 1fr));
+
+        gap: 12px;
     }
 
     .ink-result__score {
         grid-column: 1 / -1;
         grid-row: 2;
+
+        padding: 3px 0;
+    }
+
+    .ink-result__player {
+        min-height: 230px;
     }
 
     .ink-result__statistics {
         grid-template-columns:
             repeat(2, minmax(0, 1fr));
+
+        row-gap: 12px;
     }
 
     .ink-result__stat:nth-child(2) {
         border-right: 0;
     }
-
-    .ink-result__stat:nth-child(-n + 2) {
-        border-bottom: 1px solid rgba(128, 115, 100, 0.24);
-    }
 }
 
-@media (max-width: 420px) {
+
+/* 19. Mobile */
+
+@media (max-width: 450px) {
+    dialog.arena-result-dialog.ink-result-dialog {
+        width: 96vw;
+        max-height: 93dvh;
+    }
+
+    .ink-result__hero {
+        min-height: 0;
+
+        padding: 28px 42px 24px;
+    }
+
+    .ink-result__seal {
+        width: 56px;
+        height: 56px;
+    }
+
+    .ink-result__seal-character {
+        font-size: 2rem;
+    }
+
+    .ink-result__title {
+        font-size: 2.2rem;
+    }
+
+    .ink-result__description {
+        font-size: 0.82rem;
+    }
+
+    .ink-result__art--plum {
+        width: 142px;
+        height: 165px;
+
+        opacity: 0.28;
+    }
+
+    .ink-result__art--bamboo {
+        width: 132px;
+        height: 210px;
+
+        opacity: 0.16;
+    }
+
+    .ink-result__art--pavilion {
+        width: 230px;
+        height: 195px;
+
+        opacity: 0.10;
+    }
+
     .ink-result__players {
         grid-template-columns:
             minmax(0, 1fr);
@@ -984,6 +1394,23 @@ dialog.arena-result-dialog.ink-result-dialog::backdrop {
     .ink-result__score {
         grid-column: auto;
         grid-row: auto;
+    }
+
+    .ink-result__player {
+        min-height: 210px;
+    }
+
+    .ink-result__statistics {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .ink-result__actions {
+        flex-direction: column;
+    }
+
+    .ink-result__actions .ink-button {
+        width: 100%;
     }
 }
 
