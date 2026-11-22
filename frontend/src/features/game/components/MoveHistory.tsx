@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { GameMove, Guid } from '@/types/api';
-import { Panel } from '@/components/ui';
 import { toBoardLabel } from '../utils/boardCoordinates';
+import { InkSectionTitle } from '@/components/ui';
 
 interface MoveHistoryProps {
     moves: GameMove[];
@@ -12,67 +12,86 @@ export function MoveHistory({
     moves,
     blackPlayerId,
 }: MoveHistoryProps) {
-    const scrollRef = useRef<HTMLOListElement>(null);
+    const scrollRef =
+        useRef<HTMLOListElement>(null);
 
     const lastMoveId =
-        moves[moves.length - 1]?.id ?? null;
+        moves[moves.length - 1]?.id ??
+        null;
 
     useEffect(() => {
         const element = scrollRef.current;
 
         if (element) {
-            element.scrollTop = element.scrollHeight;
+            element.scrollTop =
+                element.scrollHeight;
         }
     }, [lastMoveId]);
 
     return (
-        <Panel title="Move History">
+        <section
+            className="
+                ink-game__section
+                ink-game__move-history
+            "
+            aria-label="Move History"
+        >
+            <InkSectionTitle>
+                Move History
+            </InkSectionTitle>
+
             <ol
                 ref={scrollRef}
-                className="max-h-56 space-y-1 overflow-y-auto"
+                className="ink-game__moves"
+                aria-label="Match moves"
             >
                 {moves.length === 0 && (
-                    <li className="py-5 text-center text-sm text-slate-400">
+                    <li className="ink-game__empty-text">
                         No moves yet.
                     </li>
                 )}
 
                 {moves.map((move) => {
                     const isBlack =
-                        move.playerUserId === blackPlayerId;
+                        move.playerUserId ===
+                        blackPlayerId;
 
                     return (
                         <li
                             key={move.id}
-                            className="
-                                flex items-center justify-between
-                                gap-3 border-b border-white/10
-                                px-2 py-1.5 text-sm
-                            "
+                            className="ink-game__move-row"
                         >
-                            <span className="w-8 text-slate-400">
+                            <span className="ink-game__move-number">
                                 {move.moveNumber}.
                             </span>
 
-                            <span className="flex-1 font-medium text-white">
-                                {toBoardLabel(move.row, move.column)}
+                            <span className="ink-game__move-coordinate">
+                                {toBoardLabel(
+                                    move.row,
+                                    move.column
+                                )}
                             </span>
 
                             <span
-                                aria-label={isBlack ? 'Black' : 'White'}
-                                className={`
-                                    h-4 w-4 rounded-full border
-                                    ${
-                                        isBlack
-                                            ? 'border-slate-500 bg-black'
-                                            : 'border-slate-300 bg-white'
-                                    }
-                                `}
+                                aria-label={
+                                    isBlack
+                                        ? 'Black'
+                                        : 'White'
+                                }
+                                className="
+                                    ink-game__stone
+                                    ink-game__stone--small
+                                "
+                                data-color={
+                                    isBlack
+                                        ? 'black'
+                                        : 'white'
+                                }
                             />
                         </li>
                     );
                 })}
             </ol>
-        </Panel>
+        </section>
     );
 }

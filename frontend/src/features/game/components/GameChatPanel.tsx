@@ -1,13 +1,19 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Send, ChevronUp } from 'lucide-react';
+
+import { ChevronUp, Send } from 'lucide-react';
+
 import { Link } from 'react-router';
 
-import { Button, Panel } from '@/components/ui';
+import { InkSectionTitle } from '@/components/ui';
+
 import type { GameMessage, Guid } from '@/types/api';
+
 import { useAuth } from '@/features/auth/hooks/useAuth';
+
 import { queryKeys } from '@/lib/api/queryKeys';
 import { toApiError } from '@/lib/api/apiError';
+
 import { gameChatApi } from '../api/gameChatApi';
 
 const PAGE_SIZE = 20;
@@ -29,17 +35,28 @@ export function GameChatPanel({
     const queryClient = useQueryClient();
     const { user } = useAuth();
 
-    const [draft, setDraft] = useState('');
+    const [draft, setDraft] =
+        useState('');
 
-    const scrollContainer = useRef<HTMLDivElement>(null);
-    const lastNewestId = useRef<string | null>(null);
+    const scrollContainer =
+        useRef<HTMLDivElement>(null);
 
+    const lastNewestId =
+        useRef<string | null>(null);
+
+    /*
+     * Preserve existing cursor pagination.
+     */
     const messagesQuery = useInfiniteQuery({
-        queryKey: queryKeys.messages.game(gameId, {
-            take: PAGE_SIZE,
-        }),
+        queryKey: queryKeys.messages.game(
+            gameId,
+            {
+                take: PAGE_SIZE,
+            }
+        ),
 
-        initialPageParam: undefined as string | undefined,
+        initialPageParam:
+            undefined as string | undefined,
 
         queryFn: ({ pageParam, signal }) =>
             gameChatApi.getMessages(
@@ -56,13 +73,18 @@ export function GameChatPanel({
                 return undefined;
             }
 
-            return lastPage[lastPage.length - 1]?.createdAt;
+            return lastPage[
+                lastPage.length - 1
+            ]?.createdAt;
         },
 
         enabled: canRead,
         staleTime: 5_000,
 
-        // spectator  need a moment to join game group before chat access succeeds.
+        /*
+         * Spectators may need a moment to join
+         * the game group before chat is readable.
+         */
         retry: (failureCount, reason) => {
             return (
                 isSpectator &&
@@ -72,66 +94,107 @@ export function GameChatPanel({
         },
     });
 
+    /*
+     * Preserve existing message send and
+     * cache invalidation.
+     */
     const sendMessage = useMutation({
         mutationFn: (content: string) =>
-            gameChatApi.sendMessage(gameId, {
-                content,
-            }),
+            gameChatApi.sendMessage(
+                gameId,
+                {
+                    content,
+                }
+            ),
 
         onSuccess: async () => {
             setDraft('');
 
             await queryClient.invalidateQueries({
-                queryKey: ['messages', 'game', gameId],
+                queryKey: [
+                    'messages',
+                    'game',
+                    gameId,
+                ],
             });
         },
     });
 
-    const messageMap = new Map<Guid, GameMessage>();
+    /*
+     * Remove duplicate messages across pages.
+     */
+    const messageMap =
+        new Map<Guid, GameMessage>();
 
-    for (const page of messagesQuery.data?.pages ?? []) {
+    for (
+        const page of
+        messagesQuery.data?.pages ?? []
+    ) {
         for (const message of page) {
-            messageMap.set(message.id, message);
+            messageMap.set(
+                message.id,
+                message
+            );
         }
     }
 
-    const messages = [...messageMap.values()].sort(
-        (first, second) => {
-            const difference =
-                Date.parse(first.createdAt) -
-                Date.parse(second.createdAt);
+    /*
+     * Always display messages chronologically.
+     */
+    const messages = [
+        ...messageMap.values(),
+    ].sort((first, second) => {
+        const difference =
+            Date.parse(first.createdAt) -
+            Date.parse(second.createdAt);
 
-            return (
-                difference ||
-                first.id.localeCompare(second.id)
-            );
-        }
-    );
+        return (
+            difference ||
+            first.id.localeCompare(
+                second.id
+            )
+        );
+    });
 
-    const newestId = messages[messages.length - 1]?.id ?? null;
+    const newestId =
+        messages[messages.length - 1]?.id ??
+        null;
 
+    /*
+     * Preserve smart auto-scroll behavior.
+     * Do not interrupt users reading older messages.
+     */
     useEffect(() => {
-        const element = scrollContainer.current;
+        const element =
+            scrollContainer.current;
 
         if (!element || !newestId) {
             return;
         }
 
-        const initialLoad = lastNewestId.current === null;
+        const initialLoad =
+            lastNewestId.current === null;
 
         const distance =
             element.scrollHeight -
             element.scrollTop -
             element.clientHeight;
 
-        if (initialLoad || distance < 100) {
-            element.scrollTop = element.scrollHeight;
+        if (
+            initialLoad ||
+            distance < 100
+        ) {
+            element.scrollTop =
+                element.scrollHeight;
         }
 
-        lastNewestId.current = newestId;
+        lastNewestId.current =
+            newestId;
     }, [newestId]);
 
-    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    function handleSubmit(
+        event: SubmitEvent<HTMLFormElement>
+    ): void {
         event.preventDefault();
 
         const content = draft.trim();
@@ -149,98 +212,107 @@ export function GameChatPanel({
     }
 
     return (
-        <Panel title="Game Chat">
-            <div className="space-y-3">
+        <section
+            className="
+                ink-game__section
+                ink-game__chat
+            "
+            aria-label="Game Chat"
+        >
+            <InkSectionTitle>
+                Game Chat
+            </InkSectionTitle>
+
+            <div className="ink-game__chat-content">
                 {!canRead && (
-                    <p className="text-sm text-slate-400">
-                        Chat is not available in this viewing mode.
+                    <p className="ink-game__muted">
+                        Chat is not available in
+                        this viewing mode.
                     </p>
                 )}
 
-                {canRead && messagesQuery.isPending && (
-                    <p className="text-sm text-slate-400">
+                {canRead &&
+                    messagesQuery.isPending && (
+                    <p className="ink-game__muted">
                         Loading game chat...
                     </p>
                 )}
 
-                {canRead && messagesQuery.isError && (
-                    <div className="space-y-2">
-                        <p role="alert" className="text-sm text-rose-300">
-                            {toApiError(messagesQuery.error).message}
+                {canRead &&
+                    messagesQuery.isError && (
+                    <div className="ink-game__chat-error">
+                        <p
+                            role="alert"
+                            className="ink-game__error"
+                        >
+                            {toApiError(
+                                messagesQuery.error
+                            ).message}
                         </p>
 
-                        <Button
-                            variant="outline"
-                            size="sm"
+                        <button
+                            type="button"
+                            className="ink-game__text-link"
                             onClick={() => {
                                 void messagesQuery.refetch();
                             }}
                         >
                             Retry
-                        </Button>
+                        </button>
                     </div>
                 )}
 
-                {canRead && messagesQuery.hasNextPage && (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={messagesQuery.isFetchingNextPage}
+                {canRead &&
+                    messagesQuery.hasNextPage && (
+                    <button
+                        type="button"
+                        className="ink-game__text-link"
+                        disabled={
+                            messagesQuery.isFetchingNextPage
+                        }
                         onClick={() => {
                             void messagesQuery.fetchNextPage();
                         }}
                     >
-                        <ChevronUp size={14} />
+                        <ChevronUp
+                            size={14}
+                            aria-hidden="true"
+                        />
+
                         Load older messages
-                    </Button>
+                    </button>
                 )}
 
                 {canRead && (
                     <div
                         ref={scrollContainer}
                         aria-label="Game chat messages"
-                        className="
-                            h-64 space-y-3 overflow-y-auto
-                            rounded-xl border border-white/10
-                            bg-[#07162e]/75 p-3
-                        "
+                        className="ink-game__chat-messages"
                     >
                         {messages.length === 0 &&
                             !messagesQuery.isPending &&
                             !messagesQuery.isError && (
-                                <p className="py-8 text-center text-sm text-slate-400">
-                                    No messages yet.
-                                </p>
-                            )}
+                            <p className="ink-game__empty-text">
+                                No messages yet.
+                            </p>
+                        )}
 
                         {messages.map((message) => {
                             const isOwn =
-                                message.senderUserId === user?.id;
+                                message.senderUserId ===
+                                user?.id;
 
                             return (
                                 <div
                                     key={message.id}
-                                    className={
-                                        isOwn
-                                            ? 'flex justify-end'
-                                            : 'flex justify-start'
-                                    }
+                                    className="ink-game__chat-row"
+                                    data-own={isOwn}
                                 >
-                                    <div
-                                        className={`
-                                            max-w-[95%] rounded-xl
-                                            border px-3 py-2
-                                            ${
-                                                isOwn
-                                                    ? 'border-cyan-400/30 bg-cyan-500/15'
-                                                    : 'border-white/10 bg-slate-800/70'
-                                            }
-                                        `}
-                                    >
-                                        <div className="flex items-center justify-between gap-2">
+                                    <div className="ink-game__chat-message">
+                                        <div className="ink-game__chat-meta">
                                             <Link
                                                 to={`/players/${message.senderUserId}`}
-                                                className="text-xs font-bold text-cyan-200 hover:underline"
+                                                className="ink-game__chat-author"
                                             >
                                                 {message.senderDisplayName ||
                                                     message.senderUsername}
@@ -248,9 +320,11 @@ export function GameChatPanel({
 
                                             <time
                                                 dateTime={message.createdAt}
-                                                className="text-[10px] text-slate-400"
+                                                className="ink-game__chat-time"
                                             >
-                                                {new Date(message.createdAt).toLocaleTimeString(
+                                                {new Date(
+                                                    message.createdAt
+                                                ).toLocaleTimeString(
                                                     [],
                                                     {
                                                         hour: '2-digit',
@@ -260,7 +334,7 @@ export function GameChatPanel({
                                             </time>
                                         </div>
 
-                                        <p className="mt-1 whitespace-pre-wrap break-words text-sm text-white">
+                                        <p className="ink-game__chat-text">
                                             {message.content}
                                         </p>
                                     </div>
@@ -271,15 +345,20 @@ export function GameChatPanel({
                 )}
 
                 {sendMessage.isError && (
-                    <p role="alert" className="text-xs text-rose-300">
-                        {toApiError(sendMessage.error).message}
+                    <p
+                        role="alert"
+                        className="ink-game__error"
+                    >
+                        {toApiError(
+                            sendMessage.error
+                        ).message}
                     </p>
                 )}
 
                 {canRead && (
                     <form
                         onSubmit={handleSubmit}
-                        className="flex items-end gap-2"
+                        className="ink-game__chat-form"
                     >
                         <label
                             htmlFor="game-chat-input"
@@ -292,9 +371,13 @@ export function GameChatPanel({
                             id="game-chat-input"
                             value={draft}
                             onChange={(event) => {
-                                setDraft(event.target.value);
+                                setDraft(
+                                    event.target.value
+                                );
                             }}
-                            maxLength={MAX_MESSAGE_LENGTH}
+                            maxLength={
+                                MAX_MESSAGE_LENGTH
+                            }
                             rows={2}
                             disabled={
                                 !canSend ||
@@ -305,27 +388,30 @@ export function GameChatPanel({
                                     ? 'Write a message...'
                                     : 'Game chat is closed'
                             }
-                            className="
-                                min-h-11 flex-1 resize-none
-                                rounded-xl border border-cyan-400/25
-                                bg-slate-950/70 p-3
-                                text-sm text-white outline-none
-                                focus:border-cyan-300
-                            "
+                            className="ink-game__chat-input"
                         />
 
-                        <Button
+                        <button
                             type="submit"
-                            size="sm"
-                            disabled={!canSend || !draft.trim()}
-                            isLoading={sendMessage.isPending}
+                            className="ink-game__chat-send"
+                            disabled={
+                                !canSend ||
+                                !draft.trim() ||
+                                sendMessage.isPending
+                            }
                             aria-label="Send game message"
+                            aria-busy={
+                                sendMessage.isPending
+                            }
                         >
-                            <Send size={17} />
-                        </Button>
+                            <Send
+                                size={18}
+                                aria-hidden="true"
+                            />
+                        </button>
                     </form>
                 )}
             </div>
-        </Panel>
+        </section>
     );
 }
