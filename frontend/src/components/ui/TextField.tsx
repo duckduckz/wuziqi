@@ -1,14 +1,17 @@
-import {useId, type ComponentPropsWithRef} from 'react';
+import {useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { cn } from '@/lib/utils/cn';
 
-interface TextFieldProps extends Omit<ComponentPropsWithRef<'input'>,'size'> {
+interface TextFieldProps
+    extends Omit<ComponentPropsWithRef<'input'>, 'size'> {
     label: string;
+    labelIcon?: ReactNode;
     error?: string;
     hint?: string;
 }
 
 export function TextField({
     label,
+    labelIcon,
     error,
     hint,
     id,
@@ -31,9 +34,16 @@ export function TextField({
                 htmlFor={inputId}
                 className="
                     ink-field__label
+                    inline-flex items-center gap-2
                     text-sm font-medium text-slate-200
                 "
             >
+                {labelIcon && (
+                    <span aria-hidden="true">
+                        {labelIcon}
+                    </span>
+                )}
+
                 {label}
             </label>
 
