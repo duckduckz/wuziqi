@@ -128,14 +128,6 @@ export function AiDifficultySelector({
                                     {difficulty.title}
                                 </h3>
 
-                                <p
-                                    className="
-                                        mt-2 text-sm leading-6
-                                        text-[#5f6157]
-                                    "
-                                >
-                                    {difficulty.description}
-                                </p>
                             </div>
                         </button>
                     );
