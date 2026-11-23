@@ -26,12 +26,14 @@ export function PageBackground({
     appearance = 'legacy',
 }: PageBackgroundProps) {
     if (appearance === 'ink') {
+
         const scene: InkScene =
-            variant === 'waiting'
+            variant === 'auth' || variant === 'waiting'
                 ? 'waiting'
                 : variant === 'game'
                     ? 'game'
                     : 'lobby';
+
 
         return (
             <div
