@@ -1,7 +1,5 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 
-import { Star } from 'lucide-react';
-
 import { GameStatus,type GameDetails,type Guid } from '@/types/api';
 
 import type { GameEndedEvent } from '@/types/realtime';

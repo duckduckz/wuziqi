@@ -10,7 +10,6 @@ public sealed class RoomSettingsApiTests
         _factory = factory;
     }
 
-    // Insert the test method here.
 
     [Fact]
     [Trait("Category", "Database")]
@@ -67,4 +66,6 @@ public sealed class RoomSettingsApiTests
         Assert.False(
             updated.GetProperty("allowSpectators").GetBoolean());
     }
+
+
 }

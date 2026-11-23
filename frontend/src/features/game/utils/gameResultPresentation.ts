@@ -68,7 +68,7 @@ export function getGameResultPresentation(
             title: 'Victory!',
             description: isForfeit
                 ? 'You won because your opponent forfeited.'
-                : 'Congratulations! You won the match.',
+                : '',
             decoration: decorations.victory,
             isForfeit,
         };
@@ -79,7 +79,7 @@ export function getGameResultPresentation(
         title: 'Defeat',
         description: isForfeit
             ? 'You forfeited the match.'
-            : 'Your opponent won this match.',
+            : '',
         decoration: decorations.defeat,
         isForfeit,
     };
