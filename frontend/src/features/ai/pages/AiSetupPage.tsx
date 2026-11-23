@@ -113,7 +113,7 @@ export function AiSetupPage() {
                 <div className="ink-ai-setup__hero-copy">
                     <div className="ink-ai-setup__title-row">
                         <h1 className="ink-ai-setup__title ink-page-title">
-                            Solo Play
+                            Play
                         </h1>
 
                         <span

@@ -30,7 +30,7 @@ export function LobbyActions({
 
             <InkActionBanner
                 kind="play-ai"
-                title="Solo Play"
+                title="Play"
                 to="/play"
             />
 
