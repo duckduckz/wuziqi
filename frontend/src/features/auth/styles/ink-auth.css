@@ -1,0 +1,630 @@
+/* 1. Fullpage layout */
+
+.ink-auth {
+    min-height: 100vh;
+    min-height: 100dvh;
+    color: var(--ink-black);
+    color-scheme: light;
+    background: transparent;
+}
+
+.ink-auth__layout {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr) minmax(0, 550px);
+
+    align-items: center;
+
+    gap: clamp(32px, 5vw, 100px);
+
+    width: min(100%, 1500px);
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    margin-inline: auto;
+    padding:
+        clamp(28px, 4vw, 64px) clamp(24px, 5vw, 80px);
+}
+
+/* 2. Left branding */
+
+.ink-auth__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    padding-bottom: 30px;
+
+    text-align: center;
+}
+
+.ink-auth .ink-auth__brand-logo {
+    display: block;
+    width: min(100%, 520px);
+    max-width: 520px;
+}
+
+.ink-auth__stone-divider {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: min(75%, 330px);
+    height: 32px;
+
+    margin-top: 14px;
+}
+
+.ink-auth__stone-divider::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+
+    height: 1px;
+    background: linear-gradient(90deg,
+            transparent,
+            #9a917e,
+            transparent);
+}
+
+.ink-auth__stone {
+    position: relative;
+    width: 26px;
+    height: 26px;
+
+    border-radius: 50%;
+
+    box-shadow:
+        0 2px 4px rgba(34, 35, 33, 0.25);
+}
+
+.ink-auth__stone--black {
+    z-index: 1;
+
+    background: radial-gradient(circle at 30% 25%,
+            #777,
+            #202629 65%,
+            #080b0b);
+}
+
+.ink-auth__stone--white {
+    margin-left: -5px;
+
+    background: radial-gradient(circle at 30% 25%,
+            #fff,
+            #e8e6df 60%,
+            #afb2ad);
+
+    border: 1px solid #b0b1ab;
+}
+
+.ink-auth__tagline {
+    margin-top: 15px;
+
+    color: #343b39;
+    font-family: var(--ink-font-heading);
+    font-size: clamp(13px, 1.2vw, 17px);
+    font-style: italic;
+    line-height: 1.7;
+
+    text-shadow: 0 1px 3px #fffaf3;
+}
+
+/* 3. Parchment panel */
+
+.ink-auth__form-column {
+    width: 100%;
+    min-width: 0;
+}
+
+.ink-auth__card {
+    position: relative;
+    isolation: isolate;
+
+    width: 100%;
+    overflow: hidden;
+
+    padding: clamp(28px, 3vw, 44px);
+
+    border: 2px solid #c6a177;
+    border-radius: 25px;
+
+    background:
+        linear-gradient(180deg,
+            rgba(255, 250, 242, 0.94),
+            rgba(249, 238, 222, 0.92));
+
+    color: #252e2c;
+
+    box-shadow:
+        0 15px 42px rgba(61, 53, 43, 0.12),
+        inset 0 0 0 7px rgba(255, 250, 244, 0.50);
+}
+
+/* Thin inner border */
+
+.ink-auth__card::before {
+    content: "";
+
+    position: absolute;
+    inset: 9px;
+    z-index: 0;
+
+    border: 1px solid rgba(186, 147, 102, 0.65);
+    border-radius: 17px;
+
+    pointer-events: none;
+}
+
+/* Pale mountains behind form content */
+
+.ink-auth__card::after {
+    content: "";
+
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 0;
+
+    height: 150px;
+
+    background:
+        url("/assets/ink/decorations/mountain-silhouette.webp") center bottom / 100% auto no-repeat;
+
+    opacity: 0.24;
+    pointer-events: none;
+}
+
+.ink-auth__card-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* 4. Traditional ornamental corners */
+
+.ink-auth__corner {
+    position: absolute;
+    z-index: 3;
+
+    width: 29px;
+    height: 29px;
+
+    border: 3px double #bd9669;
+    pointer-events: none;
+}
+
+.ink-auth__corner--tl {
+    top: 9px;
+    left: 9px;
+
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: 11px 0 0;
+}
+
+.ink-auth__corner--tr {
+    top: 9px;
+    right: 9px;
+
+    border-left: 0;
+    border-bottom: 0;
+    border-radius: 0 11px 0 0;
+}
+
+.ink-auth__corner--bl {
+    bottom: 9px;
+    left: 9px;
+
+    border-right: 0;
+    border-top: 0;
+    border-radius: 0 0 0 11px;
+}
+
+.ink-auth__corner--br {
+    bottom: 9px;
+    right: 9px;
+
+    border-left: 0;
+    border-top: 0;
+    border-radius: 0 0 11px;
+}
+
+/* Bamboo accent inside the panel */
+
+.ink-auth__bamboo {
+    position: absolute;
+    top: 120px;
+    right: -50px;
+    z-index: 1;
+
+    width: 175px;
+    height: 225px;
+
+    object-fit: contain;
+    opacity: 0.20;
+    pointer-events: none;
+}
+
+/* 5. Panel heading */
+
+.ink-auth__card-header {
+    margin-bottom: 31px;
+    text-align: center;
+}
+
+.ink-auth__heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+}
+
+.ink-auth__title {
+    margin: 0;
+
+    color: #202a28;
+    font-family: var(--ink-font-heading);
+    font-size: clamp(29px, 2.6vw, 43px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+}
+
+.ink-auth__seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 29px;
+    height: 29px;
+
+    border-radius: 3px;
+
+    background: #a63227;
+    color: #fff8ee;
+
+    font-family: var(--ink-font-heading);
+    font-weight: 700;
+}
+
+/* Red calligraphy underline */
+
+.ink-auth__title-brush {
+    width: min(70%, 265px);
+    height: 5px;
+
+    margin: 12px auto 0;
+
+    background: #ad352b;
+
+    clip-path: polygon(0 65%,
+            12% 30%,
+            47% 6%,
+            75% 22%,
+            100% 66%,
+            79% 82%,
+            36% 100%,
+            6% 81%);
+}
+
+.ink-auth__subtitle {
+    margin-top: 18px;
+
+    color: #555249;
+    font-family: var(--ink-font-heading);
+    font-size: 16px;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+/* 6. Inputs and labels */
+
+.ink-auth .ink-field__label {
+    color: #26312e;
+    font-family: var(--ink-font-heading);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.ink-auth .ink-field__label svg {
+    color: #345459;
+}
+
+.ink-auth .ink-field__input {
+    min-height: 49px;
+
+    border: 1px solid #c9a883;
+    border-radius: 10px;
+
+    background: rgba(255, 252, 247, 0.70);
+    color: #252e2c;
+
+    box-shadow:
+        inset 0 1px 3px rgba(83, 64, 41, 0.04);
+}
+
+.ink-auth .ink-field__input::placeholder {
+    color: #90877c;
+    opacity: 1;
+}
+
+.ink-auth .ink-field__input:focus {
+    border-color: #57766c;
+    outline: none;
+
+    box-shadow:
+        0 0 0 3px rgba(86, 117, 102, 0.15);
+}
+
+.ink-auth .ink-field__input:focus-visible {
+    outline: 2px solid #57766c;
+    outline-offset: 1px;
+}
+
+.ink-auth .ink-field__input[aria-invalid="true"] {
+    border-color: #a34038;
+}
+
+.ink-auth .ink-field__hint {
+    color: #776d60;
+}
+
+.ink-auth .ink-field__error {
+    color: #a34038;
+}
+
+/* Password visibility icon */
+
+.ink-auth button[aria-label="Show password"],
+.ink-auth button[aria-label="Hide password"] {
+    color: #415a55;
+}
+
+.ink-auth button[aria-label="Show password"]:hover,
+.ink-auth button[aria-label="Hide password"]:hover {
+    color: #a34038;
+}
+
+.ink-auth button[aria-label="Show password"]:focus-visible,
+.ink-auth button[aria-label="Hide password"]:focus-visible {
+    outline: 2px solid #57766c;
+}
+
+/* 7. Red lacquer primary button */
+
+.ink-auth .ink-auth__primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: min(100%, 390px);
+    min-height: 78px;
+
+    margin: 12px auto 0;
+    padding: 16px 32px;
+
+    border: 0;
+    border-radius: 0;
+
+    background:
+        transparent url("/assets/ink/ai/start-match.webp") center / 100% 100% no-repeat;
+
+    color: #fff;
+    font-family: var(--ink-font-heading);
+    font-size: 23px;
+    font-weight: 700;
+
+    text-shadow: 0 1px 2px rgba(60, 17, 10, 0.35);
+    box-shadow: none;
+
+    transition:
+        filter 180ms ease,
+        transform 180ms ease;
+}
+
+.ink-auth .ink-auth__primary:not(:disabled):hover {
+    background:
+        transparent url("/assets/ink/ai/start-match.webp") center / 100% 100% no-repeat;
+
+    color: #fff;
+
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+
+.ink-auth .ink-auth__primary:disabled {
+    opacity: 0.55;
+    filter: grayscale(0.25);
+}
+
+.ink-auth .ink-auth__primary:focus-visible {
+    outline: 2px solid #345459;
+    outline-offset: 3px;
+}
+
+/* 8. OR separator */
+
+.ink-auth__divider {
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+    margin-block: 17px;
+
+    color: #493f37;
+    font-family: var(--ink-font-heading);
+    font-size: 17px;
+    font-style: italic;
+}
+
+.ink-auth__divider::before,
+.ink-auth__divider::after {
+    content: "";
+    flex: 1;
+
+    height: 1px;
+    background: linear-gradient(90deg,
+            transparent,
+            #b8a18a,
+            transparent);
+}
+
+/* 9. Secondary parchment button */
+
+.ink-auth__secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    width: min(100%, 390px);
+    min-height: 57px;
+
+    margin-inline: auto;
+    padding: 10px 16px;
+
+    border: 1.5px solid #bba07e;
+    border-radius: 12px;
+
+    background: rgba(255, 250, 242, 0.44);
+    color: #263e36;
+
+    font-family: var(--ink-font-heading);
+    font-size: clamp(15px, 1.5vw, 18px);
+    font-weight: 700;
+    text-align: center;
+
+    transition:
+        border-color 180ms ease,
+        background-color 180ms ease;
+}
+
+.ink-auth__secondary:hover {
+    border-color: #527962;
+    background: rgba(228, 237, 224, 0.60);
+}
+
+.ink-auth__secondary:focus-visible {
+    outline: 2px solid #345459;
+    outline-offset: 3px;
+}
+
+/* 10. Links and errors */
+
+.ink-auth__forgot {
+    color: #a34038;
+
+    font-family: var(--ink-font-heading);
+    font-size: 14px;
+    font-weight: 600;
+
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.ink-auth__forgot:hover {
+    color: #812b26;
+}
+
+.ink-auth__error {
+    padding: 12px 14px;
+
+    border: 1px solid #d7aaa0;
+    border-radius: 8px;
+
+    background: rgba(247, 229, 225, 0.86);
+    color: #8e302b;
+
+    font-size: 13px;
+}
+
+/* Preserve readable colors on recovery pages */
+
+.ink-auth__card a.text-arena-cyan {
+    color: #a34038;
+}
+
+.ink-auth__card .text-slate-200 {
+    color: #414640;
+}
+
+.ink-auth__card .text-red-300 {
+    color: #a34038;
+}
+
+/* 11. Responsive layout */
+
+@media (max-width: 950px) {
+    .ink-auth__layout {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 18px;
+
+        padding: 30px 22px 48px;
+    }
+
+    .ink-auth__brand {
+        padding-bottom: 0;
+    }
+
+    .ink-auth .ink-auth__brand-logo {
+        width: min(100%, 340px);
+    }
+
+    .ink-auth__tagline {
+        margin-top: 8px;
+        font-size: 13px;
+    }
+
+    .ink-auth__form-column {
+        width: min(100%, 560px);
+        margin-inline: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .ink-auth__layout {
+        padding: 22px 12px 35px;
+    }
+
+    .ink-auth__card {
+        padding: 32px 23px;
+        border-radius: 18px;
+    }
+
+    .ink-auth__title {
+        font-size: clamp(25px, 7vw, 33px);
+    }
+
+    .ink-auth__seal {
+        width: 25px;
+        height: 25px;
+    }
+
+    .ink-auth__bamboo {
+        opacity: 0.12;
+    }
+
+    .ink-auth .ink-auth__primary {
+        min-height: 68px;
+        font-size: 20px;
+    }
+
+    .ink-auth__secondary {
+        min-height: 52px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ink-auth__primary,
+    .ink-auth__secondary {
+        transition: none;
+    }
+}
