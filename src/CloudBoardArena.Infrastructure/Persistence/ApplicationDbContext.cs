@@ -27,9 +27,15 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser, Id
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<GameInvite> GameInvites => Set<GameInvite>();
 
+
     // lobby
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<RoomPlayer> RoomPlayers => Set<RoomPlayer>();
+
+    // matchmaking
+    public DbSet<MatchmakingTicket> MatchmakingTickets
+        => Set<MatchmakingTicket>();
+
 
     //games
     public DbSet<Game> Games => Set<Game>();
