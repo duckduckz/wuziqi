@@ -98,6 +98,10 @@ public static class DependencyInjection
             IPasswordResetEmailSender,
             SmtpPasswordResetEmailSender>();
 
+        services.AddScoped<
+            IMatchmakingService,
+            MatchmakingService>();
+
         return services;
     }
 
