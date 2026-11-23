@@ -28,6 +28,7 @@ const room: RoomDetails = {
     closedAt: null,
 
     spectatorCount: 0,
+    isQuickMatch: false,
 };
 
 function renderHeader(

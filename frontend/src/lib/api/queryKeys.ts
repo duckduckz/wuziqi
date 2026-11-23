@@ -36,6 +36,12 @@ export const queryKeys = {
         spectatorCount: (gameId: Guid) => ['game', 'spectator-count', gameId] as const,
     },
 
+
+    matchmaking: {
+        status: ['matchmaking', 'status'] as const,
+    },
+
+
     players: {
         profile: (userId: Guid) => ['players', 'profile', userId] as const,
 

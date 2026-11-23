@@ -45,7 +45,7 @@ describe('LobbyActions', () => {
 
         expect(
             screen.getByRole('link', {
-                name: 'Play vs AI',
+                name: 'Play',
             })
         ).toHaveAttribute('href', '/play');
 
@@ -123,7 +123,7 @@ describe('LobbyActions', () => {
 
         expect(
             screen.getByRole('link', {
-                name: 'Play vs AI',
+                name: 'Play',
             })
         ).toBeInTheDocument();
     });

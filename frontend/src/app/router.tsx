@@ -18,6 +18,8 @@ import { GamePage } from '@/features/game/pages/GamePage';
 import { AiSetupPage } from '@/features/ai/pages/AiSetupPage';
 import { AiGamePage } from '@/features/ai/pages/AiGamePage';
 import { FriendsPage } from '@/features/social/pages/FriendsPage';
+import { FindOpponentPage } from '@/features/play/pages/FindOpponentPage';
+
 
 import { InkComponentsPreview } from '@/features/design-preview/InkComponentsPreview';
 
@@ -110,6 +112,13 @@ export function AppRouter() {
                 path="/play"
                 element={<AiSetupPage />}
             />
+
+
+            <Route
+                path="/play/find-opponent"
+                element={<FindOpponentPage />}
+            />
+
 
             <Route
                 path="/rooms/:roomId"

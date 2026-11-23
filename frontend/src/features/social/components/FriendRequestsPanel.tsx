@@ -21,13 +21,15 @@ export function FriendRequestsPanel({
             request.status === FriendRequestStatus.Pending
     );
 
+
     if (pendingRequests.length === 0) {
         return (
             <p className="ink-social__muted py-5">
-
+                No pending friend requests.
             </p>
         );
     }
+
 
     return (
         <div className="space-y-3">

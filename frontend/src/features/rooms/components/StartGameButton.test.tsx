@@ -36,6 +36,7 @@ const baseRoom: RoomDetails = {
     finishedAt: null,
     closedAt: null,
     spectatorCount: 0,
+    isQuickMatch: false,
 };
 
 describe('StartGameButton', () => {

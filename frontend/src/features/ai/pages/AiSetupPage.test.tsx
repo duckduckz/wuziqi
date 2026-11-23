@@ -52,16 +52,32 @@ describe('AiSetupPage ink theme', () => {
             })
         ).toBeInTheDocument();
 
+
         expect(
-            container.querySelector('.ink-ai-setup')
+            screen.getByRole('heading', {
+                name: 'Play vs AI',
+            })
+        ).toBeInTheDocument();
+
+        expect(
+            screen.getByRole('navigation', {
+                name: 'Play modes',
+            })
+        ).toBeInTheDocument();
+
+        expect(
+            screen.getByRole('link', {
+                name: 'Find Opponent',
+            })
         ).toHaveAttribute(
-            'data-ink-theme',
-            'light'
+            'href',
+            '/play/find-opponent'
         );
+
 
         expect(
             container.querySelector(
-                '.ink-ai-setup__orbit'
+                'img[src="/assets/decorations/mountain-silhouette.webp"]'
             )
         ).toBeInTheDocument();
     });
@@ -139,7 +155,7 @@ describe('AiSetupPage ink theme', () => {
 
         fireEvent.click(
             screen.getByRole('button', {
-                name: /Start AI Match/i,
+                name: /^Start$/i,
             })
         );
 

@@ -9,3 +9,6 @@ export type * from './messaging';
 export type * from './notifications';
 export type * from './leaderboard';
 export type * from './ai';
+
+export type * from './matchmaking';
+

@@ -73,4 +73,24 @@ export const roomsApi = {
 
         return response.data;
     },
+
+
+    async enterQuickMatch(): Promise<RoomDetails> {
+        const response = await httpClient.post<RoomDetails>(
+            '/rooms/quick-match'
+        );
+
+        return response.data;
+    },
+
+    async cancelQuickMatch(
+        roomId: Guid
+    ): Promise<RoomDetails> {
+        const response = await httpClient.post<RoomDetails>(
+            `/rooms/${roomId}/quick-match/cancel`
+        );
+
+        return response.data;
+    },
+
 };
