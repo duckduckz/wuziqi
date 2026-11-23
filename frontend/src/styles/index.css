@@ -12,6 +12,7 @@
 @import "../features/social/styles/ink-social.css";
 @import "../features/ai/styles/ink-ai-setup.css";
 @import "../features/ai/styles/ink-ai-game.css";
+@import "../features/play/styles/ink-play.css";
 
 
 /* basic styling */

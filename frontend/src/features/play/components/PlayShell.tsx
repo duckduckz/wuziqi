@@ -9,181 +9,74 @@ interface PlayShellProps {
     children: ReactNode;
 }
 
-const tabs = [
-    {
-        to: '/play',
-        label: 'Play vs AI',
-        icon: Bot,
-        end: true,
-    },
-    {
-        to: '/play/find-opponent',
-        label: 'Find Opponent',
-        icon: UsersRound,
-        end: false,
-    },
+const modes = [
+    { to: '/play', label: 'Play vs AI', Icon: Bot, end: true },
+    { to: '/play/find-opponent', label: 'Find Opponent', Icon: UsersRound, end: false },
 ] as const;
 
-export function PlayShell({
-    mode,
-    children,
-}: PlayShellProps) {
-    const isAi = mode === 'ai';
-
+export function PlayShell({ mode, children }: PlayShellProps) {
     return (
-        <section
-            className="
-                ink-ui ink-play relative isolate
-                min-h-[760px] overflow-hidden
-                rounded-2xl border border-[#decbb7]
-                bg-[#faf5ec]/95 px-5 py-8
-                text-[#24302e]
-                shadow-[0_18px_60px_rgba(65,50,39,0.10)]
-                sm:px-9 lg:px-12
-            "
-            data-ink-theme="light"
-        >
-            {/* Soft parchment background */}
-            <div
-                aria-hidden="true"
-                className="
-                    pointer-events-none absolute inset-0 -z-10
-                    bg-[radial-gradient(ellipse_at_65%_8%,rgba(152,174,164,0.18),transparent_44%),radial-gradient(ellipse_at_5%_85%,rgba(199,167,136,0.15),transparent_48%)]
-                "
-            />
-
-            {/* Mountain silhouette */}
+        <div className="ink-ui ink-play" data-ink-theme="light" data-play-mode={mode}>
+            {/* Decorative ONLY: the lobby scene remains the actual page background. */}
             <img
+                className="ink-play__mountain"
                 src="/assets/ink/decorations/mountain-silhouette.webp"
                 alt=""
                 aria-hidden="true"
-                className="
-                    pointer-events-none absolute
-                    inset-x-0 bottom-0 -z-10
-                    h-64 w-full object-cover
-                    object-bottom opacity-35
-                "
             />
 
-            {/* Bamboo decoration */}
-            <img
-                src="/assets/ink/decorations/bamboo.webp"
-                alt=""
-                aria-hidden="true"
-                className="
-                    pointer-events-none absolute
-                    -left-12 top-36 -z-10
-                    hidden h-64 w-52 object-contain
-                    opacity-20 lg:block
-                "
-            />
-
-            {/* Pavilion decoration */}
-            <img
-                src="/assets/ink/decorations/pavilion-blossom.webp"
-                alt=""
-                aria-hidden="true"
-                className="
-                    pointer-events-none absolute
-                    -right-10 bottom-5 -z-10
-                    hidden h-64 w-64 object-contain
-                    opacity-20 lg:block
-                "
-            />
-
-            <header className="relative mb-7">
-                <div
-                    className="
-                        flex flex-wrap items-center gap-4
-                    "
-                >
-                    <h1
-                        className="
-                            font-serif text-4xl font-bold
-                            tracking-tight text-[#1d2928]
-                            sm:text-5xl
-                        "
-                    >
-                        {isAi
-                            ? 'Play vs AI'
-                            : 'Find Opponent'}
+            <header className="ink-play__header">
+                <div className="ink-play__heading">
+                    <h1 className="ink-play__title">
+                        {mode === 'ai' ? 'Play vs AI' : 'Find Opponent'}
                     </h1>
-
-                    <span
-                        className="
-                            rounded-sm bg-[#a82d24]
-                            px-2 py-1 text-sm
-                            font-bold text-white
-                        "
-                        aria-hidden="true"
-                    >
-                        智
-                    </span>
+                    <span className="ink-play__seal" aria-hidden="true">智</span>
                 </div>
 
-                <div
-                    className="
-                        mt-3 h-[3px] w-44
-                        bg-gradient-to-r
-                        from-[#a62c22]
-                        via-[#bf4935]
-                        to-transparent
-                    "
-                />
+                <div className="ink-play__title-stroke" aria-hidden="true" />
 
-                <p
-                    className="
-                        mt-4 max-w-2xl
-                        text-sm text-[#655d55]
-                    "
+                {/* Original constellation-orbit motif from the ink Play design. */}
+                <svg
+                    className="ink-play__orbit"
+                    viewBox="0 0 320 110"
+                    fill="none"
+                    aria-hidden="true"
                 >
-                    {isAi
-                        ? ''
-                        : ''}
-                </p>
+                    <path d="M32 97 C30 40 73 8 132 17" stroke="#6F8B7D" strokeWidth="5" opacity="0.28" />
+                    <path d="M94 68 L142 40 L179 64 L225 24 L278 49" stroke="#7A8D7D" opacity="0.52" />
+                    <path d="M142 40 L186 18 L225 24 M179 64 L244 85 L278 49" stroke="#A59572" opacity="0.4" />
+                    {[
+                        [94, 68], [142, 40], [179, 64], [225, 24],
+                        [278, 49], [186, 18], [244, 85],
+                    ].map(([cx, cy], index) => (
+                        <circle
+                            key={index}
+                            cx={cx}
+                            cy={cy}
+                            r="3.5"
+                            fill={index % 2 === 0 ? '#6F9280' : '#B69D73'}
+                        />
+                    ))}
+                </svg>
             </header>
 
-            <nav
-                aria-label="Play modes"
-                className="
-                    relative mb-8 flex flex-wrap
-                    gap-2 border-b border-[#d7c4ae]
-                    pb-1
-                "
-            >
-                {tabs.map((tab) => {
-                    const Icon = tab.icon;
-
-                    return (
-                        <NavLink
-                            key={tab.to}
-                            to={tab.to}
-                            end={tab.end}
-                            className={({ isActive }) => `
-                                inline-flex min-h-12
-                                items-center justify-center
-                                gap-3 rounded-t-xl
-                                border px-5 py-3
-                                text-sm font-bold
-                                transition-colors
-                                sm:min-w-56
-                                ${
-                                    isActive
-                                        ? 'border-[#962820] bg-[#a82e23] text-white shadow-md'
-                                        : 'border-[#d8c5b2] bg-[#fffaf3] text-[#26312e] hover:bg-[#f2e7d8]'
-                                }
-                            `}
-                        >
-                            <Icon size={20} />
-                            {tab.label}
-                        </NavLink>
-                    );
-                })}
+            <nav className="ink-play__tabs" aria-label="Play modes">
+                {modes.map(({ to, label, Icon, end }) => (
+                    <NavLink
+                        key={to}
+                        to={to}
+                        end={end}
+                        className={({ isActive }) =>
+                            `ink-play__tab${isActive ? ' ink-play__tab--active' : ''}`
+                        }
+                    >
+                        <Icon size={24} strokeWidth={1.8} aria-hidden="true" />
+                        <span>{label}</span>
+                    </NavLink>
+                ))}
             </nav>
 
-            <div className="relative">
-                {children}
-            </div>
-        </section>
+            <div className="ink-play__content">{children}</div>
+        </div>
     );
 }

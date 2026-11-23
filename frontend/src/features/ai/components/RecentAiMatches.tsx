@@ -1,173 +1,74 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-
-import { ArrowRight, CalendarDays, Network } from 'lucide-react';
-
-import { AiMatchResult, GameStatus, type AiMatchSummary } from '@/types/api';
-
+import { ArrowRight, CalendarDays, Crown, Network, Shield, Sprout } from 'lucide-react';
+import { AiDifficulty, AiMatchResult, GameStatus, type AiMatchSummary } from '@/types/api';
 import { queryKeys } from '@/lib/api/queryKeys';
 import { toApiError } from '@/lib/api/apiError';
-
 import { aiApi } from '../api/aiApi';
 import { getDifficultyName } from '../utils/aiDifficulty';
 
-function getResult(match: AiMatchSummary) {
-    if (match.status === GameStatus.Active) {
-        return 'In Progress';
-    }
-
+function resultLabel(match: AiMatchSummary): string {
+    if (match.status === GameStatus.Active) return 'In Progress';
     switch (match.result) {
-        case AiMatchResult.PlayerWon:
-            return 'Victory';
-        case AiMatchResult.BotWon:
-            return 'Defeat';
-        case AiMatchResult.Draw:
-            return 'Draw';
-        case AiMatchResult.PlayerResigned:
-            return 'Resigned';
-        default:
-            return 'Finished';
+        case AiMatchResult.PlayerWon: return 'Victory';
+        case AiMatchResult.BotWon: return 'Defeat';
+        case AiMatchResult.Draw: return 'Draw';
+        case AiMatchResult.PlayerResigned: return 'Resigned';
+        default: return 'Finished';
     }
 }
 
-const resultStyle: Record<string, string> = {
-    Victory: 'bg-[#dfebd8] text-[#416d4c]',
-    Defeat: 'bg-[#f4d9d2] text-[#a43b2b]',
-    Draw: 'bg-[#f1e4ca] text-[#76613c]',
-    Resigned: 'bg-[#e8dfd6] text-[#6f6259]',
-    'In Progress': 'bg-[#dce9f0] text-[#355f78]',
-    Finished: 'bg-[#e8dfd6] text-[#6f6259]',
-};
+function DifficultyIcon({ difficulty }: { difficulty: AiMatchSummary['difficulty'] }) {
+    if (difficulty === AiDifficulty.Beginner) return <Sprout size={20} aria-hidden="true" />;
+    if (difficulty === AiDifficulty.Intermediate) return <Shield size={20} aria-hidden="true" />;
+    return <Crown size={20} aria-hidden="true" />;
+}
 
 export function RecentAiMatches() {
     const matchesQuery = useQuery({
         queryKey: queryKeys.ai.recent(4),
-        queryFn: ({ signal }) =>
-            aiApi.getAiGames(4, signal),
+        queryFn: ({ signal }) => aiApi.getAiGames(4, signal),
         staleTime: 15_000,
     });
 
     return (
-        <section className="space-y-4">
-            <div
-                className="
-                    flex items-center gap-4
-                    border-t border-[#d9c9b9]
-                    pt-5
-                "
-            >
-                <h2
-                    className="
-                        rounded-sm bg-[#202c2b]
-                        px-5 py-2 font-serif
-                        text-lg font-bold text-white
-                    "
-                >
-                    Recent Matches
-                </h2>
-            </div>
+        <section className="ink-play__history" aria-labelledby="recent-ai-matches">
+            <h2 className="ink-play__brush-heading" id="recent-ai-matches">Recent Matches</h2>
 
             {matchesQuery.isPending && (
-                <p role="status" className="text-sm text-[#70675e]">
-                    Loading recent matches...
-                </p>
+                <p className="ink-play__history-message" role="status">Loading recent matches...</p>
             )}
-
             {matchesQuery.isError && (
-                <div className="text-sm text-red-800">
-                    <p role="alert">
-                        {toApiError(matchesQuery.error).message}
-                    </p>
-
-                    <button
-                        type="button"
-                        className="mt-2 underline"
-                        onClick={() => {
-                            void matchesQuery.refetch();
-                        }}
-                    >
-                        Retry
-                    </button>
+                <div className="ink-play__history-message" role="alert">
+                    {toApiError(matchesQuery.error).message}{' '}
+                    <button type="button" onClick={() => void matchesQuery.refetch()}>Retry</button>
                 </div>
             )}
-
-            {matchesQuery.isSuccess &&
-                matchesQuery.data.length === 0 && (
-                    <p className="text-sm text-[#70675e]">
-                        No AI matches yet.
-                    </p>
-                )}
-
+            {matchesQuery.isSuccess && matchesQuery.data.length === 0 && (
+                <p className="ink-play__history-message">No AI matches yet.</p>
+            )}
             {matchesQuery.isSuccess && (
-                <div className="space-y-2">
+                <div className="ink-play__history-list">
                     {matchesQuery.data.map((match) => {
-                        const result = getResult(match);
-
+                        const result = resultLabel(match);
                         return (
-                            <Link
-                                key={match.id}
-                                to={`/ai/${match.id}`}
-                                className="
-                                    grid min-h-14 items-center
-                                    gap-3 rounded-lg border
-                                    border-[#ded0c1]
-                                    bg-[#fffaf3]/85
-                                    px-4 py-3
-                                    transition-colors
-                                    hover:bg-[#f3e9dc]
-                                    sm:grid-cols-[1.2fr_1.3fr_1fr_auto_auto]
-                                "
-                            >
-                                <span
-                                    className="
-                                        font-serif font-bold
-                                        text-[#28322e]
-                                    "
-                                >
-                                    {getDifficultyName(
-                                        match.difficulty
-                                    )}
+                            <Link key={match.id} to={`/ai/${match.id}`} className="ink-play__history-row">
+                                <span className="ink-play__history-subject">
+                                    <DifficultyIcon difficulty={match.difficulty} />
+                                    <strong>{getDifficultyName(match.difficulty)}</strong>
                                 </span>
-
-                                <span
-                                    className="
-                                        flex items-center gap-2
-                                        text-sm text-[#645e56]
-                                    "
-                                >
-                                    <CalendarDays size={16} />
-
-                                    {new Date(
-                                        match.startedAt
-                                    ).toLocaleString()}
+                                <span className="ink-play__history-info">
+                                    <CalendarDays size={17} aria-hidden="true" />
+                                    {new Date(match.startedAt).toLocaleString()}
                                 </span>
-
-                                <span
-                                    className="
-                                        flex items-center gap-2
-                                        text-sm text-[#645e56]
-                                    "
-                                >
-                                    <Network size={16} />
-
+                                <span className="ink-play__history-info">
+                                    <Network size={17} aria-hidden="true" />
                                     {match.lastMoveNumber} moves
                                 </span>
-
-                                <span
-                                    className={`
-                                        rounded-full px-4 py-1
-                                        text-center text-xs
-                                        font-bold
-                                        ${resultStyle[result]}
-                                    `}
-                                >
+                                <span className="ink-play__history-outcome" data-result={result}>
                                     {result}
                                 </span>
-
-                                <ArrowRight
-                                    size={19}
-                                    className="text-[#75634e]"
-                                />
+                                <ArrowRight size={18} className="ink-play__history-arrow" aria-hidden="true" />
                             </Link>
                         );
                     })}

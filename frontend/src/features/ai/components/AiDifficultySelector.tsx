@@ -1,14 +1,5 @@
-import {
-    Crown,
-    Shield,
-    Sprout,
-    Check,
-} from 'lucide-react';
-
-import {
-    AiDifficulty,
-    type AiDifficulty as AiDifficultyType,
-} from '@/types/api';
+import { Check, Crown, Shield, Sprout } from 'lucide-react';
+import { AiDifficulty, type AiDifficulty as AiDifficultyType } from '@/types/api';
 
 interface AiDifficultySelectorProps {
     value: AiDifficultyType;
@@ -16,24 +7,21 @@ interface AiDifficultySelectorProps {
     disabled?: boolean;
 }
 
-const difficulties = [
+const options = [
     {
         value: AiDifficulty.Beginner,
-        title: 'Beginner',
-
-        icon: Sprout,
+        name: 'Beginner',
+        Icon: Sprout,
     },
     {
         value: AiDifficulty.Intermediate,
-        title: 'Intermediate',
-
-        icon: Shield,
+        name: 'Intermediate',
+        Icon: Shield,
     },
     {
         value: AiDifficulty.Advanced,
-        title: 'Advanced',
-
-        icon: Crown,
+        name: 'Advanced',
+        Icon: Crown,
     },
 ] as const;
 
@@ -43,92 +31,33 @@ export function AiDifficultySelector({
     disabled = false,
 }: AiDifficultySelectorProps) {
     return (
-        <section className="space-y-5">
-            <h2
-                className="
-                    w-fit rounded-sm bg-[#202c2b]
-                    px-5 py-2 font-serif
-                    text-lg font-bold text-white
-                "
-            >
-                Choose Difficulty
-            </h2>
-
-            <div
-                role="group"
-                aria-label="AI difficulty"
-                className="grid gap-5 lg:grid-cols-3"
-            >
-                {difficulties.map((difficulty) => {
-                    const Icon = difficulty.icon;
-                    const selected =
-                        difficulty.value === value;
-
+        <section className="ink-play__difficulty-section">
+            <h2 className="ink-play__brush-heading">Choose Difficulty</h2>
+            <div className="ink-play__difficulty-grid" role="group" aria-label="AI difficulty">
+                {options.map(({ value: option, name, Icon }) => {
+                    const selected = value === option;
                     return (
                         <button
-                            key={difficulty.value}
+                            key={option}
                             type="button"
+                            className="ink-play__difficulty-card"
+                            data-selected={selected}
                             aria-pressed={selected}
                             disabled={disabled}
-                            onClick={() => {
-                                onChange(difficulty.value);
-                            }}
-                            className={`
-                                relative flex min-h-44
-                                items-center gap-5
-                                overflow-hidden rounded-xl
-                                border-2 p-6 text-left
-                                transition-all
-                                focus-visible:outline-2
-                                focus-visible:outline-offset-2
-                                focus-visible:outline-[#9e3024]
-                                disabled:cursor-not-allowed
-                                disabled:opacity-60
-                                ${
-                                    selected
-                                        ? 'border-[#72947a] bg-gradient-to-br from-[#e6f1df] to-[#c4d9c2] shadow-md'
-                                        : 'border-[#dec8af] bg-gradient-to-br from-[#fffaf2] to-[#f1e6d6] hover:border-[#b18b65]'
-                                }
-                            `}
+                            onClick={() => onChange(option)}
                         >
+                            <span className="ink-play__difficulty-icon" aria-hidden="true">
+                                <Icon size={35} strokeWidth={1.8} />
+                            </span>
+                            <span className="ink-play__difficulty-copy">
+                                <span className="ink-play__difficulty-name">{name}</span>
+
+                            </span>
                             {selected && (
-                                <span
-                                    className="
-                                        absolute right-0 top-0
-                                        flex h-10 w-10
-                                        items-center justify-center
-                                        rounded-bl-xl
-                                        bg-[#527e65] text-white
-                                    "
-                                >
-                                    <Check size={22} />
+                                <span className="ink-play__difficulty-check" aria-hidden="true">
+                                    <Check size={24} strokeWidth={2.3} />
                                 </span>
                             )}
-
-                            <div
-                                className="
-                                    flex h-16 w-16 shrink-0
-                                    items-center justify-center
-                                    rounded-full border-2
-                                    border-[#8ca58b]
-                                    bg-white/50
-                                    text-[#436c55]
-                                "
-                            >
-                                <Icon size={34} />
-                            </div>
-
-                            <div className="min-w-0">
-                                <h3
-                                    className="
-                                        font-serif text-2xl
-                                        font-bold text-[#27312c]
-                                    "
-                                >
-                                    {difficulty.title}
-                                </h3>
-
-                            </div>
                         </button>
                     );
                 })}

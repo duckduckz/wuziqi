@@ -1,30 +1,19 @@
 import { useState } from 'react';
 import { Play } from 'lucide-react';
-
-import {
-    AiDifficulty,
-    type AiDifficulty as AiDifficultyType,
-} from '@/types/api';
-
+import { AiDifficulty, type AiDifficulty as AiDifficultyType } from '@/types/api';
 import { toApiError } from '@/lib/api/apiError';
-
 import { PlayShell } from '@/features/play/components/PlayShell';
-
 import { AiDifficultySelector } from '../components/AiDifficultySelector';
 import { RecentAiMatches } from '../components/RecentAiMatches';
 import { useCreateAiGame } from '../hooks/useCreateAiGame';
 
 export function AiSetupPage() {
-    const [difficulty, setDifficulty] =
-        useState<AiDifficultyType>(
-            AiDifficulty.Beginner
-        );
-
+    const [difficulty, setDifficulty] = useState<AiDifficultyType>(AiDifficulty.Beginner);
     const createGame = useCreateAiGame();
 
     return (
         <PlayShell mode="ai">
-            <div className="space-y-9">
+            <div className="ink-play__ai-page">
                 <AiDifficultySelector
                     value={difficulty}
                     onChange={setDifficulty}
@@ -32,48 +21,21 @@ export function AiSetupPage() {
                 />
 
                 {createGame.isError && (
-                    <p
-                        role="alert"
-                        className="
-                            rounded-lg border
-                            border-red-300 bg-red-50
-                            p-3 text-sm text-red-800
-                        "
-                    >
+                    <p className="ink-play__error" role="alert">
                         {toApiError(createGame.error).message}
                     </p>
                 )}
 
-                <div className="flex flex-col items-center gap-3">
+                <div className="ink-play__start-zone">
                     <button
                         type="button"
+                        className="ink-play__lacquer-button ink-play__lacquer-button--ai"
                         disabled={createGame.isPending}
-                        onClick={() => {
-                            createGame.mutate(difficulty);
-                        }}
-                        className="
-                            inline-flex min-h-16
-                            min-w-64 items-center
-                            justify-center gap-3
-                            rounded-xl border-2
-                            border-[#7f211b] bg-[#af3023]
-                            px-8 py-4 font-serif
-                            text-xl font-bold text-white
-                            shadow-[0_6px_0_#76251e]
-                            transition-colors
-                            hover:bg-[#92251e]
-                            disabled:cursor-not-allowed
-                            disabled:opacity-60
-                        "
+                        onClick={() => createGame.mutate(difficulty)}
                     >
-                        <Play size={24} />
-
-                        {createGame.isPending
-                            ? 'Starting...'
-                            : 'Start'}
+                        <Play size={24} aria-hidden="true" />
+                        {createGame.isPending ? 'Starting...' : 'Start'}
                     </button>
-
-
                 </div>
 
                 <RecentAiMatches />
