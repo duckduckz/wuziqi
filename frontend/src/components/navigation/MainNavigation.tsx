@@ -61,7 +61,7 @@ export function MainNavigation({
                     <NavLink
                         key={item.to}
                         to={item.to}
-                        end
+                        end={item.to !== '/play'}
                         onClick={onNavigate}
                         className={({ isActive }) =>
                             cn(
