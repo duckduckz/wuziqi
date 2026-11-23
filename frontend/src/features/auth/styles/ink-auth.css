@@ -130,19 +130,22 @@
 
     padding: clamp(28px, 3vw, 44px);
 
-    border: 2px solid #c6a177;
+    border: 2px solid #c9a47e;
     border-radius: 25px;
 
     background:
         linear-gradient(180deg,
-            rgba(255, 250, 242, 0.94),
-            rgba(249, 238, 222, 0.92));
+                rgba(255, 250, 242, 0.95) 0%,
+                rgba(251, 242, 230, 0.95) 65%,
+                rgba(247, 235, 218, 0.94) 100%);
 
     color: #252e2c;
 
     box-shadow:
-        0 15px 42px rgba(61, 53, 43, 0.12),
-        inset 0 0 0 7px rgba(255, 250, 244, 0.50);
+        0 16px 42px rgba(61, 53, 43, 0.10),
+        inset 0 0 0 7px rgba(255, 250, 244, 0.55);
+    
+    color-scheme: light;
 }
 
 /* Thin inner border */
@@ -290,6 +293,9 @@
 
     font-family: var(--ink-font-heading);
     font-weight: 700;
+
+    font-size: 17px;
+    line-height: 1;
 }
 
 /* Red calligraphy underline */
