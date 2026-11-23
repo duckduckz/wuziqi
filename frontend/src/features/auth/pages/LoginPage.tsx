@@ -7,7 +7,7 @@ export function LoginPage() {
         <AuthLayout>
             <AuthCard
                 title="Welcome Back"
-                subtitle="Ready for another match?"
+                subtitle=""
             >
                 <LoginForm />
             </AuthCard>

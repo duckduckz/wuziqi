@@ -39,13 +39,7 @@ export function AuthLayout({
                             <span className="ink-auth__stone ink-auth__stone--white" />
                         </div>
 
-                        <p className="ink-auth__tagline">
-                            Play Gomoku Online
-                            <span> · </span>
-                            Challenge Friends
-                            <span> · </span>
-                            Climb the Rankings
-                        </p>
+
                     </aside>
 
                     {/* right form panel */}

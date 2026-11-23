@@ -8,7 +8,7 @@ export function RegisterPage() {
         <AuthLayout>
             <AuthCard
                 title="Create Your Account"
-                subtitle="Join CloudBoard Arena and start playing Gomoku."
+                subtitle=""
             >
                 <RegisterForm />
             </AuthCard>
