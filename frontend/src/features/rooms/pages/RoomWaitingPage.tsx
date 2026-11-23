@@ -136,7 +136,8 @@ export function RoomWaitingPage() {
         );
     }
 
-    if (roomQuery.isError || !room) {
+
+    if (!room) {
         return (
             <div className="ink-ui ink-room space-y-5">
                 <ErrorState
@@ -144,7 +145,7 @@ export function RoomWaitingPage() {
                     message={
                         roomQuery.error
                             ? toApiError(roomQuery.error).message
-                            : 'Room not found.'
+                            : 'Room information is unavailable.'
                     }
                     onRetry={() => {
                         void roomQuery.refetch();
@@ -160,6 +161,7 @@ export function RoomWaitingPage() {
             </div>
         );
     }
+
 
     return (
         <div
@@ -177,6 +179,51 @@ export function RoomWaitingPage() {
                     setLeaveOpen(true);
                 }}
             />
+
+            {roomQuery.isError && (
+                <div
+                    role="alert"
+                    className="
+                        mb-4 flex flex-wrap
+                        items-center justify-between
+                        gap-3 rounded-lg
+                        border border-[#c9a782]
+                        bg-[#fff8ea]/90
+                        px-4 py-3
+                        text-sm text-[#674c34]
+                    "
+                >
+                    <span>
+                        Unable to refresh room information.
+                        Displaying the last loaded room state.
+                        {' '}
+                        {roomQuery.error
+                            ? toApiError(roomQuery.error).message
+                            : ''}
+                    </span>
+
+                    <button
+                        type="button"
+                        disabled={roomQuery.isFetching}
+                        onClick={() => {
+                            void roomQuery.refetch();
+                        }}
+                        className="
+                            rounded-md border
+                            border-[#b9956c]
+                            px-3 py-1.5
+                            font-semibold
+                            hover:bg-[#f2e5d4]
+                            disabled:opacity-50
+                        "
+                    >
+                        {roomQuery.isFetching
+                            ? 'Retrying...'
+                            : 'Retry'}
+                    </button>
+                </div>
+            )}
+
 
             {/* main room layout */}
             <div className="ink-room__layout">

@@ -43,6 +43,7 @@ export function RoomSettingsModal({
 
     const [error, setError] = useState<string | null>(null);
 
+
     const updateSettings = useMutation({
         mutationFn: roomsApi.updateSettings.bind(
             null,
@@ -50,18 +51,20 @@ export function RoomSettingsModal({
         ),
 
         onSuccess: async (updatedRoom) => {
+
             queryClient.setQueryData(
                 queryKeys.rooms.detail(room.id),
                 updatedRoom
             );
 
             await queryClient.invalidateQueries({
-                queryKey: queryKeys.rooms.all,
+                queryKey: ['rooms', 'list'],
             });
 
             onClose();
         },
     });
+
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
