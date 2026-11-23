@@ -44,7 +44,7 @@ export function RecentOnlineMatches() {
                 </div>
             )}
             {matchesQuery.isSuccess && matchesQuery.data.items.length === 0 && (
-                <p className="ink-play__history-message">No online matches yet. Your first match will appear here.</p>
+                <p className="ink-play__history-message">No online matches yet</p>
             )}
             {matchesQuery.isSuccess && userId && (
                 <div className="ink-play__history-list">

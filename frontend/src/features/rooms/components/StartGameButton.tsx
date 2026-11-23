@@ -77,9 +77,9 @@ export function StartGameButton({
 
             <p className="ink-room__start-hint">
                 {!hasTwoPlayers
-                    ? 'Another player must join before the match can start.'
+                    ? ''
                     : isPostGame
-                        ? 'Start a fresh match in this same room.'
+                        ? ''
                         : 'Both players have joined. You can start the match.'}
             </p>
         </div>

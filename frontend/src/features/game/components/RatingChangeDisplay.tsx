@@ -120,14 +120,7 @@ export function RatingChangeDisplay({
             className="ink-result__rating"
             data-winner={isWinner}
         >
-            <div className="ink-result__rating-heading">
-                <Star
-                    size={16}
-                    aria-hidden="true"
-                />
 
-                <span>Score</span>
-            </div>
 
             <p
                 className="ink-result__rating-value"

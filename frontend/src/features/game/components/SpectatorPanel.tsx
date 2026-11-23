@@ -51,9 +51,7 @@ export function SpectatorPanel({
                     </div>
                 ) : (
                     <p className="ink-game__muted">
-                        This match has finished.
-                        The final board and move history
-                        are available to review.
+
                     </p>
                 )}
 

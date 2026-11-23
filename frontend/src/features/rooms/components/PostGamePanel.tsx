@@ -133,7 +133,7 @@ export function PostGamePanel({
                         aria-hidden="true"
                     />
 
-                    Room ready for another match
+
                 </span>
             </div>
         </section>

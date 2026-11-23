@@ -183,17 +183,11 @@ export function GameResultScreen({
                     />
 
                     <div className="ink-result__score">
-                        <span className="ink-result__score-label">
-                            Match Score
-                        </span>
 
                         <strong className="ink-result__score-value">
                             {getMatchScore(game)}
                         </strong>
 
-                        <span className="ink-result__score-caption">
-                            Black — White
-                        </span>
                     </div>
 
                     <GameResultPlayerCard
@@ -224,9 +218,9 @@ export function GameResultScreen({
 
                         <span>Game Mode</span>
 
-                        <strong>
+                        {/* <strong>
                             Standard 15×15
-                        </strong>
+                        </strong> */}
                     </div>
 
                     <div className="ink-result__stat">

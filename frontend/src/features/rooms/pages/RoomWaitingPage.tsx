@@ -260,8 +260,7 @@ export function RoomWaitingPage() {
                         isBetweenMatches &&
                         !hasAvailableSlot && (
                             <p className="ink-room__hint">
-                                Both player slots are occupied.
-                                You can start the next match.
+
                             </p>
                         )}
 

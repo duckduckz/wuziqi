@@ -18,16 +18,25 @@ export function FindOpponentPage() {
     const currentRoom = useCurrentRoom();
     const navigatingToGame = useRef(false);
 
-    // Database-backed search survives browser refreshes.
+    // search survives browser refreshes.
+
     const statusQuery = useQuery({
         queryKey: queryKeys.matchmaking.status,
-        queryFn: ({ signal }) => matchmakingApi.getStatus(signal),
+
+        queryFn: ({ signal }) =>
+            matchmakingApi.getStatus(signal),
+
         staleTime: 0,
         refetchOnMount: 'always',
         refetchOnWindowFocus: true,
         retry: 1,
+        // continue checking 
+        refetchIntervalInBackground: true,
+
         refetchInterval: (query) =>
-            query.state.data?.status === 'searching' ? 2500 : false,
+            query.state.data?.status === 'searching'
+                ? 2500
+                : false,
     });
 
     const startSearch = useMutation({
@@ -101,13 +110,15 @@ export function FindOpponentPage() {
                                 : isSearching ? 'Searching for an opponent...'
                                     : 'Ready to find an opponent?'}
                         </h3>
-                        <p>
-                            {isMatched
-                                ? 'Preparing your online game...'
-                                : isSearching
-                                    ? ''
-                                    : ''}
-                        </p>
+
+                            <p>
+                                {isMatched
+                                    ? 'Both players are joining the same game...'
+                                    : isSearching
+                                        ? 'Waiting for another player to start searching.'
+                                        : ''}
+                            </p>
+
                     </div>
 
                     {searchError && (
