@@ -124,7 +124,6 @@ export function FriendsTab() {
             ) : friends.length === 0 ? (
                 <EmptyState
                     title="No friends yet"
-                    description="Find players in the Players tab and send a friend request."
                 />
             ) : (
                 <ul>

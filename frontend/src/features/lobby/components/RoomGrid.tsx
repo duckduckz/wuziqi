@@ -28,7 +28,7 @@ export function RoomGrid({
                 description={
                     searchText.trim()
                         ? 'No rooms on this page match your search.'
-                        : 'No rooms match the selected filters yet.'
+                        : ''
                 }
             />
         );

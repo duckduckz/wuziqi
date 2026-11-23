@@ -189,11 +189,11 @@ export function FriendsPage() {
             data-ink-theme="light"
         >
             {/* Page heading */}
-            <header className="ink-social__header">
+            <header className="ink-social__header ink-page-header">
                 <div className="ink-social__heading">
 
 
-                    <h1 className="ink-social__title">
+                    <h1 className="ink-social__title ink-page-title">
                         Friends
                     </h1>
 

@@ -24,7 +24,7 @@ export function FriendRequestsPanel({
     if (pendingRequests.length === 0) {
         return (
             <p className="ink-social__muted py-5">
-                No pending friend requests.
+
             </p>
         );
     }

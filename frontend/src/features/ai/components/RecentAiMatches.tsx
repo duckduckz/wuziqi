@@ -50,7 +50,7 @@ export function RecentAiMatches() {
     return (
         <div className="ink-ai-setup__history">
             <InkSectionTitle>
-                Recent AI Matches
+                Recent Matches
             </InkSectionTitle>
 
             {matchesQuery.isPending ? (

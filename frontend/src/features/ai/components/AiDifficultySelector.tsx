@@ -17,22 +17,16 @@ const difficulties = [
     {
         value: AiDifficulty.Beginner,
         title: 'Beginner',
-        description:
-            'A friendly opponent that chooses random moves.',
         icon: Sprout,
     },
     {
         value: AiDifficulty.Intermediate,
         title: 'Intermediate',
-        description:
-            'Looks for wins, blocks threats, and builds lines.',
         icon: Shield,
     },
     {
         value: AiDifficulty.Advanced,
         title: 'Advanced',
-        description:
-            'Uses stronger positional attack and defense.',
         icon: Crown,
     },
 ] as const;
@@ -80,10 +74,6 @@ export function AiDifficultySelector({
 
                             <span className="ink-ai-setup__difficulty-name">
                                 {difficulty.title}
-                            </span>
-
-                            <span className="ink-ai-setup__difficulty-description">
-                                {difficulty.description}
                             </span>
 
                             {selected && (

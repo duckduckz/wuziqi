@@ -163,18 +163,16 @@ export function LobbyPage() {
             className="ink-ui ink-lobby space-y-6"
             data-ink-theme="light"
         >
-            {/* ======================================
-                Page Heading
-               ====================================== */}
+            {/* Page Heading */}
 
-            <header className="space-y-2">
+            <header className="space-y-2 ink-page-heade">
                 <div
                     className="
                         flex flex-wrap items-center
                         gap-4
                     "
                 >
-                    <h1 className="ink-lobby__heading">
+                    <h1 className="ink-lobby__heading ink-page-title">
                         Lobby
                     </h1>
 

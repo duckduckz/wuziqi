@@ -38,7 +38,7 @@ export function BlockedUsersPanel({
         <div className="space-y-3">
             {users.length === 0 ? (
                 <p className="py-5 text-sm text-ink-panel-muted">
-                    You have not blocked any players.
+
                 </p>
             ) : (
                 <ul className="divide-y divide-white/10">

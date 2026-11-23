@@ -1,54 +1,19 @@
-/* 1. Page foundation */
+/* 1. page */
 
 .ink-ai-setup {
     width: 100%;
-    max-width: 100%;
     min-width: 0;
 
     margin-inline: auto;
-    padding-bottom: 40px;
+    padding-bottom: 45px;
 
     color: var(--ink-black);
     font-family: var(--ink-font-body);
     color-scheme: light;
 }
 
-/* 2. Back to Lobby */
 
-.ink-ai-setup__back {
-    display: inline-flex;
-    align-items: center;
-
-    gap: 8px;
-
-    margin-bottom: 24px;
-    padding: 5px 0;
-
-    color: #4B5652;
-
-    font-size: 0.85rem;
-    font-weight: 600;
-
-    text-decoration: none;
-
-    transition:
-        color 180ms ease,
-        transform 180ms ease;
-}
-
-.ink-ai-setup__back:hover {
-    color: var(--ink-seal-red);
-
-    transform: translateX(-3px);
-}
-
-.ink-ai-setup__back:focus-visible {
-    outline: 2px solid var(--ink-jade);
-    outline-offset: 4px;
-}
-
-
-/* 3. Hero — Traditional Ink Introduction */
+/* 3. center hero */
 
 .ink-ai-setup__hero {
     position: relative;
@@ -56,46 +21,62 @@
 
     display: flex;
     align-items: center;
+    justify-content: flex-start;
 
-    min-height: 200px;
+    min-height: 105px;
 
-    margin-bottom: 26px;
-    padding: 16px 12px 24px;
-
-    overflow: hidden;
-
-    border-bottom: 1px solid rgba(120, 109, 98, 0.28);
+    margin-bottom: 18px;
+    padding: 12px 0 18px;
 
     background: transparent;
-    color: var(--ink-black);
+    text-align: left;
 }
 
 
-
-/* Decorative ink painting on the right */
+/* subtle original pavilion asset */
 
 .ink-ai-setup__hero-decoration {
     position: absolute;
 
-    top: 2px;
-    right: 15px;
-    bottom: 0;
+    top: -5px;
+    right: 9%;
 
     z-index: -1;
 
-    width: 37%;
+    width: 230px;
+    height: 185px;
 
     background:
-        url("/assets/ink/decorations/pavilion-blossom.webp") center right / contain no-repeat;
+        url("/assets/ink/decorations/pavilion-blossom.webp") center / contain no-repeat;
 
-    opacity: 0.24;
+    opacity: 0.08;
 
     pointer-events: none;
-    user-select: none;
 }
 
 
-/* Hero copy */
+/* ai neural orbit */
+
+.ink-ai-setup__orbit {
+    position: absolute;
+
+    top: -15px;
+    left: 290px;
+
+    z-index: 0;
+
+    width: 290px;
+    height: auto;
+
+    opacity: 0.32;
+
+    transform: none;
+
+    pointer-events: none;
+}
+
+
+/* hero text */
 
 .ink-ai-setup__hero-copy {
     position: relative;
@@ -105,132 +86,108 @@
     flex-direction: column;
     align-items: flex-start;
 
-    max-width: 800px;
+    width: 100%;
     min-width: 0;
-
-    gap: 9px;
 }
 
-
-/* Small introductory label */
-
-.ink-ai-setup__eyebrow {
+.ink-ai-setup__title-row {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
+    justify-content: flex-start;
 
-    gap: 9px;
-
-    margin: 0 0 4px;
-    padding: 5px 12px;
-
-    border: 1px solid rgba(86, 118, 104, 0.38);
-
-    border-radius: 3px;
-
-    background: rgba(184, 203, 184, 0.25);
-    color: #48665A;
-
-    font-family: var(--ink-font-heading);
-    font-size: 0.80rem;
-    font-weight: 600;
-
-    letter-spacing: 0.04em;
+    gap: 16px;
 }
-
-
-/* Main title */
 
 .ink-ai-setup__title {
     position: relative;
 
-    display: inline-block;
+    margin: 0;
 
-    margin: 0 0 8px;
-
-    color: #273230;
+    color: var(--ink-black);
 
     font-family: var(--ink-font-heading);
-    font-size: clamp(2.35rem, 4.5vw, 3.65rem);
+    font-size: clamp(2.4rem, 3vw, 3rem);
     font-weight: 700;
-    line-height: 1.14;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
 }
 
 
-/* Vermilion dry-brush underline */
+/* brush title */
 
 .ink-ai-setup__title::after {
     position: absolute;
 
-    right: 8%;
-    bottom: -8px;
-    left: 2%;
+    right: 7%;
+    bottom: -15px;
+    left: 7%;
 
     height: 5px;
 
     background: var(--ink-seal-red);
 
-    opacity: 0.80;
+    opacity: 0.82;
 
-    clip-path: polygon(0 45%,
-            13% 8%,
-            37% 24%,
-            65% 0%,
-            88% 30%,
-            100% 52%,
-            75% 90%,
-            30% 70%);
+    clip-path: polygon(0 55%,
+            18% 20%,
+            44% 4%,
+            71% 18%,
+            100% 48%,
+            83% 79%,
+            33% 95%,
+            8% 74%);
 
     content: "";
 }
 
 
-/* Hero descriptions */
+/* small chinese seal */
 
-.ink-ai-setup__description {
-    max-width: 610px;
+.ink-ai-setup__seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-    margin: 0;
+    width: 27px;
+    height: 32px;
 
-    color: #575D58;
+    margin-top: 11px;
 
-    font-size: 0.90rem;
-    line-height: 1.65;
+    border: 1px solid #99372F;
+    border-radius: 3px;
+
+    background: #A34038;
+    color: #FFFFFF;
+
+    font-family:
+        "Songti SC",
+        "SimSun",
+        serif;
+
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
 }
 
-.ink-ai-setup__note {
-    margin: 7px 0 0;
 
-    color: #416358;
-
-    font-size: 0.84rem;
-    font-weight: 600;
-    line-height: 1.55;
-}
-
-
-/* 4. Setup paper section */
+/* 4. main setup area */
 
 .ink-ai-setup__main {
-    position: relative;
-
     display: flex;
     flex-direction: column;
 
     min-width: 0;
 
-    gap: 18px;
+    gap: 30px;
 
-    margin-bottom: 22px;
-    padding: 8px 12px 26px;
+    margin-bottom: 16px;
+    padding: 0;
 
     background: transparent;
-    color: var(--ink-black);
 }
 
 
-
-
-/* 5. Difficulty section */
+/* 5. difficulty section */
 
 .ink-ai-setup__difficulty {
     display: flex;
@@ -238,26 +195,17 @@
 
     min-width: 0;
 
-    gap: 12px;
+    gap: 24px;
 }
 
 .ink-ai-setup__difficulty .ink-section-title {
     align-self: flex-start;
 
-    margin: 0 0 2px;
-}
-
-.ink-ai-setup__section-description {
-    margin: 0 0 5px;
-
-    color: var(--ink-muted-color);
-
-    font-size: 0.87rem;
-    line-height: 1.5;
+    margin: 0;
 }
 
 
-/* 6. Difficulty selection layout */
+/* 6. 3 difficulty panels */
 
 .ink-ai-setup__difficulty-list {
     display: grid;
@@ -267,35 +215,48 @@
 
     align-items: stretch;
 
-    gap: 17px;
+    gap: clamp(12px, 1.8vw, 26px);
 
     width: 100%;
     min-width: 0;
-
-    margin-top: 6px;
 }
 
 
-/* Individual selection surface */
+/* normal unselected panel */
+
 .ink-ai-setup__difficulty-option {
     position: relative;
 
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    display: grid;
+
+    grid-template-columns:
+        84px minmax(0, 1fr);
+
+    grid-template-rows:
+        auto auto;
+
+    align-content: center;
+    align-items: center;
+
+    column-gap: 12px;
+    row-gap: 12px;
 
     min-width: 0;
-    min-height: 160px;
+    min-height: 240px;
 
-    gap: 10px;
+    padding: 32px 25px;
 
-    padding: 20px 22px;
+    border: 1px solid transparent;
+    border-radius: 0;
 
-    border: 1px solid rgba(130, 116, 101, 0.40);
+    background-color: #F4EFE6;
 
-    border-radius: 3px;
+    border-image-source:
+        url("/assets/ink/ai/difficulty-default.webp");
 
-    background: rgba(250, 247, 241, 0.40);
+    border-image-slice: 70 fill;
+    border-image-width: 29px;
+    border-image-repeat: stretch;
 
     color: var(--ink-black);
     text-align: left;
@@ -303,44 +264,51 @@
     box-shadow: none;
 
     transition:
-        border-color 180ms ease,
-        background-color 180ms ease,
+        filter 180ms ease,
         transform 180ms ease;
 }
 
 
-/* Soft ink wash rather than a sharp UI card */
+/* hover */
 
 .ink-ai-setup__difficulty-option:hover:not(:disabled) {
-    border-color: #668578;
+    filter: brightness(1.03);
 
-    background-color: rgba(235, 242, 231, 0.60);
-
-    transform: translateY(-2px);
+    transform: translateY(-3px);
 }
 
 
-/* Selected difficulty */
+/* selected panel */
 
 .ink-ai-setup__difficulty-option[data-selected="true"] {
-    border-color: #688574;
+    background-color: #DFE9DA;
 
-    background: rgba(218, 232, 216, 0.64);
+    border-image-source:
+        url("/assets/ink/ai/difficulty-selected.webp");
 
-    box-shadow:
-        inset 3px 0 0 rgba(79, 112, 91, 0.75);
+    box-shadow: none;
 }
+
+
+/* selected bookmark */
 
 .ink-ai-setup__difficulty-option[data-selected="true"]::after {
     position: absolute;
 
-    top: 0;
-    right: 13px;
+    top: -2px;
+    right: 22px;
 
-    width: 29px;
-    height: 37px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
 
-    background: rgba(78, 110, 89, 0.18);
+    width: 44px;
+    height: 62px;
+
+    padding-top: 10px;
+
+    background: #688D71;
+    color: #FFFFFF;
 
     clip-path: polygon(0 0,
             100% 0,
@@ -348,150 +316,190 @@
             50% 78%,
             0 100%);
 
-    pointer-events: none;
+    font-family: var(--ink-font-heading);
+    font-size: 1.65rem;
+    font-weight: 700;
 
-    content: "";
+    content: "✓";
+
+    pointer-events: none;
 }
 
 
-/* Keyboard accessibility */
+/* keyboard and disabled states */
 
 .ink-ai-setup__difficulty-option:focus-visible {
-    outline: 2px solid var(--ink-jade);
+    outline: 3px solid #4D7765;
     outline-offset: 4px;
 }
 
 .ink-ai-setup__difficulty-option:disabled {
-    opacity: 0.55;
+    opacity: 0.65;
 
     cursor: not-allowed;
     transform: none;
 }
 
 
-/* Difficulty icon */
+/* 7. icons */
 
 .ink-ai-setup__difficulty-icon {
-    flex-shrink: 0;
+    grid-column: 1;
+    grid-row: 1 / 3;
 
-    color: #55786B;
+    display: block;
+
+    width: 72px;
+    height: 72px;
+
+    padding: 17px;
+
+    border: 2px solid rgba(86, 120, 101, 0.47);
+
+    border-radius: 50%;
+
+    background:
+        rgba(248, 246, 237, 0.30);
+
+    color: #557A68;
+
+    box-shadow:
+        0 0 0 5px rgba(94, 124, 102, 0.07);
 }
 
 .ink-ai-setup__difficulty-option[data-selected="true"] .ink-ai-setup__difficulty-icon {
-    color: #345E4F;
+    border-color: #668A73;
+    color: #38614F;
 }
 
 
-/* Difficulty title */
+/* 8. difficulty text */
 
 .ink-ai-setup__difficulty-name {
+    grid-column: 2;
+    grid-row: 1;
+
     display: block;
 
-    color: #29332F;
+    margin: 0;
+
+    color: #28302E;
 
     font-family: var(--ink-font-heading);
-    font-size: 1.16rem;
+    font-size: clamp(1.18rem, 1.65vw, 1.65rem);
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.25;
 }
 
-
-/* Difficulty description */
-
 .ink-ai-setup__difficulty-description {
+    grid-column: 2;
+    grid-row: 2;
+
     display: block;
 
-    color: #666961;
+    max-width: 260px;
 
-    font-size: 0.81rem;
+    color: #535C56;
+
+    font-size: clamp(0.76rem, 0.95vw, 0.94rem);
     line-height: 1.6;
 
     overflow-wrap: anywhere;
 }
 
 
-/* Selected label */
-
 .ink-ai-setup__selected {
-    display: inline-flex;
-    align-items: center;
+    position: absolute;
 
-    margin-top: auto;
-    padding-top: 6px;
+    width: 1px;
+    height: 1px;
 
-    color: #3B6853;
+    overflow: hidden;
 
-    font-family: var(--ink-font-heading);
-    font-size: 0.79rem;
-    font-weight: 700;
-}
+    white-space: nowrap;
 
-.ink-ai-setup__selected::before {
-    width: 7px;
-    height: 7px;
-
-    margin-right: 8px;
-
-    border-radius: 50%;
-
-    background: #648D72;
-
-    content: "";
+    clip-path: inset(50%);
 }
 
 
-/* 7. Start AI Match */
+/* 9. Start AI Match */
 
 .ink-ai-setup__start {
     display: flex;
     align-items: center;
     justify-content: center;
 
-    margin-top: 5px;
-    padding-top: 18px;
+    margin-top: 2px;
+    padding: 4px 0 7px;
 
-    border-top: 1px solid rgba(125, 112, 98, 0.30);
+    border: 0;
 }
 
-.ink-ai-setup__start .ink-button {
-    min-width: 205px;
-    min-height: 48px;
 
-    padding-inline: 24px;
+/*
+ * This is still the existing React Button.
+ * The WebP supplies decoration only.
+ */
 
-    border: 1px solid #90352F;
-    border-radius: 4px;
+.ink-ai-setup .ink-ai-setup__start .ink-button[data-variant="primary"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-    background: var(--ink-seal-red);
+    gap: 12px;
+
+    width: min(100%, 375px);
+    min-height: 116px;
+
+    padding: 27px 35px;
+
+    border: 0;
+    border-radius: 0;
+
+    background:
+        transparent url("/assets/ink/ai/start-match.webp") center / contain no-repeat;
+
     color: #FFFFFF;
 
     font-family: var(--ink-font-heading);
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: clamp(1rem, 1.5vw, 1.35rem);
+    font-weight: 700;
 
     box-shadow: none;
+    text-shadow: 0 1px 2px rgba(74, 24, 18, 0.30);
+
+    transition:
+        filter 180ms ease,
+        transform 180ms ease;
 }
 
-.ink-ai-setup__start .ink-button:hover:not(:disabled) {
-    border-color: #852F29;
-    background: #852F29;
+
+/* Match the existing Button hover specificity */
+
+.ink-ai-setup .ink-ai-setup__start .ink-button[data-variant="primary"]:not(:disabled):hover {
+    background:
+        transparent url("/assets/ink/ai/start-match.webp") center / contain no-repeat;
+
     color: #FFFFFF;
+
+    filter: brightness(1.08);
+    transform: translateY(-2px);
 }
 
-.ink-ai-setup__start .ink-button:focus-visible {
-    outline: 2px solid var(--ink-jade);
-    outline-offset: 4px;
+.ink-ai-setup .ink-ai-setup__start .ink-button[data-variant="primary"]:focus-visible {
+    outline: 3px solid var(--ink-seal-red);
+    outline-offset: 3px;
 }
 
-.ink-ai-setup__start .ink-button:disabled {
-    opacity: 0.55;
+.ink-ai-setup .ink-ai-setup__start .ink-button[data-variant="primary"]:disabled {
+    opacity: 0.60;
+
     cursor: not-allowed;
+    transform: none;
 }
 
 
-/* ==================================================
-   8. API error feedback
-   ================================================== */
+/* 10. Create-match error */
 
 .ink-ai-setup__error {
     margin: 0;
@@ -508,46 +516,20 @@
 }
 
 
-/* 9. Recent AI Matches paper section */
+/* 11. Recent AI matches */
 
 .ink-ai-setup__recent {
     position: relative;
-    isolation: isolate;
 
     min-width: 0;
 
-    padding: 24px 12px 30px;
+    margin-top: 9px;
+    padding: 22px 7px 28px;
 
-    border-top: 1px solid rgba(120, 109, 98, 0.30);
+    border-top: 1px solid rgba(120, 109, 98, 0.27);
 
     background: transparent;
 }
-
-/* Very subtle decorative bamboo */
-
-.ink-ai-setup__recent::after {
-    position: absolute;
-
-    right: -7px;
-    bottom: -10px;
-
-    z-index: -1;
-
-    width: 190px;
-    height: 175px;
-
-    background:
-        url("/assets/ink/decorations/bamboo.webp") right bottom / contain no-repeat;
-
-    opacity: 0.12;
-
-    pointer-events: none;
-
-    content: "";
-}
-
-
-/* Section content */
 
 .ink-ai-setup__history {
     display: flex;
@@ -555,7 +537,7 @@
 
     min-width: 0;
 
-    gap: 17px;
+    gap: 18px;
 }
 
 .ink-ai-setup__history .ink-section-title {
@@ -565,9 +547,7 @@
 }
 
 
-/* ==================================================
-   10. Loading / Empty / Error states
-   ================================================== */
+/* Loading and empty state */
 
 .ink-ai-setup__loading {
     display: flex;
@@ -581,17 +561,18 @@
 
 .ink-ai-setup__empty {
     margin: 0;
-    padding: 22px 8px;
+    padding: 20px 8px;
 
     color: #777065;
 
     font-family: var(--ink-font-heading);
-    font-size: 0.89rem;
+    font-size: 0.90rem;
     font-style: italic;
     line-height: 1.5;
-
-    text-align: center;
 }
+
+
+/* Error state */
 
 .ink-ai-setup__history-error {
     display: flex;
@@ -600,7 +581,7 @@
 
     gap: 12px;
 
-    padding: 14px 16px;
+    padding: 14px;
 
     border-left: 3px solid var(--ink-seal-red);
 
@@ -609,7 +590,6 @@
     color: var(--ink-seal-red);
 
     font-size: 0.84rem;
-    line-height: 1.5;
 }
 
 .ink-ai-setup__history-error p {
@@ -641,9 +621,7 @@
 }
 
 
-/* ==================================================
-   11. Recent match list
-   ================================================== */
+/* 12. Recent matches — ink list */
 
 .ink-ai-setup__match-list {
     display: flex;
@@ -665,9 +643,6 @@
     border-bottom: 0;
 }
 
-
-/* Each result is a flat list row */
-
 .ink-ai-setup__match-row {
     display: flex;
     align-items: center;
@@ -675,15 +650,10 @@
     min-width: 0;
 
     gap: 16px;
-    padding: 16px 10px;
+    padding: 15px 10px;
 
     color: var(--ink-black);
-
     text-decoration: none;
-
-    transition:
-        color 180ms ease,
-        background-color 180ms ease;
 }
 
 .ink-ai-setup__match-row:hover {
@@ -700,9 +670,6 @@
 
     color: #4E7064;
 }
-
-
-/* Match text */
 
 .ink-ai-setup__match-details {
     display: flex;
@@ -729,9 +696,6 @@
     line-height: 1.45;
 }
 
-
-/* Match status */
-
 .ink-ai-setup__match-status {
     flex-shrink: 0;
 
@@ -747,11 +711,9 @@
 
     font-size: 0.76rem;
     font-weight: 600;
+
     white-space: nowrap;
 }
-
-
-/* Existing active match */
 
 .ink-ai-setup__match-status[data-active="true"] {
     border-color: rgba(79, 117, 92, 0.38);
@@ -762,183 +724,140 @@
 }
 
 
-/* 12. Responsive — tablet */
+/* 13. Tablet */
 
-@media (max-width: 900px) {
-    .ink-ai-setup__hero {
-        min-height: 185px;
-        padding: 18px 12px 23px;
-    }
-
-    .ink-ai-setup__hero-decoration {
-        width: 38%;
-        opacity: 0.17;
-    }
-
-    .ink-ai-setup__main,
-    .ink-ai-setup__recent {
-        padding-inline: 12px;
-    }
-
-    .ink-ai-setup__difficulty-list {
-        gap: 12px;
-    }
-
+@media (max-width: 1100px) {
     .ink-ai-setup__difficulty-option {
-        min-height: 155px;
-        padding: 18px 15px;
+        grid-template-columns:
+            66px minmax(0, 1fr);
+
+        column-gap: 10px;
+
+        min-height: 205px;
+        padding: 23px 18px;
+    }
+
+    .ink-ai-setup__difficulty-icon {
+        width: 58px;
+        height: 58px;
+
+        padding: 13px;
     }
 
     .ink-ai-setup__difficulty-name {
-        font-size: 1.04rem;
+        font-size: 1.12rem;
+    }
+
+    .ink-ai-setup__difficulty-description {
+        font-size: 0.78rem;
     }
 }
 
 
-/* 3. Responsive — small tablet */
+/* 14. Small tablet and mobile */
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
     .ink-ai-setup__hero {
-        padding: 26px 22px;
+        min-height: 100px;
+        margin-bottom: 16px;
+        padding: 10px 0 16px;
     }
 
-    .ink-ai-setup__hero-decoration {
-        right: -12px;
-
-        width: 45%;
-
-        opacity: 0.12;
+    .ink-ai-setup__title {
+        font-size: clamp(2.1rem, 6vw, 2.6rem);
     }
 
-    .ink-ai-setup__hero-copy {
-        max-width: 100%;
-    }
+    .ink-ai-setup__orbit {
+        top: -5px;
+        right: 0;
+        left: auto;
 
-    .ink-ai-setup__main,
-    .ink-ai-setup__recent {
-        padding: 24px 20px 28px;
+        width: 175px;
+
+        opacity: 0.18;
+        transform: none;
     }
 
     .ink-ai-setup__difficulty-list {
         grid-template-columns: minmax(0, 1fr);
-
-        gap: 12px;
-    }
-
-    .ink-ai-setup__difficulty-option {
-        min-height: 0;
-
-        gap: 7px;
-        padding: 16px 18px;
-    }
-
-    .ink-ai-setup__difficulty-option .ink-ai-setup__difficulty-icon {
-        width: 24px;
-        height: 24px;
-    }
-
-    .ink-ai-setup__selected {
-        margin-top: 4px;
     }
 }
 
 
-/* ==================================================
-   14. Responsive — mobile
-   ================================================== */
+/* 15. Narrow mobile */
 
-@media (max-width: 480px) {
-    .ink-ai-setup {
-        padding-bottom: 35px;
-    }
-
-    .ink-ai-setup__back {
-        margin-bottom: 15px;
-    }
-
-    .ink-ai-setup__hero {
-        min-height: 0;
-
-        margin-bottom: 19px;
-        padding: 24px 16px;
-    }
-
+@media (max-width: 420px) {
     .ink-ai-setup__title {
-        font-size: 2.3rem;
+        font-size: 2.1rem;
     }
 
-    .ink-ai-setup__description {
-        font-size: 0.85rem;
+    .ink-ai-setup__title-row {
+        gap: 9px;
     }
 
-    .ink-ai-setup__hero-decoration {
-        top: auto;
-        right: -32px;
-        bottom: -15px;
+    .ink-ai-setup__seal {
+        width: 23px;
+        height: 28px;
 
-        width: 53%;
-        height: 165px;
-
-        opacity: 0.09;
-    }
-
-    .ink-ai-setup__main,
-    .ink-ai-setup__recent {
-        margin-bottom: 20px;
-        padding: 22px 16px 25px;
-    }
-
-    .ink-ai-setup__main::before,
-    .ink-ai-setup__recent::before {
-        inset: -6px -4px;
+        margin-top: 7px;
+        font-size: 0.95rem;
     }
 
     .ink-ai-setup__difficulty-option {
-        padding: 15px 16px;
+        grid-template-columns:
+            55px minmax(0, 1fr);
+
+        column-gap: 12px;
+
+        min-height: 170px;
+        padding: 23px 17px;
     }
 
-    .ink-ai-setup__start .ink-button {
-        width: 100%;
+    .ink-ai-setup__difficulty-icon {
+        width: 51px;
+        height: 51px;
+
+        padding: 11px;
+    }
+
+    .ink-ai-setup__difficulty-name {
+        font-size: 1.13rem;
+    }
+
+    .ink-ai-setup__difficulty-description {
+        font-size: 0.78rem;
+    }
+
+    .ink-ai-setup .ink-ai-setup__start .ink-button[data-variant="primary"] {
+        width: min(100%, 315px);
+        min-height: 102px;
+
+        font-size: 1.04rem;
     }
 
     .ink-ai-setup__match-row {
         flex-wrap: wrap;
 
         gap: 10px;
-        padding: 14px 5px;
-    }
-
-    .ink-ai-setup__match-details {
-        flex-basis: calc(100% - 50px);
     }
 
     .ink-ai-setup__match-status {
-        margin-left: 31px;
-    }
-
-    .ink-ai-setup__recent::after {
-        width: 120px;
-        height: 120px;
-
-        opacity: 0.07;
+        margin-left: 8px;
     }
 }
 
 
-/* ==================================================
-   15. Reduced motion
-   ================================================== */
+/* 16. Reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
 
-    .ink-ai-setup__back,
     .ink-ai-setup__difficulty-option,
-    .ink-ai-setup__match-row {
+    .ink-ai-setup .ink-button {
         transition: none;
     }
 
-    .ink-ai-setup__back:hover,
-    .ink-ai-setup__difficulty-option:hover:not(:disabled) {
+    .ink-ai-setup__difficulty-option:hover:not(:disabled),
+    .ink-ai-setup .ink-button:hover:not(:disabled) {
         transform: none;
     }
 }
