@@ -33,6 +33,7 @@ export function SpectatorPanel({
                     isLive={isLive}
                 />
 
+
                 {isLive ? (
                     <div className="ink-game__spectator-row">
                         <Eye
@@ -46,14 +47,14 @@ export function SpectatorPanel({
                                 {count === 1 ? '' : 's'}
                                 {' '}watching
                             </p>
-
                         </div>
                     </div>
                 ) : (
                     <p className="ink-game__muted">
-
+                        This match has finished.
                     </p>
                 )}
+
 
                 {isSpectator && isLive && (
                     <div className="ink-game__spectator-note">
