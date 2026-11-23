@@ -73,9 +73,7 @@ export function AiSetupPage() {
                             : 'Start'}
                     </button>
 
-                    <p className="text-xs text-[#74695e]">
-                        You play Black and make the first move.
-                    </p>
+
                 </div>
 
                 <RecentAiMatches />

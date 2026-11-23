@@ -77,7 +77,7 @@ describe('AiSetupPage ink theme', () => {
 
         expect(
             container.querySelector(
-                'img[src="/assets/decorations/mountain-silhouette.webp"]'
+                'img[src="/assets/ink/decorations/mountain-silhouette.webp"]'
             )
         ).toBeInTheDocument();
     });

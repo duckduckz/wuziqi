@@ -4,13 +4,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import {
-    Play,
-    Search,
-    UsersRound,
-    LoaderCircle,
-    CircleCheck,
-} from 'lucide-react';
+import { Play, LoaderCircle } from 'lucide-react';
 
 import type { MatchmakingSnapshot } from '@/types/api';
 
@@ -177,18 +171,20 @@ export function FindOpponentPage() {
             <div className="space-y-9">
                 <section
                     aria-labelledby="quick-match-title"
+
                     className="
-                        relative mx-auto max-w-3xl
+                        relative mx-auto max-w-4xl
                         overflow-hidden rounded-2xl
                         border-2 border-[#d7ac80]
                         bg-gradient-to-b
-                        from-[#fff9ef]
-                        via-[#f8efe3]
-                        to-[#f4e6d5]
+                        from-[#fffaf2]/95
+                        via-[#f8efe3]/90
+                        to-[#f4e6d5]/90
                         px-5 py-8
                         shadow-[0_10px_30px_rgba(98,64,41,0.10)]
                         sm:px-10
                     "
+
                 >
                     {/* Decorative background */}
                     <div
@@ -222,102 +218,68 @@ export function FindOpponentPage() {
                     />
 
                     <div className="relative text-center">
+
                         <h2
                             id="quick-match-title"
                             className="
-                                mx-auto w-fit rounded-sm
-                                bg-[#202c2b] px-8 py-2
+                                relative mx-auto flex
+                                h-20 w-full max-w-[370px]
+                                items-center justify-center
+                                bg-center bg-contain bg-no-repeat
                                 font-serif text-2xl
                                 font-bold text-white
+                                sm:text-3xl
                             "
+                            style={{
+                                backgroundImage:
+                                    "url('/assets/ink/decorations/quick-match-brush-title.webp')",
+                            }}
                         >
                             Quick Match
                         </h2>
 
-                        {/* Opponent search illustration */}
+                        {/* matchmaking illustration */}
                         <div
                             aria-hidden="true"
+                            aria-busy={isSearching}
                             className="
-                                relative mx-auto
-                                mt-6 flex h-40
-                                max-w-md items-center
-                                justify-center
+                                relative mx-auto mt-3
+                                h-64 w-full max-w-[800px]
+                                sm:h-80
                             "
                         >
-                            <div
-                                className={`
-                                    absolute h-36 w-36
-                                    rounded-full border-[13px]
-                                    border-[#8da89e]/40
-                                    ${
-                                        isSearching
-                                            ? 'animate-pulse'
-                                            : ''
-                                    }
-                                `}
-                            />
-
-                            <div
+                            <img
+                                src="/assets/ink/decorations/quick-match-illustration.webp"
+                                alt=""
+                                draggable={false}
                                 className="
-                                    absolute h-24 w-24
-                                    rounded-full border
-                                    border-[#bea77f]/60
+                                    h-full w-full
+                                    object-contain
                                 "
                             />
 
-                            <div
-                                className="
-                                    relative z-10 flex
-                                    w-full items-center
-                                    justify-evenly
-                                    gap-4
-                                "
-                            >
+                            {/* Animate only the search indicator */}
+                            {isSearching && (
                                 <div
                                     className="
-                                        flex h-24 w-24
+                                        absolute bottom-3 left-1/2
+                                        flex -translate-x-1/2
                                         items-center justify-center
                                         rounded-full
-                                        bg-[#899c8f]/20
-                                        text-[#54695d]
+                                        bg-[#faf5ec]/80
+                                        p-2 shadow-sm
                                     "
                                 >
-                                    <UsersRound size={50} />
-                                </div>
-
-                                {isSearching ? (
                                     <LoaderCircle
-                                        size={35}
+                                        size={26}
                                         className="
-                                            animate-spin
-                                            text-[#ad6b38]
+                                            animate-spin text-[#a67245]
                                         "
                                     />
-                                ) : isMatched ? (
-                                    <CircleCheck
-                                        size={35}
-                                        className="text-[#527e65]"
-                                    />
-                                ) : (
-                                    <Search
-                                        size={35}
-                                        className="text-[#ad6b38]"
-                                    />
-                                )}
-
-                                <div
-                                    className="
-                                        flex h-24 w-24
-                                        items-center justify-center
-                                        rounded-full
-                                        bg-[#899c8f]/20
-                                        text-[#54695d]
-                                    "
-                                >
-                                    <UsersRound size={50} />
                                 </div>
-                            </div>
+                            )}
                         </div>
+
 
                         <div aria-live="polite">
                             <h3
@@ -344,18 +306,9 @@ export function FindOpponentPage() {
                                     ? 'Preparing your game...'
                                     : isSearching
                                         ? 'Another player will join automatically when found.'
-                                        : 'Press Start Search to find a player online.'}
+                                        : ''}
                             </p>
 
-                            <p
-                                className="
-                                    mt-2 text-xs
-                                    text-[#817262]
-                                "
-                            >
-                                Search time depends on how many
-                                players are looking for a match.
-                            </p>
                         </div>
 
                         {searchError && (
@@ -432,21 +385,23 @@ export function FindOpponentPage() {
                                 disabled={!canStart}
                                 onClick={handleStartSearch}
                                 className="
-                                    inline-flex min-h-14
-                                    min-w-52 items-center
+                                    inline-flex min-h-[88px]
+                                    min-w-[280px] items-center
                                     justify-center gap-3
-                                    rounded-xl border-2
-                                    border-[#7f211b]
-                                    bg-[#ac2d22]
-                                    px-7 py-3
+                                    border-0 bg-center
+                                    bg-contain bg-no-repeat
+                                    px-9 py-5
                                     font-serif text-xl
                                     font-bold text-white
-                                    shadow-[0_5px_0_#76251e]
-                                    transition-colors
-                                    hover:bg-[#90271e]
+                                    transition-transform
+                                    hover:-translate-y-0.5
                                     disabled:cursor-not-allowed
                                     disabled:opacity-50
                                 "
+                                style={{
+                                    backgroundImage:
+                                        "url('/assets/ink/ai/start-match.webp')",
+                                }}
                             >
                                 <Play size={22} />
 

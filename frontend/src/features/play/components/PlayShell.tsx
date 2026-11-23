@@ -33,39 +33,70 @@ export function PlayShell({
     return (
         <section
             className="
-                relative isolate min-h-[760px]
-                overflow-hidden rounded-2xl
-                border border-[#decbb7]
-                bg-[#f9f4ed] px-5 py-8
+                ink-ui ink-play relative isolate
+                min-h-[760px] overflow-hidden
+                rounded-2xl border border-[#decbb7]
+                bg-[#faf5ec]/95 px-5 py-8
                 text-[#24302e]
-                shadow-[0_18px_65px_rgba(0,0,0,0.18)]
+                shadow-[0_18px_60px_rgba(65,50,39,0.10)]
                 sm:px-9 lg:px-12
             "
+            data-ink-theme="light"
         >
-
+            {/* Soft parchment background */}
             <div
                 aria-hidden="true"
                 className="
-                    pointer-events-none absolute inset-0
-                    -z-10
-                    bg-[radial-gradient(ellipse_at_65%_8%,rgba(152,174,164,0.20),transparent_42%),radial-gradient(ellipse_at_5%_85%,rgba(199,167,136,0.18),transparent_46%)]
+                    pointer-events-none absolute inset-0 -z-10
+                    bg-[radial-gradient(ellipse_at_65%_8%,rgba(152,174,164,0.18),transparent_44%),radial-gradient(ellipse_at_5%_85%,rgba(199,167,136,0.15),transparent_48%)]
                 "
             />
 
+            {/* Mountain silhouette */}
             <img
-                src="/assets/decorations/mountain-silhouette.webp"
+                src="/assets/ink/decorations/mountain-silhouette.webp"
                 alt=""
                 aria-hidden="true"
                 className="
                     pointer-events-none absolute
                     inset-x-0 bottom-0 -z-10
-                    h-48 w-full object-cover
-                    opacity-[0.12]
+                    h-64 w-full object-cover
+                    object-bottom opacity-35
+                "
+            />
+
+            {/* Bamboo decoration */}
+            <img
+                src="/assets/ink/decorations/bamboo.webp"
+                alt=""
+                aria-hidden="true"
+                className="
+                    pointer-events-none absolute
+                    -left-12 top-36 -z-10
+                    hidden h-64 w-52 object-contain
+                    opacity-20 lg:block
+                "
+            />
+
+            {/* Pavilion decoration */}
+            <img
+                src="/assets/ink/decorations/pavilion-blossom.webp"
+                alt=""
+                aria-hidden="true"
+                className="
+                    pointer-events-none absolute
+                    -right-10 bottom-5 -z-10
+                    hidden h-64 w-64 object-contain
+                    opacity-20 lg:block
                 "
             />
 
             <header className="relative mb-7">
-                <div className="flex flex-wrap items-center gap-4">
+                <div
+                    className="
+                        flex flex-wrap items-center gap-4
+                    "
+                >
                     <h1
                         className="
                             font-serif text-4xl font-bold
@@ -94,15 +125,21 @@ export function PlayShell({
                     className="
                         mt-3 h-[3px] w-44
                         bg-gradient-to-r
-                        from-[#a62c22] via-[#bf4935]
+                        from-[#a62c22]
+                        via-[#bf4935]
                         to-transparent
                     "
                 />
 
-                <p className="mt-4 max-w-2xl text-sm text-[#655d55]">
+                <p
+                    className="
+                        mt-4 max-w-2xl
+                        text-sm text-[#655d55]
+                    "
+                >
                     {isAi
-                        ? 'Practice your Gomoku strategy against CloudBoard AI.'
-                        : 'Challenge another player in a real-time online match.'}
+                        ? ''
+                        : ''}
                 </p>
             </header>
 
