@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Search, UsersRound } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 import { PresenceStatus,type Friend } from '@/types/api';
 
@@ -251,15 +251,7 @@ export function FriendsList({
                 </div>
             )}
 
-            <p className="ink-social__presence-note">
-                <UsersRound
-                    size={14}
-                    aria-hidden="true"
-                />
 
-                Presence updates automatically
-                while connected.
-            </p>
         </div>
     );
 }

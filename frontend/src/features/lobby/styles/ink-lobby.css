@@ -11,12 +11,6 @@
     line-height: 1.2;
 }
 
-/* .ink-lobby__subtitle {
-    color: var(--ink-muted-color);
-    font-family: var(--ink-font-heading);
-    font-size: clamp(0.95rem, 1.25vw, 1.125rem);
-} */
-
 .ink-lobby__online-badge {
     border: 1px solid var(--ink-seal-red);
     border-radius: 5px;
@@ -101,13 +95,6 @@
     content: "";
 }
 
-/* .ink-lobby__panel-title {
-    color: var(--ink-black);
-    font-family: var(--ink-font-heading);
-    font-size: clamp(1.4rem, 1.8vw, 1.8rem);
-    font-weight: 600;
-} */
-
 .ink-lobby__title-line {
     display: inline-block;
     width: 90px;
@@ -136,55 +123,6 @@
     z-index: 0;
 }
 
-/* Current Room — Compact Parchment Strip */
-
-/* .ink-lobby__current-room {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-
-    gap: 14px;
-    padding: 12px 18px;
-
-    border: 1px solid var(--ink-panel-border);
-    border-radius: 5px;
-
-    background: rgba(250, 247, 243, 0.78);
-    color: var(--ink-black);
-}
-
-.ink-lobby__current-room-name {
-    color: var(--ink-black);
-    font-family: var(--ink-font-heading);
-    font-size: 1rem;
-    font-weight: 600;
-}
-
-.ink-lobby__current-room-meta {
-    color: var(--ink-muted-color);
-    font-size: 0.8rem;
-}
-
-.ink-lobby__current-room-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    min-height: 36px;
-    padding: 6px 12px;
-
-    border: 1px solid var(--ink-jade);
-    border-radius: 4px;
-
-    color: var(--ink-jade);
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.ink-lobby__current-room-link:hover {
-    background: rgba(52, 84, 89, 0.08);
-} */
 
 /* Search and Filter Controls */
 
@@ -476,11 +414,6 @@
     font-weight: 600;
 }
 
-/* Keep the Current Room Leave action in seal red. */
-
-/* .ink-lobby .ink-lobby__current-room .ink-button[data-variant="ghost"] {
-    color: var(--ink-seal-red);
-} */
 
 /* Give the Game Rooms and Players panels enough spacing. */
 
@@ -510,13 +443,6 @@
         min-height: 360px;
     }
 }
-
-/* ==================================================
-   Phase 5 — Unified Lobby Action Banners
-
-   Create Room / Play vs AI / Current Room
-   ================================================== */
-
 
 /* 1. Responsive two / three column layout */
 

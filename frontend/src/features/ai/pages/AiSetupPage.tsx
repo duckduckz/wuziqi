@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 
-import { ArrowLeft, Bot, Play } from 'lucide-react';
+import { ArrowLeft,  Play } from 'lucide-react';
 
 import { AiDifficulty, type AiDifficulty as AiDifficultyType } from '@/types/api';
 
@@ -45,35 +45,11 @@ export function AiSetupPage() {
                 />
 
                 <div className="ink-ai-setup__hero-copy">
-                    <p className="ink-ai-setup__eyebrow">
-                        <Bot
-                            size={16}
-                            aria-hidden="true"
-                        />
-
-                        Solo Practice
-                    </p>
 
                     <h1 className="ink-ai-setup__title">
                         Play vs AI
                     </h1>
 
-                    <p className="ink-ai-setup__description">
-                        Challenge CloudBoard AI, practice
-                        your Gomoku strategy, and improve
-                        at your own pace.
-                    </p>
-
-                    <p className="ink-ai-setup__description">
-                        Your AI matches are saved
-                        independently from multiplayer
-                        games.
-                    </p>
-
-                    <p className="ink-ai-setup__note">
-                        You play Black and always make
-                        the first move.
-                    </p>
                 </div>
             </header>
 

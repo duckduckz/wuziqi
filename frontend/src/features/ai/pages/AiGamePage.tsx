@@ -26,7 +26,6 @@ import { GomokuBoard } from '@/features/game/components/board/GomokuBoard';
 
 import { toBoardLabel } from '@/features/game/utils/boardCoordinates';
 
-import { AiOpponentCard } from '../components/AiOpponentCard';
 import { AiGameStatus } from '../components/AiGameStatus';
 import { AiResultModal } from '../components/AiResultModal';
 
@@ -34,6 +33,9 @@ import { useAiGame } from '../hooks/useAiGame';
 import { useAiMove } from '../hooks/useAiMove';
 
 import { getAiMoveLabel, mapAiBoard } from '../utils/aiBoardMapper';
+import { getDifficultyName } from '../utils/aiDifficulty';
+import { AiOpponentCard } from '../components/AiOpponentCard';
+
 
 export function AiGamePage() {
     const { matchId } =
@@ -166,7 +168,7 @@ export function AiGamePage() {
                         Lobby
                     </Link>
 
-                    {!isActive && (
+                    {/* {!isActive && (
                         <Button
                             variant="outline"
                             size="sm"
@@ -181,7 +183,7 @@ export function AiGamePage() {
 
                             View Result
                         </Button>
-                    )}
+                    )} */}
                 </div>
 
                 <div className="ink-ai-game__heading">
@@ -190,9 +192,6 @@ export function AiGamePage() {
                             AI Match
                         </h1>
 
-                        <p className="ink-ai-game__subtitle">
-                            Solo Gomoku Practice
-                        </p>
                     </div>
 
                     <span className="ink-ai-game__mode">
@@ -279,7 +278,7 @@ export function AiGamePage() {
                             {' '}moves played
                         </span>
 
-                        {!isActive && (
+                        {/* {!isActive && (
                             <Link
                                 to="/play"
                                 className="ink-ai-game__back"
@@ -291,61 +290,67 @@ export function AiGamePage() {
 
                                 New AI Match
                             </Link>
-                        )}
+                        )} */}
                     </div>
                 </section>
 
-                {/* Left: one continuous sheet */}
+                {/* Left: match information and actions */}
                 <aside
                     className="ink-ai-game__sheet ink-ai-game__left"
                     data-ink-theme="light"
-                    aria-label="AI match players and actions"
+                    aria-label="AI match details and actions"
                 >
+                    {/* Top left: Match Details */}
                     <section className="ink-ai-game__section">
                         <InkSectionTitle>
-                            Players
+                            Match Details
                         </InkSectionTitle>
 
-                        <div className="ink-ai-game__player-row">
-                            <span className="ink-ai-game__human-avatar">
-                                <UserRound
-                                    size={25}
-                                    aria-hidden="true"
-                                />
-                            </span>
+                        <dl className="ink-ai-game__details">
+                            <div>
+                                <dt>Match ID</dt>
+                                <dd>{match.id.slice(0, 8)}</dd>
+                            </div>
 
-                            <span className="ink-ai-game__player-details">
-                                <strong>You</strong>
-                                <small>Black Stones</small>
-                            </span>
+                            <div>
+                                <dt>Board</dt>
+                                <dd>15×15</dd>
+                            </div>
 
-                            <span
-                                className="ink-ai-game__stone"
-                                data-color="black"
-                                aria-label="Black stone"
-                            />
-                        </div>
+                            <div>
+                                <dt>Difficulty</dt>
+                                <dd>{getDifficultyName(match.difficulty)}</dd>
+                            </div>
 
-                        <div
-                            className="ink-ai-game__vs"
-                            aria-hidden="true"
-                        >
-                            VS
-                        </div>
+                            <div>
+                                <dt>Total Moves</dt>
+                                <dd>{match.lastMoveNumber}</dd>
+                            </div>
 
-                        <AiOpponentCard
-                            difficulty={match.difficulty}
-                            isThinking={isThinking}
-                        />
+                            <div>
+                                <dt>Started</dt>
+                                <dd>
+                                    {new Date(
+                                        match.startedAt
+                                    ).toLocaleString()}
+                                </dd>
+                            </div>
+                        </dl>
                     </section>
 
-                    {isActive && (
-                        <section className="ink-ai-game__section">
-                            <InkSectionTitle>
-                                Game Actions
-                            </InkSectionTitle>
+                    {/* Bottom left: Game Actions */}
+                    <section
+                        className="
+                            ink-ai-game__section
+                            ink-ai-game__section--bottom
+                        "
+                    >
+                        <InkSectionTitle>
+                            Game Actions
+                        </InkSectionTitle>
 
-                            {!confirmResign ? (
+                        {isActive ? (
+                            !confirmResign ? (
                                 <Button
                                     variant="danger"
                                     size="sm"
@@ -365,9 +370,8 @@ export function AiGamePage() {
                             ) : (
                                 <div className="ink-ai-game__resign-confirm">
                                     <p>
-                                        Are you sure you want
-                                        to resign? This match
-                                        will end.
+                                        Are you sure you want to resign?
+                                        This match will end.
                                     </p>
 
                                     <div className="ink-ai-game__action-buttons">
@@ -406,50 +410,96 @@ export function AiGamePage() {
                                         </Button>
                                     </div>
                                 </div>
-                            )}
-                        </section>
-                    )}
+                            )
+                        ) : (
+                            <div className="ink-ai-game__finished-actions">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    fullWidth
+                                    onClick={() => {
+                                        setDismissedResultId(null);
+                                    }}
+                                >
+                                    <Trophy
+                                        size={16}
+                                        aria-hidden="true"
+                                    />
 
-                    <section className="ink-ai-game__section">
-                        <InkSectionTitle>
-                            Match Details
-                        </InkSectionTitle>
+                                    View Result
+                                </Button>
 
-                        <dl className="ink-ai-game__details">
-                            <div>
-                                <dt>Match ID</dt>
-                                <dd>{match.id.slice(0, 8)}</dd>
+                                <Link
+                                    to="/play"
+                                    className="ink-ai-game__action-link"
+                                >
+                                    <RotateCcw
+                                        size={16}
+                                        aria-hidden="true"
+                                    />
+
+                                    New AI Match
+                                </Link>
                             </div>
-
-                            <div>
-                                <dt>Board</dt>
-                                <dd>15×15</dd>
-                            </div>
-
-                            <div>
-                                <dt>Total Moves</dt>
-                                <dd>{match.lastMoveNumber}</dd>
-                            </div>
-
-                            <div>
-                                <dt>Started</dt>
-                                <dd>
-                                    {new Date(
-                                        match.startedAt
-                                    ).toLocaleString()}
-                                </dd>
-                            </div>
-                        </dl>
+                        )}
                     </section>
                 </aside>
 
+
                 {/* Right: ink move records */}
+
                 <aside
                     className="ink-ai-game__sheet ink-ai-game__right"
                     data-ink-theme="light"
-                    aria-label="AI match history"
+                    aria-label="AI match players and history"
                 >
+                    {/* Top right: Players */}
                     <section className="ink-ai-game__section">
+                        <InkSectionTitle>
+                            Players
+                        </InkSectionTitle>
+
+                        <div className="ink-ai-game__player-row">
+                            <span className="ink-ai-game__human-avatar">
+                                <UserRound
+                                    size={25}
+                                    aria-hidden="true"
+                                />
+                            </span>
+
+                            <span className="ink-ai-game__player-details">
+                                <strong>You</strong>
+                                <small>Black Stones</small>
+                            </span>
+
+                            <span
+                                className="ink-ai-game__stone"
+                                data-color="black"
+                                aria-label="Black stone"
+                            />
+                        </div>
+
+                        <div
+                            className="ink-ai-game__vs"
+                            aria-hidden="true"
+                        >
+                            VS
+                        </div>
+
+                        <AiOpponentCard
+                            difficulty={match.difficulty}
+                            isThinking={isThinking}
+                        />
+                    </section>
+
+                    {/* Bottom right: Move History */}
+                    <section
+                        className="
+                            ink-ai-game__section
+                            ink-ai-game__section--bottom
+                            ink-ai-game__section--history
+                        "
+                    >
                         <InkSectionTitle>
                             Move History
                         </InkSectionTitle>
@@ -473,9 +523,7 @@ export function AiGamePage() {
                                         </span>
 
                                         <span>
-                                            {getAiMoveLabel(
-                                                move
-                                            )}
+                                            {getAiMoveLabel(move)}
                                         </span>
 
                                         <strong>
@@ -486,7 +534,10 @@ export function AiGamePage() {
                                         </strong>
 
                                         <span
-                                            className="ink-ai-game__stone ink-ai-game__stone--small"
+                                            className="
+                                                ink-ai-game__stone
+                                                ink-ai-game__stone--small
+                                            "
                                             data-color={
                                                 move.isBot
                                                     ? 'white'
@@ -503,20 +554,8 @@ export function AiGamePage() {
                             </ol>
                         )}
                     </section>
-
-                    <section className="ink-ai-game__section">
-                        <InkSectionTitle>
-                            AI Practice
-                        </InkSectionTitle>
-
-                        <p className="ink-ai-game__practice-text">
-                            CloudBoard AI uses your selected
-                            difficulty to choose its responses.
-                            Matches are saved automatically
-                            and do not affect multiplayer Elo.
-                        </p>
-                    </section>
                 </aside>
+
             </div>
 
             {!isActive && (

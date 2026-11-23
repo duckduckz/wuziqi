@@ -45,12 +45,8 @@ export function AiDifficultySelector({
     return (
         <div className="ink-ai-setup__difficulty">
             <InkSectionTitle>
-                Choose AI Difficulty
+                Choose Difficulty
             </InkSectionTitle>
-
-            <p className="ink-ai-setup__section-description">
-                Select the opponent you want to challenge.
-            </p>
 
             <div
                 aria-label="AI difficulty"

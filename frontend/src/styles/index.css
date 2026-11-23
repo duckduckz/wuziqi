@@ -10,6 +10,8 @@
 @import "../features/game/styles/ink-game.css";
 @import "./ink-dialogs.css";
 @import "../features/social/styles/ink-social.css";
+@import "../features/ai/styles/ink-ai-setup.css";
+@import "../features/ai/styles/ink-ai-game.css";
 
 
 /* basic styling */
