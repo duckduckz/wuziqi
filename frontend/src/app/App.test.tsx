@@ -81,7 +81,7 @@ describe('App routing', () => {
 
         expect(
             screen.getByRole('heading', {
-                name: 'Log In to Your Account',
+                name: 'Welcome Back',
             })
         ).toBeInTheDocument();
 
@@ -97,7 +97,7 @@ describe('App routing', () => {
 
         expect(
             await screen.findByRole('heading', {
-                name: 'Log In to Your Account',
+                name: 'Welcome Back',
             })
         ).toBeInTheDocument();
     });
@@ -124,7 +124,7 @@ describe('App routing', () => {
 
         expect(
             await screen.findByRole('heading', {
-                name: 'Log In to Your Account',
+                name: 'Welcome Back',
             })
     ).toBeInTheDocument();
     });

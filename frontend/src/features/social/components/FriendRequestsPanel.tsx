@@ -34,6 +34,13 @@ export function FriendRequestsPanel({
             )}
 
             <ul className="ink-social__list">
+
+                {pendingRequests.length === 0 && (
+                    <p className="ink-social__muted py-5">
+                        No pending friend requests.
+                    </p>
+                )}
+
                 {pendingRequests.map((request) => {
                     const isCurrent =
                         action.isPending &&
