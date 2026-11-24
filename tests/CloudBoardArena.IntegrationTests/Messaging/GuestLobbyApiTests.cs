@@ -81,6 +81,44 @@ public sealed class GuestLobbyApiTests
             "Guest-",
             message.GetProperty("senderUsername")
                 .GetString());
+
+
+        var senderUsername = message
+            .GetProperty("senderUsername")
+            .GetString();
+
+        Assert.False(
+            string.IsNullOrWhiteSpace(senderUsername));
+
+        Assert.Equal(
+            senderUsername,
+            message.GetProperty("senderDisplayName")
+                .GetString());
+
+        // Reload messages from the database.
+        using var historyResponse =
+            await client.GetAsync(
+                "/api/messages/lobby?take=20");
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            historyResponse.StatusCode);
+
+        var history =
+            await TestApi.ReadJsonAsync(historyResponse);
+
+        var savedMessage = history
+            .EnumerateArray()
+            .Single(item =>
+                item.GetProperty("id").GetGuid() ==
+                message.GetProperty("id").GetGuid());
+
+        Assert.Equal(
+            senderUsername,
+            savedMessage
+                .GetProperty("senderDisplayName")
+                .GetString());
+
     }
 
     [Fact]
@@ -163,4 +201,160 @@ public sealed class GuestLobbyApiTests
             HttpStatusCode.Forbidden,
             matchmaking.StatusCode);
     }
+
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task RegisteredPlayer_CannotSendPrivateInteractionsToGuest()
+    {
+        using var client =
+            _factory.CreateApiClient();
+
+        // Create a registered player.
+        var player =
+            await TestApi.RegisterAsync(client);
+
+        // Create a Guest.
+        using var guestResponse =
+            await client.PostAsync(
+                "/api/auth/guest",
+                content: null);
+
+        Assert.Equal(
+            HttpStatusCode.Created,
+            guestResponse.StatusCode);
+
+        var guest =
+            await TestApi.ReadJsonAsync(
+                guestResponse);
+
+        var guestId = guest
+            .GetProperty("user")
+            .GetProperty("id")
+            .GetGuid();
+
+        // registered users cannot add Guests.
+        using var friendRequest =
+            await TestApi.PostAuthorizedAsync(
+                client,
+                "/api/social/friend-requests",
+                player.AccessToken,
+                new
+                {
+                    receiverUserId = guestId
+                });
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            friendRequest.StatusCode);
+
+        // registered users cannot create private conversations with Guests.
+        using var conversation =
+            await TestApi.PostAuthorizedAsync(
+                client,
+                "/api/conversations",
+                player.AccessToken,
+                new
+                {
+                    otherUserId = guestId
+                });
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            conversation.StatusCode);
+    }
+
+
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task OnlinePlayers_ContainsGeneratedGuestName()
+    {
+        using var client =
+            _factory.CreateApiClient();
+
+        var player =
+            await TestApi.RegisterAsync(client);
+
+        using var guestResponse =
+            await client.PostAsync(
+                "/api/auth/guest",
+                content: null);
+
+        Assert.Equal(
+            HttpStatusCode.Created,
+            guestResponse.StatusCode);
+
+        var guest =
+            await TestApi.ReadJsonAsync(
+                guestResponse);
+
+        var guestUser =
+            guest.GetProperty("user");
+
+        var guestId = guestUser
+            .GetProperty("id")
+            .GetGuid();
+
+        var guestName = guestUser
+            .GetProperty("userName")
+            .GetString();
+
+        var registry = _factory.Services
+            .GetRequiredService<ConnectionRegistry>();
+
+        var connectionId =
+            $"test-guest-{Guid.NewGuid():N}";
+
+        registry.Connect(
+            connectionId,
+            guestId);
+
+        try
+        {
+            using var response =
+                await TestApi.GetAuthorizedAsync(
+                    client,
+                    "/api/players/online?page=1&pageSize=100",
+                    player.AccessToken);
+
+            Assert.Equal(
+                HttpStatusCode.OK,
+                response.StatusCode);
+
+            var result =
+                await TestApi.ReadJsonAsync(response);
+
+            var onlineGuest = result
+                .GetProperty("items")
+                .EnumerateArray()
+                .Single(item =>
+                    item.GetProperty("userId").GetGuid()
+                    == guestId);
+
+            Assert.True(
+                onlineGuest
+                    .GetProperty("isGuest")
+                    .GetBoolean());
+
+            Assert.Equal(
+                guestName,
+                onlineGuest
+                    .GetProperty("username")
+                    .GetString());
+
+            Assert.Equal(
+                guestName,
+                onlineGuest
+                    .GetProperty("displayName")
+                    .GetString());
+        }
+        finally
+        {
+            registry.Disconnect(connectionId);
+        }
+    }
+
+
+
 }
