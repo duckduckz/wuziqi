@@ -1,230 +1,258 @@
 import { Navigate, Route, Routes } from 'react-router';
+
 import { AppLayout } from '@/components/layout/AppLayout';
+
 import { GuestOnlyRoute } from './routes/GuestOnlyRoute';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { AdminRoute } from './routes/AdminRoute';
+
+// Authentication
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
-import { DesignSystemPreview } from '@/features/design-preview/DesignSystemPreview';
-import { FeaturePlaceHolderPage } from '@/features/navigation/pages/FeaturePlaceholderPage';
-import { NotFoundPage } from '@/features/navigation/pages/NotFoundPage';
-import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
 
+// Lobby
+import { LobbyPage } from '@/features/lobby/pages/LobbyPage';
+
+// Play and AI
+import { AiSetupPage } from '@/features/ai/pages/AiSetupPage';
+import { AiGamePage } from '@/features/ai/pages/AiGamePage';
+import { FindOpponentPage } from '@/features/play/pages/FindOpponentPage';
+
+// Rooms and Games
 import { RoomWaitingPage } from '@/features/rooms/pages/RoomWaitingPage';
 import { RoomWatchPage } from '@/features/rooms/pages/RoomWatchPage';
 import { GamePage } from '@/features/game/pages/GamePage';
-import { AiSetupPage } from '@/features/ai/pages/AiSetupPage';
-import { AiGamePage } from '@/features/ai/pages/AiGamePage';
+
+// Social
 import { FriendsPage } from '@/features/social/pages/FriendsPage';
-import { FindOpponentPage } from '@/features/play/pages/FindOpponentPage';
 
+// Shared pages
+import { FeaturePlaceHolderPage } from '@/features/navigation/pages/FeaturePlaceholderPage';
+import { NotFoundPage } from '@/features/navigation/pages/NotFoundPage';
 
+// Development tools
+import { DesignSystemPreview } from '@/features/design-preview/DesignSystemPreview';
 import { InkComponentsPreview } from '@/features/design-preview/InkComponentsPreview';
+import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
 
 export function AppRouter() {
     return (
         <Routes>
+
             <Route
                 path="/"
-                element={<Navigate to="/lobby" replace />}
+                element={
+                    <Navigate
+                        to="/lobby"
+                        replace
+                    />
+                }
             />
 
-        {/* Authentication pages */}
-        <Route element={<GuestOnlyRoute />}>
-            <Route
-                path="/login"
-                element={<LoginPage />}
-            />
-
-            <Route
-            path="/register"
-            element={<RegisterPage />}
-            />
-        </Route>
-
-        {/* Recovery pages are publicly accessible */}
-        <Route
-            path="/forgot-password"
-            element={<ForgotPasswordPage />}
-        />
-
-        <Route
-            path="/reset-password"
-            element={<ResetPasswordPage />}
-        />
-
-        {/* Preserve the standalone Phase 02 preview */}
-        <Route
-            path="/design-preview"
-            element={<DesignSystemPreview />}
-        />
-
-        {import.meta.env.DEV && (
-            <Route
-                path="/ink-preview"
-                element={<InkComponentsPreview />}
-            />
-        )}
-
-        {/* Public pages with the shared navigation */}
-        <Route element={<AppLayout />}>
-            <Route
-            path="/leaderboard"
-            element={
-                <FeaturePlaceHolderPage
-                    title="Leaderboard"
-                    description="Discover top players and rankings."
-                    plannedPhase="Leaderboard implementation"
+            <Route element={<GuestOnlyRoute />}>
+                <Route
+                    path="/login"
+                    element={<LoginPage />}
                 />
-            }
+
+                <Route
+                    path="/register"
+                    element={<RegisterPage />}
+                />
+            </Route>
+
+            <Route
+                path="/forgot-password"
+                element={<ForgotPasswordPage />}
             />
 
             <Route
-            path="/players/:userId"
-            element={
-                <FeaturePlaceHolderPage
-                    title="Player Profile"
-                    description="View another player's public profile, statistics, and history."
-                    plannedPhase="Public player profiles"
-                />
-            }
+                path="/reset-password"
+                element={<ResetPasswordPage />}
             />
-        </Route>
-
-        {/* Authenticated application routes */}
-        <Route element={<ProtectedRoute />}>
-            <Route element={<AppLayout />}>
-            {/* <Route
-                path="/lobby"
-                element={<LobbyPage />}
-            /> */}
+            <Route
+                path="/design-preview"
+                element={<DesignSystemPreview />}
+            />
 
             {import.meta.env.DEV && (
                 <Route
-                    path="/dev/realtime"
-                    element={<RealtimeDiagnostics />}
+                    path="/ink-preview"
+                    element={<InkComponentsPreview />}
                 />
             )}
 
-            <Route
-                path="/play"
-                element={<AiSetupPage />}
-            />
 
-
-            <Route
-                path="/play/find-opponent"
-                element={<FindOpponentPage />}
-            />
-
-
-            <Route
-                path="/rooms/:roomId"
-                element={<RoomWaitingPage />}
-
-            />
-
-            <Route
-                path="/rooms/:roomId/watch"
-                element={<RoomWatchPage />}
-            />
-
-
-            <Route
-                path="/games/:gameId"
-                element={<GamePage />}
-            />
-
-            <Route
-                path="/ai/:matchId"
-                element={<AiGamePage />}
-            />
-
-            <Route
-                path="/friends"
-                element={<FriendsPage />}
-            />
-
-            <Route
-                path="/messages"
-                element={
-                <FeaturePlaceHolderPage
-                    title="Messages"
-                    description="View your private conversations."
-                    plannedPhase="Private messaging"
-                />
-                }
-            />
-
-            <Route
-                path="/messages/:conversationId"
-                element={
-                <FeaturePlaceHolderPage
-                    title="Conversation"
-                    description="Read and send messages with another player."
-                    plannedPhase="Private messaging"
-                />
-                }
-            />
-
-            <Route
-                path="/notifications"
-                element={
-                <FeaturePlaceHolderPage
-                    title="Notifications"
-                    description="Review game invitations, friend requests, and updates."
-                    plannedPhase="Notification center"
-                />
-                }
-            />
-
-            <Route
-                path="/profile"
-                element={
-                <FeaturePlaceHolderPage
-                    title="My Profile"
-                    description="Manage your profile and view your game statistics."
-                    plannedPhase="Player profile"
-                />
-                }
-            />
-
-            <Route
-                path="/settings"
-                element={
-                <FeaturePlaceHolderPage
-                    title="Settings"
-                    description="Manage your account and game preferences."
-                    plannedPhase="Settings"
-                />
-                }
-            />
-
-            {/* Admin pages require an additional role guard */}
-            <Route element={<AdminRoute />}>
+            <Route element={<AppLayout />}>
+                {/* Public Lobby */}
                 <Route
-                path="/admin/reports"
-                element={
-                    <FeaturePlaceHolderPage
-                    title="Admin Reports"
-                    description="Review player and message reports."
-                    plannedPhase="Moderation"
-                    />
-                }
+                    path="/lobby"
+                    element={<LobbyPage />}
+                />
+
+                {/* Public Leaderboard */}
+                <Route
+                    path="/leaderboard"
+                    element={
+                        <FeaturePlaceHolderPage
+                            title="Leaderboard"
+                            description="Discover top players and rankings."
+                            plannedPhase="Leaderboard implementation"
+                        />
+                    }
+                />
+
+                {/* Public Player Profile */}
+                <Route
+                    path="/players/:userId"
+                    element={
+                        <FeaturePlaceHolderPage
+                            title="Player Profile"
+                            description="View another player's public profile, statistics, and history."
+                            plannedPhase="Public player profiles"
+                        />
+                    }
                 />
             </Route>
-            </Route>
-        </Route>
 
-        {/* Unknown routes */}
-        <Route element={<AppLayout />}>
-            <Route
-            path="*"
-            element={<NotFoundPage />}
-            />
-        </Route>
+
+            <Route element={<ProtectedRoute />}>
+                <Route element={<AppLayout />}>
+                    {/* Realtime diagnostics */}
+                    {import.meta.env.DEV && (
+                        <Route
+                            path="/dev/realtime"
+                            element={<RealtimeDiagnostics />}
+                        />
+                    )}
+
+                    {/* Play vs AI */}
+                    <Route
+                        path="/play"
+                        element={<AiSetupPage />}
+                    />
+
+                    {/* Find online opponent */}
+                    <Route
+                        path="/play/find-opponent"
+                        element={<FindOpponentPage />}
+                    />
+
+                    {/* Room Waiting */}
+                    <Route
+                        path="/rooms/:roomId"
+                        element={<RoomWaitingPage />}
+                    />
+
+                    {/* Room Spectator */}
+                    <Route
+                        path="/rooms/:roomId/watch"
+                        element={<RoomWatchPage />}
+                    />
+
+                    {/* Online Game */}
+                    <Route
+                        path="/games/:gameId"
+                        element={<GamePage />}
+                    />
+
+                    {/* AI Game */}
+                    <Route
+                        path="/ai/:matchId"
+                        element={<AiGamePage />}
+                    />
+
+                    {/* Friends */}
+                    <Route
+                        path="/friends"
+                        element={<FriendsPage />}
+                    />
+
+                    {/* Private Messages */}
+                    <Route
+                        path="/messages"
+                        element={
+                            <FeaturePlaceHolderPage
+                                title="Messages"
+                                description="View your private conversations."
+                                plannedPhase="Private messaging"
+                            />
+                        }
+                    />
+
+                    {/* Single Conversation */}
+                    <Route
+                        path="/messages/:conversationId"
+                        element={
+                            <FeaturePlaceHolderPage
+                                title="Conversation"
+                                description="Read and send messages with another player."
+                                plannedPhase="Private messaging"
+                            />
+                        }
+                    />
+
+                    {/* Notifications */}
+                    <Route
+                        path="/notifications"
+                        element={
+                            <FeaturePlaceHolderPage
+                                title="Notifications"
+                                description="Review game invitations, friend requests, and updates."
+                                plannedPhase="Notification center"
+                            />
+                        }
+                    />
+
+                    {/* My Profile */}
+                    <Route
+                        path="/profile"
+                        element={
+                            <FeaturePlaceHolderPage
+                                title="My Profile"
+                                description="Manage your profile and view your game statistics."
+                                plannedPhase="Player profile"
+                            />
+                        }
+                    />
+
+                    {/* Settings */}
+                    <Route
+                        path="/settings"
+                        element={
+                            <FeaturePlaceHolderPage
+                                title="Settings"
+                                description="Manage your account and game preferences."
+                                plannedPhase="Settings"
+                            />
+                        }
+                    />
+
+
+                    <Route element={<AdminRoute />}>
+                        <Route
+                            path="/admin/reports"
+                            element={
+                                <FeaturePlaceHolderPage
+                                    title="Admin Reports"
+                                    description="Review player and message reports."
+                                    plannedPhase="Moderation"
+                                />
+                            }
+                        />
+                    </Route>
+                </Route>
+            </Route>
+
+
+            <Route element={<AppLayout />}>
+                <Route
+                    path="*"
+                    element={<NotFoundPage />}
+                />
+            </Route>
         </Routes>
     );
 }
