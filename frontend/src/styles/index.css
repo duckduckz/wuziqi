@@ -14,6 +14,7 @@
 @import "../features/ai/styles/ink-ai-game.css";
 @import "../features/play/styles/ink-play.css";
 @import "../features/auth/styles/ink-auth.css";
+@import "../features/messaging/styles/ink-messages.css";
 
 
 /* basic styling */

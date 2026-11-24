@@ -36,6 +36,8 @@ import { NotFoundPage } from '@/features/navigation/pages/NotFoundPage';
 import { DesignSystemPreview } from '@/features/design-preview/DesignSystemPreview';
 import { InkComponentsPreview } from '@/features/design-preview/InkComponentsPreview';
 import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
+// Messaging
+import { MessagesPage } from '@/features/messaging/pages/MessagesPage';
 
 
 import { ParticipantRoute } from './routes/ParticipantRoute';
@@ -157,29 +159,18 @@ export function AppRouter() {
                         element={<FriendsPage />}
                     />
 
-                    {/* Private Messages */}
+
+                    {/* Private messaging */}
                     <Route
                         path="/messages"
-                        element={
-                            <FeaturePlaceHolderPage
-                                title="Messages"
-                                description="View your private conversations."
-                                plannedPhase="Private messaging"
-                            />
-                        }
+                        element={<MessagesPage />}
                     />
 
-                    {/* Single Conversation */}
                     <Route
                         path="/messages/:conversationId"
-                        element={
-                            <FeaturePlaceHolderPage
-                                title="Conversation"
-                                description="Read and send messages with another player."
-                                plannedPhase="Private messaging"
-                            />
-                        }
+                        element={<MessagesPage />}
                     />
+
 
                     {/* Notifications */}
                     <Route
