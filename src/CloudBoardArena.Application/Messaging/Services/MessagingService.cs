@@ -398,6 +398,49 @@ public sealed class MessagingService : IMessagingService
     }
 
 
+    public async Task<ConversationReadModel>
+        GetConversationDetailsAsync(
+            Guid conversationId,
+            CancellationToken ct = default)
+    {
+        var userId = GetCurrentUserId();
+
+        // Reuse the existing membership validation.
+        var conversation =
+            await GetRequiredConversationAsync(
+                conversationId,
+                ct);
+
+        var details =
+            await _messages.GetConversationDetailsAsync(
+                userId,
+                conversationId,
+                ct);
+
+        if (details is null)
+        {
+            throw AppException.NotFound(
+                ErrorCodes.ConversationNotFound,
+                "Conversation was not found.");
+        }
+
+        var otherUserId =
+            conversation.GetOtherUserId(userId);
+
+        var isBlocked =
+            await _social.IsBlockedAsync(
+                userId,
+                otherUserId,
+                ct);
+
+        return details with
+        {
+            IsBlocked = isBlocked
+        };
+    }
+
+
+
     public Task<int> GetUnreadCountAsync(
         CancellationToken ct = default)
     {
