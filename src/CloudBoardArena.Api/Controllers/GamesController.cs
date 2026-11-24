@@ -1,7 +1,7 @@
 namespace CloudBoardArena.Api.Controllers;
 
 [ApiController]
-[Authorize]
+[Authorize(Roles = "Player,Admin,Guest")]
 [Route("api/games")]
 public sealed class GamesController : ControllerBase
 {

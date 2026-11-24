@@ -105,7 +105,8 @@ public sealed class RoomsController : ControllerBase
 
 
     // POST /api/rooms/{roomId}/join
-    [Authorize]
+
+    [Authorize(Roles = "Player,Admin,Guest")]
     [HttpPost("{roomId:guid}/join")]
     [ProducesResponseType(
         typeof(RoomDetailsResult),
@@ -137,7 +138,8 @@ public sealed class RoomsController : ControllerBase
     }
 
     // POST /api/rooms/{roomId}/start
-    [Authorize]
+
+    [Authorize(Roles = "Player,Admin,Guest")]
     [HttpPost("{roomId:guid}/start")]
     [ProducesResponseType(
         typeof(RoomDetailsResult),
@@ -165,7 +167,7 @@ public sealed class RoomsController : ControllerBase
 
 
     // POST /api/rooms/{roomId}/leave
-    [Authorize]
+    [Authorize(Roles = "Player,Admin,Guest")]
     [HttpPost("{roomId:guid}/leave")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> LeaveRoom(
