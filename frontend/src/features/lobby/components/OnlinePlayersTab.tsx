@@ -139,13 +139,22 @@ export function OnlinePlayersTab() {
                 player.userId
             ),
 
+
         onSuccess: (result, player) => {
+            void queryClient.invalidateQueries({
+                queryKey: [
+                    'messages',
+                    'conversations',
+                ],
+            });
+
             setActiveConversation({
                 player,
                 conversationId:
                     result.conversationId,
             });
         },
+
 
         onError: (error) => {
             setFeedback(

@@ -14,6 +14,7 @@ import type {
 
 import { httpClient } from '@/lib/api/httpClient';
 import { roomsApi } from '@/lib/api/roomsApi';
+import { messagesApi } from '@/lib/api/messagesApi';
 
 export const lobbyApi = {
     getRooms: (
@@ -66,17 +67,15 @@ export const lobbyApi = {
     },
 
     // POST /api/conversations
+
     async createConversation(
         otherUserId: Guid
     ): Promise<CreateConversationResponse> {
-        const response = await httpClient.post<
-            CreateConversationResponse
-        >('/conversations', {
-            otherUserId,
-        });
-
-        return response.data;
+        return messagesApi.createConversation(
+            otherUserId
+        );
     },
+
 
     // GET /api/messages/lobby
     async getLobbyMessages(
