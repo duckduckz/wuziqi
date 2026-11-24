@@ -37,6 +37,10 @@ import { DesignSystemPreview } from '@/features/design-preview/DesignSystemPrevi
 import { InkComponentsPreview } from '@/features/design-preview/InkComponentsPreview';
 import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
 
+
+import { ParticipantRoute } from './routes/ParticipantRoute';
+
+
 export function AppRouter() {
     return (
         <Routes>
@@ -140,23 +144,6 @@ export function AppRouter() {
                         element={<FindOpponentPage />}
                     />
 
-                    {/* Room Waiting */}
-                    <Route
-                        path="/rooms/:roomId"
-                        element={<RoomWaitingPage />}
-                    />
-
-                    {/* Room Spectator */}
-                    <Route
-                        path="/rooms/:roomId/watch"
-                        element={<RoomWatchPage />}
-                    />
-
-                    {/* Online Game */}
-                    <Route
-                        path="/games/:gameId"
-                        element={<GamePage />}
-                    />
 
                     {/* AI Game */}
                     <Route
@@ -245,6 +232,28 @@ export function AppRouter() {
                     </Route>
                 </Route>
             </Route>
+
+
+            {/* players and guests */}
+            <Route element={<ParticipantRoute />}>
+                <Route element={<AppLayout />}>
+                    <Route
+                        path="/rooms/:roomId"
+                        element={<RoomWaitingPage />}
+                    />
+
+                    <Route
+                        path="/rooms/:roomId/watch"
+                        element={<RoomWatchPage />}
+                    />
+
+                    <Route
+                        path="/games/:gameId"
+                        element={<GamePage />}
+                    />
+                </Route>
+            </Route>
+
 
 
             <Route element={<AppLayout />}>

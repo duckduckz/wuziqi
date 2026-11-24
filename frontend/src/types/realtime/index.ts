@@ -108,14 +108,16 @@ export interface TurnChangedEvent {
     changedAt: IsoDateTime;
 }
 
+
 export interface GameEndedEvent {
     gameId: Guid;
     result: GameResult;
     winnerUserId: Guid | null;
     finishedAt: IsoDateTime;
-    blackPlayer: RatingChange;
-    whitePlayer: RatingChange;
+    blackPlayer: RatingChange | null;
+    whitePlayer: RatingChange | null;
 }
+
 
 export interface DrawOfferChangedEvent {
     gameId: Guid;

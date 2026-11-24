@@ -99,6 +99,18 @@ export function GameResultScreen({
         game.winnerUserId ===
         game.whitePlayerId;
 
+
+    const blackMember = room?.players.find(
+        (player) =>
+            player.userId === game.blackPlayerId
+    );
+
+    const whiteMember = room?.players.find(
+        (player) =>
+            player.userId === game.whitePlayerId
+    );
+
+
     const sealCharacter =
         sealCharacters[result.kind];
 
@@ -176,10 +188,15 @@ export function GameResultScreen({
                         playerId={game.blackPlayerId}
                         color="black"
                         isWinner={blackWon}
-                        isViewer={
-                            viewerUserId ===
-                            game.blackPlayerId
+                        isViewer={viewerUserId === game.blackPlayerId}
+                        fallbackName={
+                            blackMember?.displayName ||
+                            blackMember?.userName
                         }
+                        isGuest={
+                            blackMember?.userName.startsWith('Guest-') ?? false
+                        }
+
                     />
 
                     <div className="ink-result__score">
@@ -195,10 +212,12 @@ export function GameResultScreen({
                         playerId={game.whitePlayerId}
                         color="white"
                         isWinner={whiteWon}
-                        isViewer={
-                            viewerUserId ===
-                            game.whitePlayerId
+                        isViewer={ viewerUserId === game.whitePlayerId}
+                        fallbackName={
+                            whiteMember?.displayName ||
+                            whiteMember?.userName
                         }
+                        isGuest={whiteMember?.userName.startsWith('Guest-') ?? false}
                     />
                 </div>
 
@@ -218,9 +237,13 @@ export function GameResultScreen({
 
                         <span>Game Mode</span>
 
-                        {/* <strong>
-                            Standard 15×15
-                        </strong> */}
+
+                        <strong>
+                            {game.isCasual
+                                ? 'Casual · Unranked'
+                                : 'Standard 15×15'}
+                        </strong>
+
                     </div>
 
                     <div className="ink-result__stat">

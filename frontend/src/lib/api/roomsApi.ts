@@ -93,4 +93,22 @@ export const roomsApi = {
         return response.data;
     },
 
+
+    async getGuestCurrentRoom(
+        signal?: AbortSignal
+    ): Promise<{
+        roomId: Guid | null;
+        isPlaying: boolean;
+    }> {
+        const response = await httpClient.get<{
+            roomId: Guid | null;
+            isPlaying: boolean;
+        }>('/rooms/current', {
+            signal,
+        });
+
+        return response.data;
+    },
+
+
 };

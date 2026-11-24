@@ -40,7 +40,12 @@ export function GamePage() {
     const [dismissedResultGameId, setDismissedResultGameId] =
         useState<string | null>(null);
 
-    const { user } = useAuth();
+
+    const {
+        user,
+        isRegistered,
+    } = useAuth();
+
 
     const gameQuery = useGame(gameId);
     const game = gameQuery.data;
@@ -128,13 +133,18 @@ export function GamePage() {
             : 'black';
 
     /*game chat permissions.*/
+
     const canReadChat =
-        isPlayer ||
+        isRegistered &&
         (
-            isSpectator &&
-            canWatchLive &&
-            isActive
+            isPlayer ||
+            (
+                isSpectator &&
+                canWatchLive &&
+                isActive
+            )
         );
+
 
     const canSendChat = Boolean(
         isActive && canReadChat

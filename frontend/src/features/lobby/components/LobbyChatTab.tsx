@@ -15,8 +15,10 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { queryKeys } from '@/lib/api/queryKeys';
 import { toApiError } from '@/lib/api/apiError';
 import { lobbyApi } from '../api/lobbyApi';
-import { authApi } from '@/lib/api/authApi';
 import { useAuthStore } from '@/features/auth/store/authStore';
+
+import { ensureGuestSession } from '@/features/auth/lib/ensureGuestSession';
+
 
 
 const PAGE_SIZE = 20;
@@ -69,17 +71,19 @@ export function LobbyChatTab() {
     });
 
 
+
     const sendMessage = useMutation({
         mutationFn: async (content: string) => {
-            let sessionUser =
-                useAuthStore.getState().user;
+
+            await ensureGuestSession();
+
+            const sessionUser = useAuthStore
+                .getState()
+                .user;
 
             const isRegistered =
-                sessionUser?.roles.some(
-                    (role) =>
-                        role === 'Player' ||
-                        role === 'Admin'
-                ) === true;
+                sessionUser?.roles.includes('Player') ||
+                sessionUser?.roles.includes('Admin');
 
             if (isRegistered) {
                 return lobbyApi.sendLobbyMessage({
@@ -87,21 +91,15 @@ export function LobbyChatTab() {
                 });
             }
 
-            if (!sessionUser?.roles.includes('Guest')) {
-                const session =
-                    await authApi.createGuestSession();
-
-                useAuthStore
-                    .getState()
-                    .setAuthenticated(session);
-
-                sessionUser = session.user;
+            if (sessionUser?.roles.includes('Guest')) {
+                return lobbyApi.sendGuestLobbyMessage({
+                    content,
+                });
             }
 
-            // guest can send public lobby chat only.
-            return lobbyApi.sendGuestLobbyMessage({
-                content,
-            });
+            throw new Error(
+                'Unable to establish a guest session.'
+            );
         },
 
         onSuccess: async () => {
@@ -112,6 +110,7 @@ export function LobbyChatTab() {
             });
         },
     });
+
 
 
 
@@ -235,7 +234,15 @@ export function LobbyChatTab() {
                     space-y-3
                 "
             >
-                {messagesQuery.isPending ? (
+                {messagesQuery.isError ? (
+                    <p
+                        role="alert"
+                        className="py-4 text-sm text-ink-red"
+                    >
+                        Unable to load lobby messages.
+                        Please try Refresh.
+                    </p>
+                ) : messagesQuery.isPending ? (
                     <p
                         role="status"
                         className="text-sm text-ink-panel-muted"
@@ -246,8 +253,7 @@ export function LobbyChatTab() {
                     <p
                         className="
                             py-16 text-center
-                            text-sm italic
-                            text-ink-panel-muted
+                            text-sm italic text-ink-panel-muted
                         "
                     >
                         No messages yet.

@@ -118,13 +118,20 @@ export function RoomPlayerSlot({
                     />
 
                     <div className="ink-room__player-content">
-                        <Link
-                            to={`/players/${player.userId}`}
-                            className="ink-room__player-name"
-                        >
-                            {player.displayName ||
-                                player.userName}
-                        </Link>
+
+                        {player.userName.startsWith('Guest-') ? (
+                            <span className="ink-room__player-name">
+                                {player.displayName || player.userName}
+                            </span>
+                        ) : (
+                            <Link
+                                to={`/players/${player.userId}`}
+                                className="ink-room__player-name"
+                            >
+                                {player.displayName || player.userName}
+                            </Link>
+                        )}
+
 
                         {player.isHost && (
                             <span className="ink-room__host-label">

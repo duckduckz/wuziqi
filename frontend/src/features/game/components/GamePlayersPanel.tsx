@@ -33,6 +33,17 @@ export function GamePlayersPanel({
         game.currentTurnUserId ===
             viewerUserId;
 
+    const blackMember = room?.players.find(
+        (player) =>
+            player.userId === game.blackPlayerId
+    );
+
+    const whiteMember = room?.players.find(
+        (player) =>
+            player.userId === game.whitePlayerId
+    );
+
+
     return (
         <section
             className="ink-game__section ink-game__players"
@@ -59,6 +70,15 @@ export function GamePlayersPanel({
                         viewerUserId ===
                         game.blackPlayerId
                     }
+
+                    fallbackName={
+                        blackMember?.displayName ||
+                        blackMember?.userName
+                    }
+                    isGuest={
+                        blackMember?.userName.startsWith('Guest-') ?? false
+                    }
+
                 />
 
                 <div
@@ -84,6 +104,16 @@ export function GamePlayersPanel({
                         viewerUserId ===
                         game.whitePlayerId
                     }
+
+
+                    fallbackName={
+                        whiteMember?.displayName ||
+                        whiteMember?.userName
+                    }
+                    isGuest={
+                        whiteMember?.userName.startsWith('Guest-') ?? false
+                    }
+
                 />
             </div>
 

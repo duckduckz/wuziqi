@@ -4,9 +4,12 @@ import { useNavigate } from 'react-router';
 
 import { Button, Modal } from '@/components/ui';
 import type { RoomListItem } from '@/types/api';
+
 import { toApiError } from '@/lib/api/apiError';
 import { queryKeys } from '@/lib/api/queryKeys';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+
+import { ensureGuestSession } from '@/features/auth/lib/ensureGuestSession';
+
 import { lobbyApi } from '../api/lobbyApi';
 
 interface JoinRoomDialogProps {
@@ -20,35 +23,36 @@ export function JoinRoomDialog({
 }: JoinRoomDialogProps) {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const { user } = useAuth();
 
-    const [password, setPassword] =
-        useState('');
-
-    const [error, setError] =
-        useState<string | null>(null);
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState<string | null>(null);
 
     const joinRoom = useMutation({
-        mutationFn: (input: {
+        mutationFn: async (input: {
             roomId: string;
             password?: string;
-        }) =>
-            lobbyApi.joinRoom(input.roomId, {
-                password: input.password ?? null,
-            }),
+        }) => {
+
+            await ensureGuestSession();
+
+            return lobbyApi.joinRoom(
+                input.roomId,
+                {
+                    password: input.password ?? null,
+                }
+            );
+        },
 
         onSuccess: async (joinedRoom) => {
-            await queryClient.invalidateQueries({
-                queryKey: queryKeys.rooms.all,
-            });
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.rooms.all,
+                }),
 
-            if (user) {
-                await queryClient.invalidateQueries({
-                    queryKey: queryKeys.players.profile(
-                        user.id
-                    ),
-                });
-            }
+                queryClient.invalidateQueries({
+                    queryKey: ['guest', 'current-room'],
+                }),
+            ]);
 
             setPassword('');
             setError(null);
@@ -63,7 +67,7 @@ export function JoinRoomDialog({
     ): void {
         event.preventDefault();
 
-        if (!room) {
+        if (!room || joinRoom.isPending) {
             return;
         }
 
@@ -117,9 +121,7 @@ export function JoinRoomDialog({
                             autoComplete="off"
                             value={password}
                             onChange={(event) => {
-                                setPassword(
-                                    event.target.value
-                                );
+                                setPassword(event.target.value);
                             }}
                             required
                             className="ink-lobby__form-field"
@@ -144,6 +146,7 @@ export function JoinRoomDialog({
                     "
                 >
                     <Button
+                        type="button"
                         variant="outline"
                         disabled={joinRoom.isPending}
                         onClick={onClose}

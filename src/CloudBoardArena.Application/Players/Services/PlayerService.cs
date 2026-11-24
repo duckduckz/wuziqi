@@ -51,6 +51,12 @@ public sealed class PlayerService : IPlayerService
             userId,
             cancellationToken);
 
+
+        await EnsureRegisteredPlayerAsync(
+            userId,
+            cancellationToken);
+
+
         var profile = await _playerRepository.GetProfileAsync(
             userId,
             cancellationToken);

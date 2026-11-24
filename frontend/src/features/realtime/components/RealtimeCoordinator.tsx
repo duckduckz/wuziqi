@@ -1,19 +1,33 @@
 import { useEffect } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+
+import {
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
+
 import { useLocation } from 'react-router';
 
 import { GameStatus } from '@/types/api';
+
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 import { gamesApi } from '@/lib/api/gameApi';
 import { queryKeys } from '@/lib/api/queryKeys';
 
 import { registerRealtimeSynchronization } from '@/lib/realtime/reconnectSync';
+
 import { useUserConnection } from '../hooks/useUserConnection';
 
-import { useLobbyConnection, type LobbyMode } from '../hooks/useLobbyConnection';
+import {
+    useLobbyConnection,
+    type LobbyMode,
+} from '../hooks/useLobbyConnection';
 
-import { useGameConnection, type GameMode } from '../hooks/useGameConnection';
+import {
+    useGameConnection,
+    type GameMode,
+} from '../hooks/useGameConnection';
+
 import { usePresence } from '../hooks/usePresence';
 
 export function RealtimeCoordinator() {
@@ -22,22 +36,22 @@ export function RealtimeCoordinator() {
 
     const {
         isRegistered,
+        isGuest,
         user,
     } = useAuth();
 
-    // register global realtime handlers for the authenticated app.
+    const canParticipate =
+        isRegistered || isGuest;
+
     useEffect(() => {
-        if (!isRegistered) {
+        if (!canParticipate) {
             return;
         }
 
         return registerRealtimeSynchronization(
             queryClient
         );
-    }, [
-        isRegistered,,
-        queryClient,
-    ]);
+    }, [canParticipate, queryClient]);
 
     const roomMatch = location.pathname.match(
         /^\/rooms\/([^/]+)$/
@@ -54,7 +68,6 @@ export function RealtimeCoordinator() {
         location.pathname === '/lobby' ||
         location.pathname === '/dev/realtime';
 
-
     const gameQuery = useQuery({
         queryKey: queryKeys.games.detail(
             gameId ?? 'missing'
@@ -62,7 +75,9 @@ export function RealtimeCoordinator() {
 
         queryFn: ({ signal }) => {
             if (!gameId) {
-                throw new Error('Game ID is required.');
+                throw new Error(
+                    'Game ID is required.'
+                );
             }
 
             return gamesApi.getGame(
@@ -72,7 +87,7 @@ export function RealtimeCoordinator() {
         },
 
         enabled:
-            isRegistered &&
+            canParticipate &&
             Boolean(gameId),
 
         staleTime: 2_000,
@@ -92,18 +107,18 @@ export function RealtimeCoordinator() {
 
     let lobbyMode: LobbyMode = 'none';
 
-    if (isRegistered && isLobbyPage) {
+    if (canParticipate && isLobbyPage) {
         lobbyMode = 'lobby';
     }
 
-    if (isRegistered && roomId) {
+    if (canParticipate && roomId) {
         lobbyMode = 'room';
     }
 
     let gameMode: GameMode = 'none';
 
     if (
-        isRegistered &&
+        canParticipate &&
         gameId &&
         game?.status === GameStatus.Active
     ) {
@@ -112,8 +127,11 @@ export function RealtimeCoordinator() {
             : 'spectator';
     }
 
+    // UserHub and friend PresenceHub remain
+    // restricted to registered players.
     useUserConnection(isRegistered);
 
+    // Guests also need room and game updates.
     useLobbyConnection(
         lobbyMode,
         roomId

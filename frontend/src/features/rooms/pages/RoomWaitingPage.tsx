@@ -38,13 +38,16 @@ export function RoomWaitingPage() {
     const justFinishedGameId =
         navigationState?.justFinishedGameId;
 
-    const { user } = useAuth();
 
-    const [settingsOpen, setSettingsOpen] =
-        useState(false);
+    const {
+        user,
+        isRegistered,
+    } = useAuth();
 
-    const [leaveOpen, setLeaveOpen] =
-        useState(false);
+
+    const [settingsOpen, setSettingsOpen] = useState(false);
+
+    const [leaveOpen, setLeaveOpen] = useState(false);
 
     const roomQuery = useRoom(roomId);
 
@@ -85,10 +88,13 @@ export function RoomWaitingPage() {
         room.playerCount < room.maxPlayers
     );
 
+
     const canInvite =
+        isRegistered &&
         isHost &&
         isBetweenMatches &&
         hasAvailableSlot;
+
 
     useEffect(() => {
         if (!room) {
@@ -171,7 +177,7 @@ export function RoomWaitingPage() {
             {/* room heading and actions */}
             <RoomHeader
                 room={room}
-                isHost={isHost}
+                isHost={isHost && isRegistered}
                 onOpenSettings={() => {
                     setSettingsOpen(true);
                 }}
@@ -311,7 +317,8 @@ export function RoomWaitingPage() {
                             </p>
                         )}
 
-                    {isMember && (
+
+                    {isMember && isRegistered && (
                         <>
                             <InkDivider variant="diamond" />
 
@@ -321,6 +328,7 @@ export function RoomWaitingPage() {
                             />
                         </>
                     )}
+
 
                     {!isMember && (
                         <Link
@@ -335,6 +343,7 @@ export function RoomWaitingPage() {
 
             {/* Existing room settings mutation */}
             {settingsOpen &&
+                isRegistered &&
                 isHost &&
                 isBetweenMatches && (
                     <RoomSettingsModal

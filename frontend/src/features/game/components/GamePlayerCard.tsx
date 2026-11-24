@@ -15,6 +15,8 @@ interface GamePlayerCardProps {
     isTurn: boolean;
     isWinner: boolean;
     isSelf: boolean;
+    fallbackName?: string;
+    isGuest?: boolean;
 }
 
 export function GamePlayerCard({
@@ -24,6 +26,8 @@ export function GamePlayerCard({
     isTurn,
     isWinner,
     isSelf,
+    fallbackName,
+    isGuest = false,
 }: GamePlayerCardProps) {
     const playerQuery = useQuery({
         queryKey: queryKeys.players.profile(userId),
@@ -34,15 +38,21 @@ export function GamePlayerCard({
                 signal
             ),
 
+        enabled: !isGuest,
+        retry: false,
+
         staleTime: 30_000,
     });
 
     const player = playerQuery.data;
 
+
     const name =
         player?.displayName ||
         player?.userName ||
+        fallbackName ||
         userId.slice(0, 8);
+
 
     return (
         <article
@@ -60,19 +70,36 @@ export function GamePlayerCard({
             />
 
             <div className="ink-game__player-details">
-                <Link
-                    to={`/players/${userId}`}
-                    className="ink-game__player-name"
-                    title={name}
-                >
-                    {name}
 
-                    {isSelf && (
-                        <span className="ink-game__you-label">
-                            {' '}(You)
-                        </span>
-                    )}
-                </Link>
+                {isGuest ? (
+                    <span
+                        className="ink-game__player-name"
+                        title={name}
+                    >
+                        {name}
+
+                        {isSelf && (
+                            <span className="ink-game__you-label">
+                                {' '}(You)
+                            </span>
+                        )}
+                    </span>
+                ) : (
+                    <Link
+                        to={`/players/${userId}`}
+                        className="ink-game__player-name"
+                        title={name}
+                    >
+                        {name}
+
+                        {isSelf && (
+                            <span className="ink-game__you-label">
+                                {' '}(You)
+                            </span>
+                        )}
+                    </Link>
+                )}
+
 
                 {player && (
                     <p className="ink-game__player-rating">

@@ -30,7 +30,6 @@ import { RoomGrid } from '../components/RoomGrid';
 import { CreateRoomDialog } from '../components/CreateRoomDialog';
 import { JoinRoomDialog } from '../components/JoinRoomDialog';
 import { PlayersPanel } from '../components/PlayersPanel';
-import { Link } from 'react-router';
 
 import '../styles/ink-lobby.css';
 
@@ -39,7 +38,13 @@ const PAGE_SIZE = 12;
 export function LobbyPage() {
     const queryClient = useQueryClient();
     
-    const { user, isRegistered } = useAuth();
+
+    const {
+        user,
+        isRegistered,
+        status: authStatus,
+    } = useAuth();
+
 
 
     const [page, setPage] = useState(1);
@@ -71,9 +76,13 @@ export function LobbyPage() {
     const hasActiveRoom =
         currentRoom.profile?.isInRoom ?? false;
 
+
     const canEnterNewRoom =
-        currentRoom.profileQuery.isSuccess &&
-        !hasActiveRoom;
+        authStatus === 'anonymous' ||
+        (
+            currentRoom.profileQuery.isSuccess &&
+            !hasActiveRoom
+        );
 
     const leaveRoom = useMutation({
         mutationFn: (roomId: string) =>
@@ -177,33 +186,9 @@ export function LobbyPage() {
             </header>
 
 
-            {!isRegistered && (
-                <div
-                    className="
-                        flex flex-wrap items-center
-                        gap-2 text-sm text-[#62594d]
-                    "
-                >
-                    <span>
-                        You're exploring as Anonymous.
-                        Lobby chat is available without registration.
-                    </span>
 
-                    <Link
-                        to="/register"
-                        className="
-                            font-semibold text-[#a34038]
-                            underline underline-offset-4
-                        "
-                    >
-                        Create an account
-                    </Link>
 
-                    <span>
-                        to unlock more features.
-                    </span>
-                </div>
-            )}
+
 
 
             <LobbyActions
@@ -378,15 +363,17 @@ export function LobbyPage() {
                                                 : 'flex-1'
                                         }
                                     >
+
                                         <RoomGrid
                                             rooms={visibleRooms}
                                             currentRoomId={currentRoom.roomId}
                                             hasActiveRoom={!canEnterNewRoom}
                                             joiningRoomId={selectedRoom?.roomId}
                                             searchText={searchText}
-                                            loginRequired={!isRegistered}
+                                            loginRequired={false}
                                             onJoin={openJoinDialog}
                                         />
+
                                     </div>
 
                                     {/* Server pagination */}

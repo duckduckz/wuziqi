@@ -69,12 +69,23 @@ export function RatingChangeDisplay({
         },
 
         enabled:
+            !game.isCasual &&
             game.status === GameStatus.Finished &&
             Boolean(game.finishedAt) &&
             !confirmedLiveRating,
 
         staleTime: 60_000,
     });
+
+
+    if (game.isCasual) {
+        return (
+            <p className="ink-result__rating-unavailable">
+                Casual Match · No rating changes
+            </p>
+        );
+    }
+
 
     const storedRating = historyQuery.data?.find(
         (point) => point.gameId === game.gameId

@@ -20,6 +20,10 @@ interface GameResultPlayerCardProps {
     color: 'black' | 'white';
     isWinner: boolean;
     isViewer: boolean;
+
+    fallbackName?: string;
+    isGuest?: boolean;
+
 }
 
 export function GameResultPlayerCard({
@@ -28,6 +32,8 @@ export function GameResultPlayerCard({
     color,
     isWinner,
     isViewer,
+    fallbackName,
+    isGuest = false,
 }: GameResultPlayerCardProps) {
     const playerQuery = useQuery({
         queryKey: queryKeys.players.profile(
@@ -40,6 +46,9 @@ export function GameResultPlayerCard({
                 signal
             ),
 
+        enabled: !isGuest,
+        retry: false,
+
         staleTime: 60_000,
     });
 
@@ -48,6 +57,7 @@ export function GameResultPlayerCard({
     const name =
         player?.displayName ||
         player?.userName ||
+        fallbackName ||
         playerId.slice(0, 8);
 
     return (
