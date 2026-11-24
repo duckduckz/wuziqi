@@ -53,17 +53,39 @@ export function FindOpponentPage() {
         },
     });
 
+
     const snapshot = statusQuery.data;
     const isSearching = snapshot?.status === 'searching';
+
     const isMatched = snapshot?.status === 'matched';
-    const isBusy = startSearch.isPending || cancelSearch.isPending;
+
+    const isBusy =
+        startSearch.isPending ||
+        cancelSearch.isPending;
+
     const isInRoom = currentRoom.profile?.isInRoom ?? false;
+
     const currentRoomId = currentRoom.profile?.currentRoomId;
-    const currentGameId = currentRoom.profile?.currentGameId;
+
+    const currentGameId =
+        currentRoom.profile &&
+        'currentGameId' in currentRoom.profile &&
+        typeof currentRoom.profile.currentGameId === 'string'
+            ? currentRoom.profile.currentGameId
+            : null;
+
     const activityLoaded = currentRoom.profileQuery.isSuccess;
-    const canStart = statusQuery.isSuccess && activityLoaded
-        && !isInRoom && !isSearching && !isMatched && !isBusy;
+
+    const canStart =
+        statusQuery.isSuccess &&
+        activityLoaded &&
+        !isInRoom &&
+        !isSearching &&
+        !isMatched &&
+        !isBusy;
+
     const matchedGameId = isMatched ? snapshot?.gameId : null;
+
 
     useEffect(() => {
         if (!matchedGameId || navigatingToGame.current) return;

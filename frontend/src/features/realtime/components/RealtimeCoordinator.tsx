@@ -1,9 +1,6 @@
 import { useEffect } from 'react';
 
-import {
-    useQuery,
-    useQueryClient,
-} from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useLocation } from 'react-router';
 
