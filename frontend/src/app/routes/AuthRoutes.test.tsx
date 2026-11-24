@@ -94,4 +94,82 @@ describe('authentication route guards', () => {
             await screen.findByText('Protected Lobby')
         ).toBeInTheDocument();
     });
+
+
+    it('allows a Guest to open the login page', () => {
+        useAuthStore.getState().setAuthenticated({
+            user: {
+                id: '00000000-0000-0000-0000-000000000009',
+                userName: 'Guest-test',
+                email: 'guest-test@guest.invalid',
+                roles: ['Guest'],
+            },
+            accessToken: 'guest-test-token',
+            expiresAt: '2026-12-01T12:00:00Z',
+        });
+
+        render(
+            <MemoryRouter initialEntries={['/login']}>
+                <Routes>
+                    <Route element={<GuestOnlyRoute />}>
+                        <Route
+                            path="/login"
+                            element={<p>Login Screen</p>}
+                        />
+                    </Route>
+
+                    <Route
+                        path="/lobby"
+                        element={<p>Lobby Screen</p>}
+                    />
+                </Routes>
+            </MemoryRouter>
+        );
+
+        expect(
+            screen.getByText('Login Screen')
+        ).toBeInTheDocument();
+    });
+
+
+    it('blocks Guest access to protected Play pages', () => {
+        useAuthStore.getState().setAuthenticated({
+            user: {
+                id: '00000000-0000-0000-0000-000000000009',
+                userName: 'Guest-test',
+                email: 'guest-test@guest.invalid',
+                roles: ['Guest'],
+            },
+            accessToken: 'guest-test-token',
+            expiresAt: '2026-12-01T12:00:00Z',
+        });
+
+        render(
+            <MemoryRouter initialEntries={['/play']}>
+                <Routes>
+                    <Route element={<ProtectedRoute />}>
+                        <Route
+                            path="/play"
+                            element={<p>Protected Play</p>}
+                        />
+                    </Route>
+
+                    <Route
+                        path="/login"
+                        element={<p>Login Screen</p>}
+                    />
+                </Routes>
+            </MemoryRouter>
+        );
+
+        expect(
+            screen.getByText('Login Screen')
+        ).toBeInTheDocument();
+
+        expect(
+            screen.queryByText('Protected Play')
+        ).not.toBeInTheDocument();
+    });
+
+
 });

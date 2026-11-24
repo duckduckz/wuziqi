@@ -26,7 +26,7 @@ function useSessionLogout(allSessions: boolean) {
 
             queryClient.clear();
             setAnonymous();
-            navigate('/login', {
+            navigate('/lobby', {
                 replace: true,
             });
         },

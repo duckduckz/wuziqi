@@ -104,16 +104,16 @@ describe('useLogout', () => {
 
     render(
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={['/lobby']}>
+        <MemoryRouter initialEntries={['/profile']}>
           <Routes>
             <Route
-              path="/lobby"
+              path="/profile"
               element={<LogoutTestPage />}
             />
 
             <Route
-              path="/login"
-              element={<h1>Login Page</h1>}
+              path="/lobby"
+              element={<h1>Guest Lobby</h1>}
             />
           </Routes>
         </MemoryRouter>
@@ -128,7 +128,7 @@ describe('useLogout', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: 'Login Page',
+        name: 'Guest Lobby',
       })
     ).toBeInTheDocument();
 

@@ -92,15 +92,27 @@ describe('App routing', () => {
         ).toBeInTheDocument();
     });
 
-    it('redirects anonymous users from the lobby', async () => {
+
+    it('allows anonymous users to open the lobby', async () => {
         renderAppAt('/lobby');
 
         expect(
             await screen.findByRole('heading', {
-                name: 'Welcome Back',
+                name: 'Lobby',
             })
         ).toBeInTheDocument();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Open user menu',
+            })
+        ).toBeInTheDocument();
+
+        expect(
+            screen.getByText('Anonymous')
+        ).toBeInTheDocument();
     });
+
 
 
     it('allows anonymous users to view the leaderboard route', () => {
