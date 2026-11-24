@@ -44,13 +44,22 @@ public sealed class MessagingRepository : IMessagingRepository
             orderby message.CreatedAt descending,
                 message.Id descending
 
+
             select new LobbyMessageReadModel(
                 message.Id,
                 message.SenderUserId,
-                user.UserName ?? string.Empty,
-                profile == null ? null : profile.DisplayName,
+
+                user.UserName ?? "Anonymous",
+
+                profile == null ||
+                profile.DisplayName == null ||
+                profile.DisplayName.Trim() == string.Empty
+                    ? user.UserName ?? "Anonymous"
+                    : profile.DisplayName,
+
                 message.Content,
                 message.CreatedAt);
+
 
         return await query
             .Take(take)

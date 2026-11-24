@@ -439,6 +439,7 @@ public sealed class PlayerRepository : IPlayerRepository
                 cancellationToken);
     }
 
+
     public async Task<IReadOnlyList<OnlinePlayerReadModel>>
         GetOnlinePlayersAsync(
             IReadOnlyCollection<Guid> onlineUserIds,
@@ -464,15 +465,38 @@ public sealed class PlayerRepository : IPlayerRepository
 
             select new OnlinePlayerReadModel(
                 user.Id,
+
                 user.UserName ?? string.Empty,
-                profile == null ? null : profile.DisplayName,
-                profile == null ? null : profile.AvatarUrl);
+
+                profile == null ||
+                profile.DisplayName == null ||
+                profile.DisplayName.Trim() == string.Empty
+                    ? user.UserName ?? "Anonymous"
+                    : profile.DisplayName,
+
+                profile == null
+                    ? string.Empty
+                    : profile.AvatarUrl ?? string.Empty)
+            {
+                IsGuest = (
+                    from userRole in _dbContext.UserRoles
+
+                    join role in _dbContext.Roles
+                        on userRole.RoleId equals role.Id
+
+                    where userRole.UserId == user.Id
+                          && role.Name == AppRoles.Guest
+
+                    select userRole
+                ).Any()
+            };
 
         return await query
             .Skip(skip)
             .Take(take)
             .ToListAsync(cancellationToken);
     }
+
 
     public async Task<IReadOnlyList<PeriodLeaderboardEntryReadModel>>
         GetPeriodLeaderboardAsync(

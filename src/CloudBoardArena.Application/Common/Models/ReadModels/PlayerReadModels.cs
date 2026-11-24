@@ -57,4 +57,5 @@ public sealed record OnlinePlayerReadModel(
 {
     public PresenceStatus PresenceStatus { get; init; }
         = PresenceStatus.Online;
+    public bool IsGuest { get; init; }
 }

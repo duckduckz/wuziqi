@@ -323,6 +323,21 @@ public sealed class MessagingService : IMessagingService
                 "User was not found.");
         }
 
+
+        var otherUserRoles =
+            await _identity.GetRolesAsync(
+                otherUserId,
+                ct);
+
+        if (!otherUserRoles.Contains(AppRoles.Player) &&
+            !otherUserRoles.Contains(AppRoles.Admin))
+        {
+            throw AppException.Forbidden(
+                ErrorCodes.Forbidden,
+                "Guest players cannot receive private messages.");
+        }
+
+
         return await _unitOfWork.ExecuteInTransactionAsync(
             async token =>
             {
@@ -430,6 +445,21 @@ public sealed class MessagingService : IMessagingService
 
         var otherUserId =
             initialConversation.GetOtherUserId(senderId);
+
+
+        var otherUserRoles =
+            await _identity.GetRolesAsync(
+                otherUserId,
+                ct);
+
+        if (!otherUserRoles.Contains(AppRoles.Player) &&
+            !otherUserRoles.Contains(AppRoles.Admin))
+        {
+            throw AppException.Forbidden(
+                ErrorCodes.Forbidden,
+                "Guest players cannot receive private messages.");
+        }
+
 
         var message = await _unitOfWork.ExecuteInTransactionAsync(
             async token =>
@@ -642,6 +672,7 @@ public sealed class MessagingService : IMessagingService
         }
     }
 
+
     private async Task<(string UserName, string DisplayName)>
         GetSenderAsync(Guid userId, CancellationToken ct)
     {
@@ -653,10 +684,16 @@ public sealed class MessagingService : IMessagingService
         var profile = await _players.GetProfileAsync(
             userId, ct);
 
+        var displayName =
+            string.IsNullOrWhiteSpace(profile?.DisplayName)
+                ? user.UserName
+                : profile.DisplayName;
+
         return (
             user.UserName,
-            profile?.DisplayName ?? user.UserName);
+            displayName);
     }
+
 
     private static string NormalizeContent(
         string content, int maxLength)
