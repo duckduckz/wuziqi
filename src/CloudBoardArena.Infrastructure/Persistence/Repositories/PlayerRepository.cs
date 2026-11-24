@@ -137,7 +137,8 @@ public sealed class PlayerRepository : IPlayerRepository
                 .Where(game =>
                     (
                         game.BlackPlayerId == userId || game.WhitePlayerId == userId
-                    ) && game.FinishedAt != null)
+                    ) && game.FinishedAt != null
+                      && !game.IsCasual)
                 .Select(game => new
                 {
                     game.Id,
@@ -194,13 +195,19 @@ public sealed class PlayerRepository : IPlayerRepository
         CancellationToken cancellationToken = default
     )
     {
-        return await _dbContext.Games.AsNoTracking().LongCountAsync(
-            game => (
-                game.BlackPlayerId == userId || game.WhitePlayerId == userId
-            )
-            && game.FinishedAt != null,
-            cancellationToken
-        );
+
+        return await _dbContext.Games
+            .AsNoTracking()
+            .LongCountAsync(
+                game =>
+                    (
+                        game.BlackPlayerId == userId ||
+                        game.WhitePlayerId == userId
+                    )
+                    && game.FinishedAt != null
+                    && !game.IsCasual,
+                cancellationToken);
+
     }
 
     public async Task<IReadOnlyList<LeaderboardEntryReadModel>>

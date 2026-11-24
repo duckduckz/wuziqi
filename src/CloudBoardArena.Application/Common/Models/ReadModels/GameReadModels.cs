@@ -21,10 +21,13 @@ public sealed record GameDetailsReadModel(
     DateTimeOffset StartedAt,
     DateTimeOffset? FinishedAt,
     int LastMoveNumber,
+    bool isCasual,
     IReadOnlyList<MoveReadModel> Moves
+
 )
 {
     public Guid? PendingDrawOfferedByUserId { get; init; }
 
     public DateTimeOffset? PendingDrawOfferedAt { get; init; }
+    public bool IsCasual { get; init; }
 }

@@ -553,21 +553,37 @@ public sealed class RoomService : IRoomService
                         "The previous game has not finished correctly.");
                 }
 
+
                 var now = _timeProvider.GetUtcNow();
 
-                // every round receives a completely new Game ID.
+                // match with at least one Guest is unranked.
+                var hostRoles = await _identityService.GetRolesAsync(
+                    room.HostUserId,
+                    ct);
+
+                var opponentRoles = await _identityService.GetRolesAsync(
+                    guest.UserId,
+                    ct);
+
+                var isCasual =
+                    hostRoles.Contains(AppRoles.Guest) ||
+                    opponentRoles.Contains(AppRoles.Guest);
+
+
                 var newGame = new Game(
                     Guid.NewGuid(),
                     roomId,
                     room.HostUserId,
                     guest.UserId,
-                    now);
+                    now,
+                    isCasual: isCasual);
+
 
                 await _gameRepository.AddAsync(
                     newGame,
                     ct);
 
-                // Waiting -> Playing or Finished -> Playing.
+                // waiting -> playing or Finished -> playing.
                 room.MarkPlaying(now);
 
                 // game creation and room transition commit atomically.

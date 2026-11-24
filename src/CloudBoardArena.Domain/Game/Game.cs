@@ -9,6 +9,9 @@ public sealed class Game
 
     public Guid RoomId { get; private set; }
 
+    public bool IsCasual { get; private set; }
+
+
     public Guid BlackPlayerId { get; private set; }
 
     public Guid WhitePlayerId { get; private set; }
@@ -40,7 +43,8 @@ public sealed class Game
         Guid roomId,
         Guid blackPlayerId,
         Guid whitePlayerId,
-        DateTimeOffset startedAt)
+        DateTimeOffset startedAt,
+        bool isCasual = false)
     {
         if (id == Guid.Empty)
         {
@@ -86,6 +90,9 @@ public sealed class Game
         Status = GameStatus.Active;
 
         StartedAt = startedAt;
+
+        IsCasual = isCasual;
+
 
         LastMoveNumber = 0;
     }
