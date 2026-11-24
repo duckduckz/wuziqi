@@ -8,6 +8,9 @@ public static class RateLimitPolicies
     public const string DirectMessage = "direct-message";
     public const string Social = "social";
     public const string Invites = "invites";
+
+    public const string Guest = "guest-auth";
+
 }
 
 public static class RateLimitingExtensions
@@ -104,6 +107,15 @@ public static class RateLimitingExtensions
                     $"invites:{ClientKey(context)}",
                     inviteLimit,
                     TimeSpan.FromMinutes(1)));
+
+
+            options.AddPolicy(
+                RateLimitPolicies.Guest,
+                context => FixedWindow(
+                    $"guest-auth:{IpKey(context)}",
+                    3,
+                    TimeSpan.FromMinutes(10)));
+
 
             options.RejectionStatusCode =
                 StatusCodes.Status429TooManyRequests;

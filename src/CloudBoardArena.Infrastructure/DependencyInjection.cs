@@ -237,7 +237,16 @@ public static class DependencyInjection
                 });
 
 
-        services.AddAuthorization();
+        services.AddAuthorization(options =>
+        {
+            options.DefaultPolicy =
+                new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .RequireRole(
+                        AppRoles.Player,
+                        AppRoles.Admin
+                    ).Build();
+        });
     }
 
 

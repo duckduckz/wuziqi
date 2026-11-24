@@ -20,7 +20,7 @@ public sealed class MessagingController : ControllerBase
     }
 
     // LOBBY CHAT
-
+    [AllowAnonymous]
     [HttpGet("messages/lobby")]
     public async Task<ActionResult<IReadOnlyList<LobbyMessageReadModel>>>
         GetLobby(

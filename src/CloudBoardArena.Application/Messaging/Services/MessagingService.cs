@@ -47,7 +47,6 @@ public sealed class MessagingService : IMessagingService
             int take,
             CancellationToken ct = default)
     {
-        GetCurrentUserId();
         ValidateTake(take);
 
         return _messages.GetLobbyMessagesAsync(
