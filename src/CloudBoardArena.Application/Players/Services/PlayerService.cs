@@ -1,5 +1,7 @@
 namespace CloudBoardArena.Application.Players.Services;
 
+
+
 public sealed class PlayerService : IPlayerService
 {
     private readonly IPlayerRepository _playerRepository;
@@ -102,6 +104,24 @@ public sealed class PlayerService : IPlayerService
     }
 
 
+    private async Task EnsureRegisteredPlayerAsync(
+        Guid userId,
+        CancellationToken ct)
+    {
+        var roles = await _identityService
+            .GetRolesAsync(userId, ct);
+
+        if (!roles.Contains(AppRoles.Player) &&
+            !roles.Contains(AppRoles.Admin))
+        {
+            throw AppException.NotFound(
+                ErrorCodes.UserNotFound,
+                "Player profile was not found.");
+        }
+    }
+
+
+
     public async Task<PlayerProfileResult> UpdateMyProfileAsync(
         UpdatePlayerProfileCommand command,
         CancellationToken cancellationToken = default)
@@ -133,6 +153,12 @@ public sealed class PlayerService : IPlayerService
         }
 
 
+        await EnsureRegisteredPlayerAsync(
+            userId,
+            cancellationToken);
+
+
+
         // in here null means keep existing value.
         profile.Update(
             command.DisplayName ?? profile.DisplayName,
@@ -156,6 +182,10 @@ public sealed class PlayerService : IPlayerService
         CancellationToken cancellationToken = default)
     {
         await FindRequiredUserAsync(
+            userId,
+            cancellationToken);
+
+        await EnsureRegisteredPlayerAsync(
             userId,
             cancellationToken);
 
@@ -194,6 +224,12 @@ public sealed class PlayerService : IPlayerService
         await FindRequiredUserAsync(
             userId,
             cancellationToken);
+
+
+        await EnsureRegisteredPlayerAsync(
+            userId,
+            cancellationToken);
+
 
 
         var totalCount =
