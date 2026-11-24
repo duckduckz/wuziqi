@@ -63,6 +63,7 @@ public sealed class GameRepository : IGameRepository
                     move.CreatedAt))
             .ToListAsync(cancellationToken);
 
+
         return new GameDetailsReadModel(
             game.Id,
             game.RoomId,
@@ -78,10 +79,13 @@ public sealed class GameRepository : IGameRepository
             game.IsCasual,
             moves)
         {
-            PendingDrawOfferedByUserId = game.PendingDrawOfferedByUserId,
-            PendingDrawOfferedAt = game.PendingDrawOfferedAt,
-            IsCasual = game.IsCasual
+            PendingDrawOfferedByUserId =
+                game.PendingDrawOfferedByUserId,
+
+            PendingDrawOfferedAt =
+                game.PendingDrawOfferedAt
         };
+
     }
 
 
