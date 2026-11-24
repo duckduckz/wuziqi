@@ -259,11 +259,23 @@ export function LobbyChatTab() {
                         No messages yet.
                     </p>
                 ) : (
+
                     messages.map((message) => {
                         const isOwn =
                             message.senderUserId === user?.id;
 
+                        const isGuestSender =
+                            message.senderUsername?.startsWith(
+                                'Guest-'
+                            ) ?? false;
+
+                        const senderName =
+                            message.senderDisplayName?.trim() ||
+                            message.senderUsername?.trim() ||
+                            'Anonymous';
+
                         return (
+
                             <div
                                 key={message.id}
                                 className={
@@ -285,15 +297,15 @@ export function LobbyChatTab() {
                                             justify-between gap-2
                                         "
                                     >
-
-                                        {message.senderUsername.startsWith('Guest-') ? (
+                                        {isGuestSender ? (
                                             <span
                                                 className="
                                                     text-xs font-semibold
                                                     text-ink-jade
                                                 "
+                                                title={senderName}
                                             >
-                                                {message.senderUsername}
+                                                {senderName}
                                             </span>
                                         ) : (
                                             <Link
@@ -304,10 +316,10 @@ export function LobbyChatTab() {
                                                     hover:underline
                                                 "
                                             >
-                                                {message.senderDisplayName ||
-                                                    message.senderUsername}
+                                                {senderName}
                                             </Link>
                                         )}
+
 
 
                                         <time

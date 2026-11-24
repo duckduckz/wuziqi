@@ -1363,3 +1363,134 @@
         gap: 10px;
     }
 }
+
+/* ==========================================
+   Lobby — Online Player Social Actions
+   ========================================== */
+
+.ink-lobby__player-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-shrink: 0;
+    gap: 10px;
+}
+
+.ink-lobby__player-actions .ink-lobby__player-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px;
+    padding: 4px 0;
+
+    white-space: nowrap;
+
+    font-family: var(--ink-font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition: color 150ms ease;
+}
+
+.ink-lobby__player-actions .ink-lobby__player-action:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Message action uses the existing jade colour. */
+
+.ink-lobby__player-action--message {
+    color: var(--ink-jade);
+}
+
+.ink-lobby__player-action--message:hover {
+    color: #203f43;
+}
+
+.ink-lobby__player-action:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 3px;
+
+    border-radius: 3px;
+}
+
+.ink-lobby__player-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Guest label */
+
+.ink-lobby__guest-label {
+    flex-shrink: 0;
+
+    padding: 3px 8px;
+
+    border: 1px solid rgba(151, 131, 108, 0.25);
+    border-radius: 4px;
+
+    background: rgba(225, 216, 202, 0.4);
+
+    color: #857463;
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+/* private Message Dialog */
+
+.ink-lobby__private-chat {
+    height: clamp(200px, 42vh, 360px);
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    padding: 14px;
+
+    border: 1px solid var(--ink-divider);
+    border-radius: 6px;
+
+    background: rgba(250, 247, 243, 0.48);
+
+    scrollbar-width: thin;
+}
+
+.ink-lobby__private-chat .ink-lobby__chat-message {
+    max-width: 88%;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive player actions */
+
+@media (max-width: 480px) {
+    .ink-lobby__player-actions {
+        gap: 12px;
+    }
+
+    .ink-lobby__player-actions .ink-lobby__player-action span {
+        display: none;
+    }
+
+    .ink-lobby__player-actions .ink-lobby__player-action svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .ink-lobby__player-actions .ink-lobby__player-action {
+        min-width: 30px;
+        min-height: 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ink-lobby__player-action {
+        transition: none;
+    }
+}
