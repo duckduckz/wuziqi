@@ -132,6 +132,12 @@ export const queryKeys = {
         unreadCount: ['notifications', 'unread-count'] as const,
     },
 
+    invites: {
+        all: ['invites'] as const,
+
+        received: ['invites', 'received'] as const,
+    },
+
 
     ai: {
         all: ['ai-games'] as const,
