@@ -1,10 +1,7 @@
 import { useState } from 'react';
 
-import {
-    Tabs,
-    type TabItem,
-} from '@/components/ui';
-
+import { Tabs, type TabItem } from '@/components/ui';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { OnlinePlayersTab } from './OnlinePlayersTab';
 import { FriendsTab } from './FriendsTab';
 import { LobbyChatTab } from './LobbyChatTab';
@@ -12,26 +9,36 @@ import { LobbyChatTab } from './LobbyChatTab';
 type PlayerTab = 'online' | 'friends' | 'chat';
 
 export function PlayersPanel() {
+    const { isRegistered } = useAuth();
+
     const [activeTab, setActiveTab] =
         useState<PlayerTab>('online');
 
-    const items: TabItem[] = [
-        {
-            id: 'online',
-            label: 'Players',
-            content: <OnlinePlayersTab />,
-        },
-        {
-            id: 'friends',
-            label: 'Friends',
-            content: <FriendsTab />,
-        },
-        {
-            id: 'chat',
-            label: 'Lobby Chat',
-            content: <LobbyChatTab />,
-        },
-    ];
+    const items: TabItem[] = isRegistered
+        ? [
+            {
+                id: 'online',
+                label: 'Players',
+                content: <OnlinePlayersTab />,
+            },
+            {
+                id: 'friends',
+                label: 'Friends',
+                content: <FriendsTab />,
+            },
+            {
+                id: 'chat',
+                label: 'Lobby Chat',
+                content: <LobbyChatTab />,
+            },
+        ]
+        : [
+            {
+                id: 'chat',
+                label: 'Lobby Chat',
+                content: <LobbyChatTab />,
+            },
+        ];
 
     return (
         <section
@@ -44,7 +51,11 @@ export function PlayersPanel() {
         >
             <Tabs
                 items={items}
-                value={activeTab}
+                value={
+                    isRegistered
+                        ? activeTab
+                        : 'chat'
+                }
                 onValueChange={(value) => {
                     setActiveTab(value as PlayerTab);
                 }}

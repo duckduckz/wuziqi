@@ -17,6 +17,7 @@ global using MailKit.Net.Smtp;
 global using MailKit.Security;
 global using Microsoft.Extensions.Hosting;
 global using MimeKit;
+global using Microsoft.AspNetCore.Authorization;
 
 global using CloudBoardArena.Domain.Games;
 global using CloudBoardArena.Domain.Identity;
@@ -46,6 +47,7 @@ global using CloudBoardArena.Application.Authentication.Models;
 global using CloudBoardArena.Application.Rooms.Abstractions;
 global using CloudBoardArena.Application.Common.Errors;
 global using CloudBoardArena.Application.Matchmaking;
+global using CloudBoardArena.Application.Authentication;
 
 
 

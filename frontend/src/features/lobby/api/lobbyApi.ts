@@ -103,4 +103,17 @@ export const lobbyApi = {
 
         return response.data;
     },
+
+
+    async sendGuestLobbyMessage(
+        request: SendMessageRequest
+    ): Promise<LobbyMessage> {
+        const response = await httpClient.post<LobbyMessage>(
+            '/messages/lobby/guest',
+            request
+        );
+
+        return response.data;
+    },
+
 };

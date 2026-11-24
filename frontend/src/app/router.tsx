@@ -11,7 +11,7 @@ import { DesignSystemPreview } from '@/features/design-preview/DesignSystemPrevi
 import { FeaturePlaceHolderPage } from '@/features/navigation/pages/FeaturePlaceholderPage';
 import { NotFoundPage } from '@/features/navigation/pages/NotFoundPage';
 import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
-import { LobbyPage } from '@/features/lobby/pages/LobbyPage';
+
 import { RoomWaitingPage } from '@/features/rooms/pages/RoomWaitingPage';
 import { RoomWatchPage } from '@/features/rooms/pages/RoomWatchPage';
 import { GamePage } from '@/features/game/pages/GamePage';
@@ -96,10 +96,10 @@ export function AppRouter() {
         {/* Authenticated application routes */}
         <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
-            <Route
+            {/* <Route
                 path="/lobby"
                 element={<LobbyPage />}
-            />
+            /> */}
 
             {import.meta.env.DEV && (
                 <Route

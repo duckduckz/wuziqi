@@ -22,6 +22,7 @@ interface RoomCardProps {
     hasActiveRoom: boolean;
     isJoining: boolean;
     onJoin: (room: RoomListItem) => void;
+    loginRequired?: boolean;
 }
 
 function getStatusLabel(status: RoomStatus): string {
@@ -55,13 +56,16 @@ function formatCreatedAt(value: string): string {
     });
 }
 
+
 export function RoomCard({
     room,
     currentRoomId,
     hasActiveRoom,
     isJoining,
     onJoin,
+    loginRequired = false,
 }: RoomCardProps) {
+
     const isCurrentRoom =
         currentRoomId === room.roomId;
 
@@ -190,14 +194,6 @@ export function RoomCard({
                 </Badge>
             </td>
 
-            <td>
-                <time
-                    dateTime={room.createdAt}
-                    className="whitespace-nowrap"
-                >
-                    {formatCreatedAt(room.createdAt)}
-                </time>
-            </td>
 
             <td>
                 <div
@@ -206,7 +202,20 @@ export function RoomCard({
                         gap-1
                     "
                 >
-                    {isCurrentRoom ? (
+                    {loginRequired ? (
+                        // Anonymous visitor
+                        <Link
+                            to="/login"
+                            className="ink-lobby__room-action"
+                        >
+                            Log In to Play
+                            <ArrowRight
+                                size={15}
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    ) : isCurrentRoom ? (
+                        // Registered player already in this room
                         <Link
                             to={currentRoomLink}
                             className="ink-lobby__room-action"
@@ -219,6 +228,7 @@ export function RoomCard({
                         </Link>
                     ) : (
                         <>
+                            {/* Join available room */}
                             {canJoin && (
                                 <button
                                     type="button"
@@ -234,6 +244,7 @@ export function RoomCard({
                                 </button>
                             )}
 
+                            {/* Watch available room */}
                             {canSpectate && (
                                 <Link
                                     to={spectateUrl}
@@ -250,6 +261,7 @@ export function RoomCard({
                                 </Link>
                             )}
 
+                            {/* Room is unavailable */}
                             {!canJoin && !canSpectate && (
                                 <span className="ink-lobby__room-unavailable">
                                     {isJoinableStage && hasActiveRoom
@@ -265,6 +277,7 @@ export function RoomCard({
                     )}
                 </div>
             </td>
+
         </tr>
     );
 }

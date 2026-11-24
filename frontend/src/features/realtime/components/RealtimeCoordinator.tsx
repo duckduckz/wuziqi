@@ -21,13 +21,13 @@ export function RealtimeCoordinator() {
     const queryClient = useQueryClient();
 
     const {
-        isAuthenticated,
+        isRegistered,
         user,
     } = useAuth();
 
     // register global realtime handlers for the authenticated app.
     useEffect(() => {
-        if (!isAuthenticated) {
+        if (!isRegistered) {
             return;
         }
 
@@ -35,7 +35,7 @@ export function RealtimeCoordinator() {
             queryClient
         );
     }, [
-        isAuthenticated,
+        isRegistered,,
         queryClient,
     ]);
 
@@ -72,7 +72,7 @@ export function RealtimeCoordinator() {
         },
 
         enabled:
-            isAuthenticated &&
+            isRegistered &&
             Boolean(gameId),
 
         staleTime: 2_000,
@@ -92,18 +92,18 @@ export function RealtimeCoordinator() {
 
     let lobbyMode: LobbyMode = 'none';
 
-    if (isAuthenticated && isLobbyPage) {
+    if (isRegistered && isLobbyPage) {
         lobbyMode = 'lobby';
     }
 
-    if (isAuthenticated && roomId) {
+    if (isRegistered && roomId) {
         lobbyMode = 'room';
     }
 
     let gameMode: GameMode = 'none';
 
     if (
-        isAuthenticated &&
+        isRegistered &&
         gameId &&
         game?.status === GameStatus.Active
     ) {
@@ -112,7 +112,7 @@ export function RealtimeCoordinator() {
             : 'spectator';
     }
 
-    useUserConnection(isAuthenticated);
+    useUserConnection(isRegistered);
 
     useLobbyConnection(
         lobbyMode,
@@ -124,7 +124,7 @@ export function RealtimeCoordinator() {
         gameId
     );
 
-    usePresence(isAuthenticated);
+    usePresence(isRegistered);
 
     return null;
 }

@@ -11,6 +11,7 @@ interface RoomGridProps {
     joiningRoomId?: string | null;
     searchText: string;
     onJoin: (room: RoomListItem) => void;
+    loginRequired?: boolean;
 }
 
 export function RoomGrid({
@@ -20,6 +21,7 @@ export function RoomGrid({
     joiningRoomId = null,
     searchText,
     onJoin,
+    loginRequired = false,
 }: RoomGridProps) {
     if (rooms.length === 0) {
         return (
@@ -68,6 +70,7 @@ export function RoomGrid({
                             isJoining={
                                 joiningRoomId === room.roomId
                             }
+                            loginRequired={loginRequired}
                             onJoin={onJoin}
                         />
                     ))}

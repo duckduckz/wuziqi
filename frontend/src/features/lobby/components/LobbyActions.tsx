@@ -6,12 +6,14 @@ interface LobbyActionsProps {
     hasActiveRoom: boolean;
     onCreateRoom: () => void;
     currentRoomCard?: ReactNode;
+    loginRequired?: boolean;
 }
 
 export function LobbyActions({
     hasActiveRoom,
     onCreateRoom,
     currentRoomCard,
+    loginRequired = false,
 }: LobbyActionsProps) {
     const hasCurrentRoom = Boolean(currentRoomCard);
 
@@ -21,12 +23,27 @@ export function LobbyActions({
             className="ink-lobby__action-row"
             data-has-current-room={hasCurrentRoom}
         >
+
             <InkActionBanner
                 kind="create-room"
-                title="Create Room"
-                disabled={hasActiveRoom}
-                onClick={onCreateRoom}
+                title={
+                    loginRequired
+                        ? 'Log In to Create'
+                        : 'Create Room'
+                }
+                to={
+                    loginRequired
+                        ? '/login'
+                        : undefined
+                }
+                disabled={!loginRequired && hasActiveRoom}
+                onClick={
+                    loginRequired
+                        ? undefined
+                        : onCreateRoom
+                }
             />
+
 
             <InkActionBanner
                 kind="play-ai"

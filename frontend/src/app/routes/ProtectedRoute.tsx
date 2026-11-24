@@ -3,18 +3,14 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { SessionStatusScreen } from '@/features/auth/components/SessionStatusScreen';
 
 export function ProtectedRoute() {
-    const { status } = useAuth();
+    const { status, isRegistered } = useAuth();
     const location = useLocation();
 
     if (status === 'checking') {
         return <SessionStatusScreen />;
     }
 
-    if (status === 'unavailable') {
-        return <SessionStatusScreen unavailable />;
-    }
-
-    if (status === 'authenticated') {
+    if (isRegistered) {
         return <Outlet />;
     }
 
@@ -23,7 +19,9 @@ export function ProtectedRoute() {
             to="/login"
             replace
             state={{
-                from: location.pathname + location.search,
+                from:
+                    location.pathname +
+                    location.search,
             }}
         />
     );

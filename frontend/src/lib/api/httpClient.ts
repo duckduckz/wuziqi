@@ -24,6 +24,7 @@ const noRefreshPaths = new Set([
     '/auth/refresh',
     '/auth/forgot-password',
     '/auth/reset-password',
+    '/auth/guest',
 ]);
 
 let refreshPromise: Promise<AuthResponse> | null = null;

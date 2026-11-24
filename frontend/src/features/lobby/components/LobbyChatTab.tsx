@@ -5,32 +5,19 @@ import {
     type SubmitEvent,
 } from 'react';
 
-import {
-    Send,
-    ChevronUp,
-} from 'lucide-react';
-
-import {
-    useInfiniteQuery,
-    useMutation,
-    useQueryClient,
-} from '@tanstack/react-query';
-
+import { Send, ChevronUp } from 'lucide-react';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 
-import {
-    Button,
-    ErrorState,
-} from '@/components/ui';
-
+import { Button, ErrorState } from '@/components/ui';
 import type { LobbyMessage } from '@/types/api';
-
 import { useAuth } from '@/features/auth/hooks/useAuth';
-
 import { queryKeys } from '@/lib/api/queryKeys';
 import { toApiError } from '@/lib/api/apiError';
-
 import { lobbyApi } from '../api/lobbyApi';
+import { authApi } from '@/lib/api/authApi';
+import { useAuthStore } from '@/features/auth/store/authStore';
+
 
 const PAGE_SIZE = 20;
 const MAX_MESSAGE_LENGTH = 1000;
@@ -70,20 +57,52 @@ export function LobbyChatTab() {
                 return undefined;
             }
 
-            // Server returns newest messages first.
             return lastPage[
                 lastPage.length - 1
             ]?.createdAt;
         },
 
         staleTime: 10_000,
+
+        refetchInterval: 4_000,
+
     });
 
+
     const sendMessage = useMutation({
-        mutationFn: (content: string) =>
-            lobbyApi.sendLobbyMessage({
+        mutationFn: async (content: string) => {
+            let sessionUser =
+                useAuthStore.getState().user;
+
+            const isRegistered =
+                sessionUser?.roles.some(
+                    (role) =>
+                        role === 'Player' ||
+                        role === 'Admin'
+                ) === true;
+
+            if (isRegistered) {
+                return lobbyApi.sendLobbyMessage({
+                    content,
+                });
+            }
+
+            if (!sessionUser?.roles.includes('Guest')) {
+                const session =
+                    await authApi.createGuestSession();
+
+                useAuthStore
+                    .getState()
+                    .setAuthenticated(session);
+
+                sessionUser = session.user;
+            }
+
+            // guest can send public lobby chat only.
+            return lobbyApi.sendGuestLobbyMessage({
                 content,
-            }),
+            });
+        },
 
         onSuccess: async () => {
             setDraft('');
@@ -93,6 +112,7 @@ export function LobbyChatTab() {
             });
         },
     });
+
 
 
     const uniqueMessages =
@@ -259,17 +279,30 @@ export function LobbyChatTab() {
                                             justify-between gap-2
                                         "
                                     >
-                                        <Link
-                                            to={`/players/${message.senderUserId}`}
-                                            className="
-                                                text-xs font-semibold
-                                                text-ink-jade
-                                                hover:underline
-                                            "
-                                        >
-                                            {message.senderDisplayName ||
-                                                message.senderUsername}
-                                        </Link>
+
+                                        {message.senderUsername.startsWith('Guest-') ? (
+                                            <span
+                                                className="
+                                                    text-xs font-semibold
+                                                    text-ink-jade
+                                                "
+                                            >
+                                                {message.senderUsername}
+                                            </span>
+                                        ) : (
+                                            <Link
+                                                to={`/players/${message.senderUserId}`}
+                                                className="
+                                                    text-xs font-semibold
+                                                    text-ink-jade
+                                                    hover:underline
+                                                "
+                                            >
+                                                {message.senderDisplayName ||
+                                                    message.senderUsername}
+                                            </Link>
+                                        )}
+
 
                                         <time
                                             dateTime={message.createdAt}

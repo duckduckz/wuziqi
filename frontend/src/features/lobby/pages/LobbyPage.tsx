@@ -30,6 +30,7 @@ import { RoomGrid } from '../components/RoomGrid';
 import { CreateRoomDialog } from '../components/CreateRoomDialog';
 import { JoinRoomDialog } from '../components/JoinRoomDialog';
 import { PlayersPanel } from '../components/PlayersPanel';
+import { Link } from 'react-router';
 
 import '../styles/ink-lobby.css';
 
@@ -37,7 +38,9 @@ const PAGE_SIZE = 12;
 
 export function LobbyPage() {
     const queryClient = useQueryClient();
-    const { user } = useAuth();
+    
+    const { user, isRegistered } = useAuth();
+
 
     const [page, setPage] = useState(1);
 
@@ -72,10 +75,6 @@ export function LobbyPage() {
         currentRoom.profileQuery.isSuccess &&
         !hasActiveRoom;
 
-    /*
-     * Existing leave-room behavior.
-     * Keep query invalidation after a successful leave.
-     */
     const leaveRoom = useMutation({
         mutationFn: (roomId: string) =>
             lobbyApi.leaveRoom(roomId),
@@ -97,10 +96,7 @@ export function LobbyPage() {
         },
     });
 
-    /*
-     * Existing client-side search:
-     * filter only the current loaded page.
-     */
+
     const visibleRooms = useMemo(() => {
         const term = searchText.trim().toLowerCase();
 
@@ -121,9 +117,7 @@ export function LobbyPage() {
         );
     }, [roomsQuery.data, searchText]);
 
-    /*
-     * Existing server-side pagination.
-     */
+
     const totalPages = Math.max(
         1,
         roomsQuery.data?.totalPages ?? 1
@@ -182,13 +176,39 @@ export function LobbyPage() {
 
             </header>
 
-            {/* ======================================
-                Artistic Action Banners
-                and Current Room
-               ====================================== */}
+
+            {!isRegistered && (
+                <div
+                    className="
+                        flex flex-wrap items-center
+                        gap-2 text-sm text-[#62594d]
+                    "
+                >
+                    <span>
+                        You're exploring as Anonymous.
+                        Lobby chat is available without registration.
+                    </span>
+
+                    <Link
+                        to="/register"
+                        className="
+                            font-semibold text-[#a34038]
+                            underline underline-offset-4
+                        "
+                    >
+                        Create an account
+                    </Link>
+
+                    <span>
+                        to unlock more features.
+                    </span>
+                </div>
+            )}
+
 
             <LobbyActions
                 hasActiveRoom={!canEnterNewRoom}
+                loginRequired={!isRegistered}
                 onCreateRoom={() => {
                     setCreateOpen(true);
                 }}
@@ -360,16 +380,11 @@ export function LobbyPage() {
                                     >
                                         <RoomGrid
                                             rooms={visibleRooms}
-                                            currentRoomId={
-                                                currentRoom.roomId
-                                            }
-                                            hasActiveRoom={
-                                                !canEnterNewRoom
-                                            }
-                                            joiningRoomId={
-                                                selectedRoom?.roomId
-                                            }
+                                            currentRoomId={currentRoom.roomId}
+                                            hasActiveRoom={!canEnterNewRoom}
+                                            joiningRoomId={selectedRoom?.roomId}
                                             searchText={searchText}
+                                            loginRequired={!isRegistered}
                                             onJoin={openJoinDialog}
                                         />
                                     </div>
