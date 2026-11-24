@@ -1,5 +1,9 @@
 import type {
     Guid,
+    Conversation,
+    ConversationListQuery,
+    CreateConversationResponse,
+    PagedResult,
     PrivateMessage,
     MessageHistoryQuery,
     SendMessageRequest,
@@ -9,6 +13,55 @@ import type {
 import { httpClient } from './httpClient';
 
 export const messagesApi = {
+    async createConversation(
+        otherUserId: Guid
+    ): Promise<CreateConversationResponse> {
+        const response =
+            await httpClient.post<CreateConversationResponse>(
+                '/conversations',
+                {
+                    otherUserId,
+                }
+            );
+
+        return response.data;
+    },
+
+    // retrieve paginated conversations.
+
+    async getConversations(
+        query: ConversationListQuery = {},
+        signal?: AbortSignal
+    ): Promise<PagedResult<Conversation>> {
+        const response =
+            await httpClient.get<PagedResult<Conversation>>(
+                '/conversations',
+                {
+                    params: query,
+                    signal,
+                }
+            );
+
+        return response.data;
+    },
+
+    // retrieve one conversation from the list.
+
+    async getConversationDetails(
+        conversationId: Guid,
+        signal?: AbortSignal
+    ): Promise<Conversation> {
+        const response =
+            await httpClient.get<Conversation>(
+                `/conversations/${conversationId}`,
+                { signal }
+            );
+
+        return response.data;
+    },
+
+    // retrieve unread private message count.
+
     async getUnreadCount(
         signal?: AbortSignal
     ): Promise<UnreadCountResponse> {
@@ -20,6 +73,8 @@ export const messagesApi = {
 
         return response.data;
     },
+
+    // retrieve private message history.
 
     async getPrivateMessages(
         conversationId: Guid,
@@ -38,6 +93,7 @@ export const messagesApi = {
         return response.data;
     },
 
+    // send a new private message.
     async sendPrivateMessage(
         conversationId: Guid,
         request: SendMessageRequest
@@ -51,6 +107,7 @@ export const messagesApi = {
         return response.data;
     },
 
+    // mark conversation messages as read.
     async markConversationRead(
         conversationId: Guid
     ): Promise<{ markedRead: number }> {

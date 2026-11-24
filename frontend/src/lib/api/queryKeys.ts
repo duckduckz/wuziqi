@@ -1,4 +1,3 @@
-
 import type {
     Guid,
     LeaderboardQuery,
@@ -97,6 +96,25 @@ export const queryKeys = {
             filters
         ] as const,
         conversations: (pagination: PageQuery = {}) => ['messages', 'conversations', pagination] as const,
+
+
+        conversationDetails: (conversationId: Guid) => [
+            'messages',
+            'conversation-detail',
+            conversationId,
+        ] as const,
+
+        privateHistory: (
+            conversationId: Guid,
+            take: number
+        ) => [
+            'messages',
+            'conversation',
+            conversationId,
+            { take },
+            'infinite',
+        ] as const,
+
 
         conversation: (conversationId: Guid, filters: MessageHistoryQuery = {}) => [
             'messages',
