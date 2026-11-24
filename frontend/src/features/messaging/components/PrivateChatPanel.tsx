@@ -727,9 +727,9 @@ export function PrivateChatPanel({
                 </form>
 
                 <div className="ink-messages__composer-footer">
-                    <span>
+                    {/* <span>
                         Private conversation
-                    </span>
+                    </span> */}
 
                     <span>
                         {draft.length}/

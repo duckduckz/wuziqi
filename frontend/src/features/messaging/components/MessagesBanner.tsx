@@ -29,17 +29,7 @@ export function MessagesBanner() {
                     </span>
                 </div>
 
-                <div className="ink-messages__banner-subtitle">
-                    <Mail
-                        size={17}
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                    />
 
-                    <p>
-                        A quiet place for conversations.
-                    </p>
-                </div>
             </div>
         </header>
     );
