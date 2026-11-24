@@ -51,6 +51,9 @@ public static class RateLimitingExtensions
         var inviteLimit = GetLimit(
             "InvitesPerMinute", 10);
 
+        var guestLimit = GetLimit(
+            "GuestRequestsPerTenMinutes", 3);
+
         services.AddRateLimiter(options =>
         {
             options.GlobalLimiter =
@@ -109,12 +112,15 @@ public static class RateLimitingExtensions
                     TimeSpan.FromMinutes(1)));
 
 
+
+            // Guest session creation.
             options.AddPolicy(
                 RateLimitPolicies.Guest,
                 context => FixedWindow(
                     $"guest-auth:{IpKey(context)}",
-                    3,
+                    guestLimit,
                     TimeSpan.FromMinutes(10)));
+
 
 
             options.RejectionStatusCode =
