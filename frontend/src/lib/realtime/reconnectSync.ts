@@ -366,19 +366,43 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
     );
 
 
+
     cleanups.push(
         onHubEvent('user', 'GameInviteReceived', () => {
-            invalidate(queryKeys.notifications.all);
+            invalidate(
+                queryKeys.notifications.all
+            );
+
+            invalidate(
+                queryKeys.invites.received
+            );
         })
     );
 
+
+
     cleanups.push(
         onHubEvent('user', 'GameInviteAccepted', (event) => {
-            invalidate(queryKeys.rooms.all);
-            invalidate(queryKeys.rooms.detail(event.roomId));
-            invalidate(queryKeys.notifications.all);
+            invalidate(
+                queryKeys.rooms.all
+            );
+
+            invalidate(
+                queryKeys.rooms.detail(
+                    event.roomId
+                )
+            );
+
+            invalidate(
+                queryKeys.notifications.all
+            );
+
+            invalidate(
+                queryKeys.invites.received
+            );
         })
     );
+
 
     cleanups.push(
         onHubEvent('user', 'PresenceChanged', (event) => {
@@ -442,6 +466,12 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
                 queryClient.invalidateQueries({
                     queryKey:
                         queryKeys.notifications.unreadCount,
+                }),
+
+                // Recover pending game invitations.
+                queryClient.invalidateQueries({
+                    queryKey:
+                        queryKeys.invites.received,
                 }),
 
                 // Recover social state.
