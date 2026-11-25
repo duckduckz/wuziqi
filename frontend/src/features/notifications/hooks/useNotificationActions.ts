@@ -29,6 +29,7 @@ import {
 } from '@/lib/api/notificationsApi';
 
 import { queryKeys } from '@/lib/api/queryKeys';
+import { toast } from 'sonner';
 
 export type NotificationAction =
     | {
@@ -210,20 +211,20 @@ export function useNotificationActions() {
                     };
                 }
 
+
                 case 'open': {
-                    if (
-                        input.notification.readAt === null
-                    ) {
-                        await notificationApi.markRead(
-                            input.notification.id
+                    const read =
+                        await markAfterResponse(
+                            input.notification
                         );
-                    }
 
                     return {
                         message: 'Notification opened.',
                         destination: input.destination,
+                        readFailed: !read,
                     };
                 }
+
 
                 case 'friend': {
                     if (input.response === 'accept') {
@@ -296,6 +297,7 @@ export function useNotificationActions() {
 
         retry: false,
 
+
         onSuccess: async (result, input) => {
             if (!sessionStillCurrent()) {
                 return;
@@ -303,13 +305,24 @@ export function useNotificationActions() {
 
             await refreshRelatedData(input);
 
+            if (!sessionStillCurrent()) {
+                return;
+            }
+
             if (
-                sessionStillCurrent() &&
+                result.readFailed &&
                 result.destination
             ) {
+                toast.warning(
+                    'The notification could not be marked as read.'
+                );
+            }
+
+            if (result.destination) {
                 navigate(result.destination);
             }
         },
+
 
         onError: async (_error, input) => {
             if (!sessionStillCurrent()) {
