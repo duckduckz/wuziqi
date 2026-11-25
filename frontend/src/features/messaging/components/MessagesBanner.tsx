@@ -1,5 +1,3 @@
-import { Mail } from 'lucide-react';
-
 export function MessagesBanner() {
     return (
         <header className="ink-messages__banner">

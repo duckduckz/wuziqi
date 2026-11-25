@@ -15,6 +15,7 @@
 @import "../features/play/styles/ink-play.css";
 @import "../features/auth/styles/ink-auth.css";
 @import "../features/messaging/styles/ink-messages.css";
+@import "../features/notifications/styles/ink-notifications.css";
 
 
 /* basic styling */
