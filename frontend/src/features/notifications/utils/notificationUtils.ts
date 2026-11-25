@@ -80,6 +80,32 @@ export function getNotificationDestination(
     }
 }
 
+
+export function getNotificationPreviewDestination(
+    notification: Notification
+): NotificationDestination | null {
+    if (
+        notification.type ===
+        NotificationType.GameInviteReceived
+    ) {
+        if (!notification.relatedEntityId) {
+            return null;
+        }
+
+        return {
+            to:
+                `/invites/${notification.relatedEntityId}`,
+
+            label: 'View Game Invitation',
+        };
+    }
+
+    return getNotificationDestination(
+        notification
+    );
+}
+
+
 export function formatNotificationTime(
     value: string
 ): string {
