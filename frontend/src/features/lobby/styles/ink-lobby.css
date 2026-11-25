@@ -1,0 +1,1496 @@
+.ink-lobby {
+    color: var(--ink-black);
+    font-family: var(--ink-font-body);
+}
+
+.ink-lobby__heading {
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-size: var(--ink-font-size-page);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.ink-lobby__online-badge {
+    border: 1px solid var(--ink-seal-red);
+    border-radius: 5px;
+    background: rgba(250, 247, 243, 0.68);
+    color: var(--ink-seal-red);
+
+    font-family: var(--ink-font-heading);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.ink-lobby__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+}
+
+@media (min-width: 1280px) {
+    .ink-lobby__layout {
+        grid-template-columns:
+            minmax(0, 1fr) minmax(330px, 380px);
+    }
+}
+
+/* Traditional Parchment Panels */
+
+.ink-ui.ink-lobby .ink-lobby__panel {
+    position: relative;
+    isolation: isolate;
+
+    border: 1px solid rgba(137, 121, 105, 0.58);
+    border-radius: 4px;
+
+    background: rgba(250, 247, 243, 0.78);
+    color: var(--ink-black);
+
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+
+.ink-lobby .ink-lobby__panel::before {
+    position: absolute;
+    inset: 5px;
+    z-index: -1;
+
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C),
+        linear-gradient(#A69A8C, #A69A8C);
+
+    background-size:
+        16px 1px,
+        1px 16px,
+        16px 1px,
+        1px 16px,
+        16px 1px,
+        1px 16px,
+        16px 1px,
+        1px 16px;
+
+    background-position:
+        left top,
+        left top,
+        right top,
+        right top,
+        left bottom,
+        left bottom,
+        right bottom,
+        right bottom;
+
+    background-repeat: no-repeat;
+    content: "";
+}
+
+.ink-lobby__title-line {
+    display: inline-block;
+    width: 90px;
+    height: 2px;
+    margin-left: 10px;
+
+    background: linear-gradient(90deg,
+            rgba(37, 42, 43, 0.8),
+            rgba(37, 42, 43, 0));
+
+    vertical-align: middle;
+}
+
+/* Lobby-specific Panel heading */
+
+.ink-lobby .ink-lobby__panel .ink-panel__title {
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-size: clamp(1.4rem, 1.8vw, 1.8rem);
+    font-weight: 600;
+}
+
+/* Keep the decorative corner marks above the background. */
+
+.ink-lobby .ink-lobby__panel::before {
+    z-index: 0;
+}
+
+
+/* Search and Filter Controls */
+
+.ink-lobby .ink-lobby__search,
+.ink-lobby .ink-lobby__select {
+    min-height: 40px;
+
+    border: 1px solid rgba(137, 121, 105, 0.58);
+    border-radius: 7px;
+
+    background: rgba(250, 247, 243, 0.60);
+    color: var(--ink-black);
+
+    box-shadow: none;
+}
+
+.ink-lobby .ink-lobby__search::placeholder {
+    color: var(--ink-muted-color);
+}
+
+.ink-lobby .ink-lobby__search:focus-visible,
+.ink-lobby .ink-lobby__select:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 1px;
+}
+
+.ink-lobby__text-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 4px 0;
+
+    border: 0;
+    background: transparent;
+
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-size: 0.9rem;
+
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.ink-lobby__text-action:hover {
+    color: var(--ink-seal-red);
+}
+
+.ink-lobby__text-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* HTML Room Table */
+
+.ink-lobby__table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ink-lobby__table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+
+    color: var(--ink-black);
+    font-size: 0.875rem;
+}
+
+.ink-lobby__table thead {
+    background: rgba(190, 178, 163, 0.23);
+}
+
+.ink-lobby__table th {
+    padding: 11px 12px;
+
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-weight: 600;
+    text-align: left;
+}
+
+.ink-lobby__table td {
+    padding: 10px 12px;
+
+    border-bottom: 1px solid rgba(145, 130, 114, 0.27);
+
+    vertical-align: middle;
+}
+
+.ink-lobby__table tbody tr {
+    transition:
+        background-color var(--ink-duration-fast) ease;
+}
+
+.ink-lobby__table tbody tr:hover {
+    background: rgba(52, 84, 89, 0.045);
+}
+
+.ink-lobby__room-name {
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-weight: 600;
+}
+
+.ink-lobby__room-host {
+    color: var(--ink-muted-color);
+    font-size: 0.75rem;
+}
+
+.ink-lobby__room-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 32px;
+    gap: 4px;
+    padding: 4px 7px;
+
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+
+    color: var(--ink-jade);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ink-lobby__room-action:hover {
+    background: rgba(52, 84, 89, 0.10);
+}
+
+.ink-lobby__room-action:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 2px;
+}
+
+.ink-lobby__room-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.ink-lobby__room-unavailable {
+    color: var(--ink-muted-color);
+    font-size: 0.75rem;
+}
+
+/* Players, Friends and Chat */
+
+.ink-lobby__side-panel {
+    min-height: 480px;
+}
+
+.ink-lobby .ink-lobby__side-panel .ink-tablist {
+    gap: 6px;
+    border-bottom: 1px solid var(--ink-divider);
+}
+
+.ink-lobby .ink-lobby__side-panel .ink-tab {
+    padding-inline: 5px;
+
+    font-family: var(--ink-font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ink-lobby__player-row {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+    min-height: 58px;
+    padding: 9px 0;
+
+    border-bottom: 1px solid var(--ink-divider);
+}
+
+.ink-lobby__player-row:last-child {
+    border-bottom: none;
+}
+
+.ink-lobby__player-name {
+    color: var(--ink-black);
+    font-family: var(--ink-font-heading);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.ink-lobby__player-name:hover {
+    color: var(--ink-seal-red);
+}
+
+.ink-lobby__player-presence {
+    color: var(--ink-muted-color);
+    font-size: 0.75rem;
+}
+
+.ink-lobby__player-action {
+    flex-shrink: 0;
+
+    border: 0;
+    background: transparent;
+    color: var(--ink-seal-red);
+
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ink-lobby__player-action:hover {
+    color: #802F2A;
+}
+
+.ink-lobby__player-action:disabled {
+    opacity: 0.5;
+}
+
+.ink-lobby__chat-list {
+    height: 340px;
+        overflow-y: auto;
+        padding: 12px;
+}
+
+.ink-lobby__chat-message {
+    max-width: 92%;
+    padding: 9px 11px;
+    border: 1px solid var(--ink-divider);
+    border-radius: 6px;
+
+    background: rgba(250, 247, 243, 0.66);
+}
+
+.ink-lobby__chat-message--own {
+    border-color: rgba(52, 84, 89, 0.30);
+    background: rgba(220, 231, 219, 0.65);
+}
+
+.ink-lobby__chat-input {
+    min-height: 44px;
+
+    border: 1px solid var(--ink-input-border);
+    border-radius: 6px;
+
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--ink-black);
+}
+
+.ink-lobby__chat-input::placeholder {
+    color: var(--ink-muted-color);
+}
+
+.ink-lobby__chat-input:focus {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 1px;
+}
+
+/* Lobby Dialog Form Elements */
+
+.ink-lobby .ink-dialog input:not([type="checkbox"]),
+.ink-lobby .ink-dialog select {
+    color-scheme: light;
+}
+
+.ink-lobby__form-field {
+    width: 100%;
+    min-height: 44px;
+
+    border: 1px solid var(--ink-input-border);
+    border-radius: 6px;
+
+    background: var(--ink-input-bg);
+    color: var(--ink-black);
+
+    padding: 9px 12px;
+}
+
+.ink-lobby__form-field:focus {
+    border-color: var(--ink-jade);
+    outline: 2px solid rgba(52, 84, 89, 0.3);
+    outline-offset: 1px;
+}
+
+.ink-lobby__form-label {
+    color: var(--ink-black);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+
+/* Give the Game Rooms and Players panels enough spacing. */
+
+.ink-ui.ink-lobby .ink-lobby__panel {
+    padding: clamp(20px, 2vw, 28px);
+}
+
+/* Improve keyboard navigation for scrollable tables. */
+
+.ink-lobby__table-scroll:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 3px;
+}
+
+/* Keep the tab labels readable at medium widths. */
+
+@media (min-width: 768px) and (max-width: 1279px) {
+    .ink-lobby__side-panel {
+        min-height: 360px;
+    }
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+    .ink-lobby__side-panel {
+        min-height: 360px;
+    }
+}
+
+/* 1. Responsive two / three column layout */
+
+.ink-lobby__action-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+
+    gap: 16px;
+    width: 100%;
+}
+
+.ink-lobby__action-row>* {
+    min-width: 0;
+}
+
+
+/*
+ * Tablet:
+ * Two normal banners on the first row.
+ * Current Room takes the next full row.
+ */
+
+@media (min-width: 640px) {
+    .ink-lobby__action-row {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .ink-lobby__action-row[data-has-current-room="true"]>.ink-action-banner--current {
+        grid-column: 1 / -1;
+    }
+}
+
+
+/*
+ * Desktop:
+ * Three banners in one row when Current Room exists.
+ * Otherwise keep two equal columns.
+ */
+
+@media (min-width: 1280px) {
+    .ink-lobby__action-row[data-has-current-room="true"] {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .ink-lobby__action-row[data-has-current-room="true"]>.ink-action-banner--current {
+        grid-column: auto;
+    }
+}
+
+
+/* 2. Shared banner dimensions */
+
+.ink-ui.ink-lobby .ink-lobby__action-row>.ink-action-banner {
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-width: 0;
+
+    height: 164px;
+    min-height: 164px;
+
+    padding: 0;
+    margin: 0;
+
+    overflow: hidden;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    box-shadow: none;
+
+    text-decoration: none;
+
+    transition:
+        transform 180ms ease,
+        filter 180ms ease;
+}
+
+
+/* 3. Shared artwork positioning */
+
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner__art {
+    position: absolute;
+    inset: 0;
+
+    z-index: 0;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: fill;
+    transform: scaleY(1.16);
+    transform-origin: center;
+
+    pointer-events: none;
+    user-select: none;
+}
+
+
+/* 4. Shared heading position */
+
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner__content {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-height: 164px;
+
+    padding:
+        18px 20px 18px 29%;
+}
+
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner__title {
+    font-family: var(--ink-font-heading);
+
+    font-size: clamp(1.5rem, 2.1vw, 2.05rem);
+    font-weight: 600;
+    line-height: 1.15;
+
+    letter-spacing: -0.015em;
+}
+
+
+/* ==================================================
+   5. Create Room — Muted Jade Ink
+
+   Original artwork is preserved.
+   Reduce its saturation instead of changing the
+   whole component opacity.
+   ================================================== */
+
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner[data-kind="create-room"] {
+    color: #F4F2ED;
+}
+
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner[data-kind="create-room"] .ink-action-banner__art {
+    filter:
+        saturate(0.42) contrast(0.88) brightness(1.08);
+
+    opacity: 0.94;
+}
+
+
+/* ==================================================
+   6. Play vs AI — Pale Neutral Paper
+
+   Remove excessive yellow and pink saturation.
+   Keep the fan and mountain artwork.
+   ================================================== */
+
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner[data-kind="play-ai"] {
+    color: #292D2C;
+}
+
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner[data-kind="play-ai"] .ink-action-banner__art {
+    filter:
+        saturate(0.38) contrast(0.89) brightness(1.025);
+
+    opacity: 0.90;
+}
+
+
+
+
+/* 8. Current Room actions */
+
+.ink-action-banner__current-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 5px 10px;
+
+    max-width: 100%;
+}
+
+.ink-action-banner__return,
+.ink-action-banner__leave {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 32px;
+
+    gap: 5px;
+    padding: 4px 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+
+    font-family: var(--ink-font-body);
+    font-size: 0.77rem;
+    font-weight: 600;
+    line-height: 1.2;
+
+    text-decoration: underline;
+    text-underline-offset: 4px;
+
+    white-space: nowrap;
+
+    transition:
+        color 180ms ease,
+        opacity 180ms ease;
+}
+
+.ink-action-banner__return {
+    color: #345459;
+}
+
+.ink-action-banner__return:hover {
+    color: #1D363A;
+}
+
+.ink-action-banner__leave {
+    color: #9C5149;
+}
+
+.ink-action-banner__leave:hover {
+    color: #7D322E;
+}
+
+.ink-action-banner__leave:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* ==================================================
+   9. Hover, Focus and Disabled States
+   ================================================== */
+
+.ink-ui.ink-lobby .ink-lobby__action-row>a.ink-action-banner:hover,
+.ink-ui.ink-lobby .ink-lobby__action-row>button.ink-action-banner:not(:disabled):hover {
+    transform: translateY(-1px);
+    filter: none;
+}
+
+.ink-ui.ink-lobby .ink-lobby__action-row>button.ink-action-banner:disabled {
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.ink-ui.ink-lobby .ink-lobby__action-row>button.ink-action-banner:disabled .ink-action-banner__title {
+    opacity: 0.78;
+}
+
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner:focus-visible,
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner__return:focus-visible,
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner__leave:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 2px;
+}
+
+
+/* ==================================================
+   10. Responsive Typography and Layout
+   ================================================== */
+
+/*
+ * When three columns are visible, reduce title size
+ * slightly to avoid overflow.
+ */
+
+@media (min-width: 1280px) {
+    .ink-ui.ink-lobby .ink-lobby__action-row[data-has-current-room="true"] .ink-action-banner__title {
+        font-size: clamp(1.35rem, 1.6vw, 1.85rem);
+    }
+
+    .ink-lobby__action-row[data-has-current-room="true"] .ink-action-banner__current-title {
+        font-size: clamp(1.3rem, 1.55vw, 1.75rem);
+    }
+}
+
+
+/* Mobile: one banner per row */
+
+@media (max-width: 639px) {
+    .ink-ui.ink-lobby .ink-lobby__action-row>.ink-action-banner {
+        height: 132px;
+        min-height: 132px;
+    }
+
+    .ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner__content {
+        min-height: 132px;
+
+        padding-left: 29%;
+        padding-right: 14px;
+    }
+
+    .ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner__title {
+        font-size: clamp(1.3rem, 5vw, 1.65rem);
+    }
+
+    .ink-action-banner__current-content {
+        padding-left: 27%;
+        padding-right: 12px;
+    }
+
+    /* .ink-action-banner__current-title {
+        font-size: 1.45rem;
+    } */
+}
+
+
+/* Very narrow screens */
+
+@media (max-width: 380px) {
+    .ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner__content {
+        padding-left: 27%;
+    }
+
+    .ink-action-banner__current-content {
+        padding-left: 24%;
+    }
+
+    /* .ink-action-banner__current-title {
+        font-size: 1.3rem;
+    } */
+
+    .ink-action-banner__current-actions {
+        gap: 3px 8px;
+    }
+}
+
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .ink-ui.ink-lobby .ink-lobby__action-row>.ink-action-banner {
+        transition: none;
+    }
+}
+
+
+/* 1. Current Room banner container */
+
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner--current {
+    position: relative;
+    isolation: isolate;
+
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    height: 164px;
+    min-height: 164px;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    box-shadow: none;
+
+    color: #344542;
+}
+
+
+/* 2. Keep the existing artwork */
+
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner--current .ink-action-banner__current-art {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: fill;
+
+    transform: scaleY(1.04);
+    transform-origin: center;
+
+    filter:
+        saturate(0.72) contrast(0.94) brightness(1.015);
+
+    opacity: 0.98;
+
+    pointer-events: none;
+    user-select: none;
+}
+
+
+/* 3. Center all dynamic information below the image title */
+
+.ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner--current .ink-action-banner__current-content {
+    position: absolute;
+    z-index: 1;
+
+    top: 38%;
+    bottom: 20%;
+
+    left: 33%;
+    right: 19%;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    width: auto;
+    min-width: 0;
+
+    gap: 3px;
+
+    margin: 0;
+    padding: 0;
+
+    transform: none;
+
+    text-align: center;
+}
+
+
+/* 4. Room name */
+
+.ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__current-name {
+    display: block;
+
+    flex: 0 1 auto;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+
+    color: #3D514B;
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* 5. Return and Leave action row */
+
+.ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__current-actions {
+    display: flex;
+    flex-direction: row;
+
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    gap: 10px;
+
+    margin: 0;
+    padding: 0;
+}
+
+
+/* 6. Shared action styling */
+
+.ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__return,
+.ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__leave {
+    display: inline-flex;
+
+    flex: 0 0 auto;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 24px;
+
+    gap: 4px;
+
+    margin: 0;
+    padding: 2px 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+
+    font-family: var(--ink-font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition:
+        color 180ms ease,
+        opacity 180ms ease;
+}
+
+
+/* 7. Return link */
+
+.ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__return {
+    color: #345459;
+}
+
+.ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__return:hover {
+    color: #213C40;
+
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+
+/* 8. Leave button */
+
+.ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__leave {
+    color: #A34038;
+}
+
+.ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__leave:hover {
+    color: #7E312C;
+
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__leave:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* 9. Small separator */
+
+.ink-action-banner__action-divider {
+    display: block;
+    flex: 0 0 auto;
+
+    width: 1px;
+    height: 12px;
+
+    background: rgba(99, 109, 103, 0.35);
+}
+
+
+/* 10. Accessible keyboard focus */
+
+.ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__return:focus-visible,
+.ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__leave:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 2px;
+}
+
+
+/* 11. Desktop — slightly narrower banners */
+
+@media (min-width: 1280px) and (max-width: 1500px) {
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__current-content {
+        left: 34%;
+        right: 5%;
+    }
+
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__return,
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__leave {
+        font-size: 0.7rem;
+    }
+}
+
+
+/* 12. Mobile */
+
+@media (max-width: 639px) {
+    .ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner--current {
+        height: 132px;
+        min-height: 132px;
+    }
+
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__current-content {
+        top: 38%;
+        bottom: 14%;
+
+        left: 35%;
+        right: 6%;
+
+        gap: 2px;
+    }
+
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__current-name {
+        font-size: 0.85rem;
+    }
+
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__current-actions {
+        gap: 6px;
+    }
+
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__return,
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__leave {
+        font-size: 0.68rem;
+    }
+}
+
+
+/* 13. Very narrow mobile */
+
+@media (max-width: 380px) {
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__current-content {
+        left: 32%;
+        right: 4%;
+    }
+
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__current-actions {
+        gap: 5px;
+    }
+
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__return,
+    .ink-ui.ink-lobby .ink-action-banner--current .ink-action-banner__leave {
+        font-size: 0.63rem;
+    }
+}
+
+/* ==================================================
+   Phase 5 — Frameless Ink Lobby Sections
+
+   Game Rooms and Players use an editorial,
+   borderless parchment layout.
+   ================================================== */
+
+
+/* 1. Shared editorial section */
+
+.ink-ui.ink-lobby .ink-lobby__editorial-section {
+    position: relative;
+
+    min-width: 0;
+    min-height: 0;
+
+    margin: 0;
+    padding: 10px 14px 18px;
+
+    border: none;
+    border-radius: 0;
+
+    box-shadow: none;
+
+    color: var(--ink-black);
+}
+
+
+/* 2. Light paper wash, without a card border */
+
+.ink-ui.ink-lobby .ink-lobby__room-section {
+    background: linear-gradient(180deg,
+            rgba(250, 247, 243, 0.46) 0%,
+            rgba(250, 247, 243, 0.22) 100%);
+}
+
+
+/* 3. Game Rooms heading */
+
+.ink-lobby__section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.ink-lobby__section-title {
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+    margin: 0;
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-heading);
+    font-size: clamp(1.45rem, 2vw, 1.85rem);
+    font-weight: 600;
+    line-height: 1.2;
+
+    white-space: nowrap;
+}
+
+
+/* Short ink-brush line beside the heading */
+
+.ink-lobby__section-title::after {
+    display: block;
+
+    width: 105px;
+    height: 3px;
+
+    background: linear-gradient(90deg,
+            rgba(55, 62, 59, 0.78),
+            rgba(55, 62, 59, 0.05));
+
+    clip-path: polygon(0 38%,
+            18% 5%,
+            55% 15%,
+            83% 40%,
+            100% 80%,
+            60% 100%,
+            15% 75%);
+
+    content: "";
+}
+
+
+/* 4. Remove the solid table header block */
+
+.ink-lobby__room-section .ink-lobby__table thead {
+    background: transparent;
+
+    border-top: 1px solid rgba(125, 113, 99, 0.40);
+
+    border-bottom: 1px solid rgba(125, 113, 99, 0.40);
+}
+
+.ink-lobby__room-section .ink-lobby__table th {
+    padding-top: 12px;
+    padding-bottom: 12px;
+
+    color: #6F6A64;
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+
+/* 5. Room rows: only fine ink dividers */
+
+.ink-lobby__room-section .ink-lobby__table td {
+    padding-top: 14px;
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid rgba(145, 130, 114, 0.27);
+}
+
+.ink-lobby__room-section .ink-lobby__table tbody tr:hover {
+    background: rgba(52, 84, 89, 0.045);
+}
+
+
+/* 6. Footer with a soft divider */
+
+.ink-lobby__room-section .ink-lobby__table-scroll+div {
+    border-color: rgba(145, 130, 114, 0.25);
+}
+
+
+/* 7. Players section without a card background */
+
+.ink-ui.ink-lobby .ink-lobby__players-section {
+    padding-top: 11px;
+
+    padding-right: 4px;
+    padding-bottom: 16px;
+    padding-left: 15px;
+
+    background: linear-gradient(180deg,
+            rgba(250, 247, 243, 0.42),
+            rgba(250, 247, 243, 0.12));
+}
+
+
+/* 8. Tab labels */
+
+.ink-ui.ink-lobby .ink-lobby__players-section .ink-tablist {
+    gap: 12px;
+
+    border-bottom: 1px solid rgba(145, 130, 114, 0.32);
+}
+
+.ink-ui.ink-lobby .ink-lobby__players-section .ink-tab {
+    padding: 10px 4px;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+
+    font-family: var(--ink-font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+
+/* 9. Players and friends as a clean list */
+
+.ink-lobby__players-section .ink-lobby__player-row {
+    min-height: 52px;
+
+    padding: 10px 0;
+
+    border-bottom: 1px solid rgba(145, 130, 114, 0.27);
+}
+
+.ink-lobby__players-section .ink-lobby__player-row:last-child {
+    border-bottom: none;
+}
+
+.ink-lobby__players-section .ink-lobby__player-row:hover {
+    background: rgba(52, 84, 89, 0.035);
+}
+
+
+/* 10. Empty state: remove oversized circular icon */
+
+.ink-lobby__players-section .ink-empty-state {
+    min-height: 0;
+
+    align-items: flex-start;
+
+    padding: 28px 4px;
+
+    text-align: left;
+}
+
+.ink-lobby__players-section .ink-empty-state> :first-child {
+    display: none;
+}
+
+.ink-lobby__players-section .ink-empty-state h3 {
+    color: #4F5C55;
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.ink-lobby__players-section .ink-empty-state p {
+    margin-top: 5px;
+
+    color: var(--ink-muted-color);
+    font-size: 0.8rem;
+}
+
+
+/* 11. Empty room list also stays compact */
+
+.ink-lobby__room-section .ink-empty-state {
+    min-height: 0;
+
+    align-items: flex-start;
+
+    padding: 24px 4px;
+
+    text-align: left;
+}
+
+.ink-lobby__room-section .ink-empty-state> :first-child {
+    display: none;
+}
+
+
+/* 12. Chat: only a softly divided message area */
+
+.ink-lobby__players-section .ink-lobby__chat-list {
+    border: 0;
+
+    border-top: 1px solid var(--ink-divider);
+    border-bottom: 1px solid var(--ink-divider);
+
+    border-radius: 0;
+
+    background: rgba(250, 247, 243, 0.22);
+}
+
+
+/* 13. Responsive layout */
+
+@media (max-width: 1279px) {
+    .ink-ui.ink-lobby .ink-lobby__players-section {
+        padding: 16px 14px;
+
+        border-top: 1px solid rgba(145, 130, 114, 0.28);
+    }
+}
+
+@media (max-width: 640px) {
+    .ink-ui.ink-lobby .ink-lobby__editorial-section {
+        padding: 10px 2px 16px;
+    }
+
+    .ink-lobby__section-title::after {
+        width: 48px;
+    }
+
+    .ink-lobby__section-heading {
+        gap: 10px;
+    }
+}
+
+/* ==========================================
+   Lobby — Online Player Social Actions
+   ========================================== */
+
+.ink-lobby__player-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-shrink: 0;
+    gap: 10px;
+}
+
+.ink-lobby__player-actions .ink-lobby__player-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px;
+    padding: 4px 0;
+
+    white-space: nowrap;
+
+    font-family: var(--ink-font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition: color 150ms ease;
+}
+
+.ink-lobby__player-actions .ink-lobby__player-action:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Message action uses the existing jade colour. */
+
+.ink-lobby__player-action--message {
+    color: var(--ink-jade);
+}
+
+.ink-lobby__player-action--message:hover {
+    color: #203f43;
+}
+
+.ink-lobby__player-action:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 3px;
+
+    border-radius: 3px;
+}
+
+.ink-lobby__player-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Guest label */
+
+.ink-lobby__guest-label {
+    flex-shrink: 0;
+
+    padding: 3px 8px;
+
+    border: 1px solid rgba(151, 131, 108, 0.25);
+    border-radius: 4px;
+
+    background: rgba(225, 216, 202, 0.4);
+
+    color: #857463;
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+/* private Message Dialog */
+
+.ink-lobby__private-chat {
+    height: clamp(200px, 42vh, 360px);
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    padding: 14px;
+
+    border: 1px solid var(--ink-divider);
+    border-radius: 6px;
+
+    background: rgba(250, 247, 243, 0.48);
+
+    scrollbar-width: thin;
+}
+
+.ink-lobby__private-chat .ink-lobby__chat-message {
+    max-width: 88%;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive player actions */
+
+@media (max-width: 480px) {
+    .ink-lobby__player-actions {
+        gap: 12px;
+    }
+
+    .ink-lobby__player-actions .ink-lobby__player-action span {
+        display: none;
+    }
+
+    .ink-lobby__player-actions .ink-lobby__player-action svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .ink-lobby__player-actions .ink-lobby__player-action {
+        min-width: 30px;
+        min-height: 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ink-lobby__player-action {
+        transition: none;
+    }
+}

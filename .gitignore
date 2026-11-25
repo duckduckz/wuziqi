@@ -31,3 +31,4 @@ InitialCreate.sql
 Thumbs.db
 
 *.sql
+tests/test_file_command.md

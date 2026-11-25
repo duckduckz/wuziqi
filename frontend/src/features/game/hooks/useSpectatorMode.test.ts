@@ -44,6 +44,7 @@ const room: RoomDetails = {
     finishedAt: null,
     closedAt: null,
     spectatorCount: 0,
+    isQuickMatch: false,
 };
 
 describe('getSpectatorMode', () => {

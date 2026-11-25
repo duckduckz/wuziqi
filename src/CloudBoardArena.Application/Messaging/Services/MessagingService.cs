@@ -47,7 +47,6 @@ public sealed class MessagingService : IMessagingService
             int take,
             CancellationToken ct = default)
     {
-        GetCurrentUserId();
         ValidateTake(take);
 
         return _messages.GetLobbyMessagesAsync(
@@ -324,6 +323,21 @@ public sealed class MessagingService : IMessagingService
                 "User was not found.");
         }
 
+
+        var otherUserRoles =
+            await _identity.GetRolesAsync(
+                otherUserId,
+                ct);
+
+        if (!otherUserRoles.Contains(AppRoles.Player) &&
+            !otherUserRoles.Contains(AppRoles.Admin))
+        {
+            throw AppException.Forbidden(
+                ErrorCodes.Forbidden,
+                "Guest players cannot receive private messages.");
+        }
+
+
         return await _unitOfWork.ExecuteInTransactionAsync(
             async token =>
             {
@@ -384,6 +398,49 @@ public sealed class MessagingService : IMessagingService
     }
 
 
+    public async Task<ConversationReadModel>
+        GetConversationDetailsAsync(
+            Guid conversationId,
+            CancellationToken ct = default)
+    {
+        var userId = GetCurrentUserId();
+
+        // Reuse the existing membership validation.
+        var conversation =
+            await GetRequiredConversationAsync(
+                conversationId,
+                ct);
+
+        var details =
+            await _messages.GetConversationDetailsAsync(
+                userId,
+                conversationId,
+                ct);
+
+        if (details is null)
+        {
+            throw AppException.NotFound(
+                ErrorCodes.ConversationNotFound,
+                "Conversation was not found.");
+        }
+
+        var otherUserId =
+            conversation.GetOtherUserId(userId);
+
+        var isBlocked =
+            await _social.IsBlockedAsync(
+                userId,
+                otherUserId,
+                ct);
+
+        return details with
+        {
+            IsBlocked = isBlocked
+        };
+    }
+
+
+
     public Task<int> GetUnreadCountAsync(
         CancellationToken ct = default)
     {
@@ -431,6 +488,21 @@ public sealed class MessagingService : IMessagingService
 
         var otherUserId =
             initialConversation.GetOtherUserId(senderId);
+
+
+        var otherUserRoles =
+            await _identity.GetRolesAsync(
+                otherUserId,
+                ct);
+
+        if (!otherUserRoles.Contains(AppRoles.Player) &&
+            !otherUserRoles.Contains(AppRoles.Admin))
+        {
+            throw AppException.Forbidden(
+                ErrorCodes.Forbidden,
+                "Guest players cannot receive private messages.");
+        }
+
 
         var message = await _unitOfWork.ExecuteInTransactionAsync(
             async token =>
@@ -643,6 +715,7 @@ public sealed class MessagingService : IMessagingService
         }
     }
 
+
     private async Task<(string UserName, string DisplayName)>
         GetSenderAsync(Guid userId, CancellationToken ct)
     {
@@ -654,10 +727,16 @@ public sealed class MessagingService : IMessagingService
         var profile = await _players.GetProfileAsync(
             userId, ct);
 
+        var displayName =
+            string.IsNullOrWhiteSpace(profile?.DisplayName)
+                ? user.UserName
+                : profile.DisplayName;
+
         return (
             user.UserName,
-            profile?.DisplayName ?? user.UserName);
+            displayName);
     }
+
 
     private static string NormalizeContent(
         string content, int maxLength)

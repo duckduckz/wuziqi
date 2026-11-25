@@ -5,32 +5,21 @@ import {
     type SubmitEvent,
 } from 'react';
 
-import {
-    Send,
-    ChevronUp,
-} from 'lucide-react';
-
-import {
-    useInfiniteQuery,
-    useMutation,
-    useQueryClient,
-} from '@tanstack/react-query';
-
+import { Send, ChevronUp } from 'lucide-react';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 
-import {
-    Button,
-    ErrorState,
-} from '@/components/ui';
-
+import { Button, ErrorState } from '@/components/ui';
 import type { LobbyMessage } from '@/types/api';
-
 import { useAuth } from '@/features/auth/hooks/useAuth';
-
 import { queryKeys } from '@/lib/api/queryKeys';
 import { toApiError } from '@/lib/api/apiError';
-
 import { lobbyApi } from '../api/lobbyApi';
+import { useAuthStore } from '@/features/auth/store/authStore';
+
+import { ensureGuestSession } from '@/features/auth/lib/ensureGuestSession';
+
+
 
 const PAGE_SIZE = 20;
 const MAX_MESSAGE_LENGTH = 1000;
@@ -41,15 +30,20 @@ export function LobbyChatTab() {
 
     const [draft, setDraft] = useState('');
 
-    const scrollContainer = useRef<HTMLDivElement>(null);
-    const lastNewestMessageId = useRef<string | null>(null);
+    const scrollContainer =
+        useRef<HTMLDivElement>(null);
+
+    const lastNewestMessageId =
+        useRef<string | null>(null);
+
 
     const messagesQuery = useInfiniteQuery({
         queryKey: queryKeys.messages.lobby({
             take: PAGE_SIZE,
         }),
 
-        initialPageParam: undefined as string | undefined,
+        initialPageParam:
+            undefined as string | undefined,
 
         queryFn: ({ pageParam, signal }) =>
             lobbyApi.getLobbyMessages(
@@ -65,18 +59,48 @@ export function LobbyChatTab() {
                 return undefined;
             }
 
-            // Server returns newest messages first.
-            return lastPage[lastPage.length - 1]?.createdAt;
+            return lastPage[
+                lastPage.length - 1
+            ]?.createdAt;
         },
 
         staleTime: 10_000,
+
+        refetchInterval: 4_000,
+
     });
 
+
+
     const sendMessage = useMutation({
-        mutationFn: (content: string) =>
-            lobbyApi.sendLobbyMessage({
-                content,
-            }),
+        mutationFn: async (content: string) => {
+
+            await ensureGuestSession();
+
+            const sessionUser = useAuthStore
+                .getState()
+                .user;
+
+            const isRegistered =
+                sessionUser?.roles.includes('Player') ||
+                sessionUser?.roles.includes('Admin');
+
+            if (isRegistered) {
+                return lobbyApi.sendLobbyMessage({
+                    content,
+                });
+            }
+
+            if (sessionUser?.roles.includes('Guest')) {
+                return lobbyApi.sendGuestLobbyMessage({
+                    content,
+                });
+            }
+
+            throw new Error(
+                'Unable to establish a guest session.'
+            );
+        },
 
         onSuccess: async () => {
             setDraft('');
@@ -87,32 +111,37 @@ export function LobbyChatTab() {
         },
     });
 
-    // Merge history pages by message ID to prevent duplicate
-    // rendering when pages overlap after a refetch.
-    const uniqueMessages = new Map<string, LobbyMessage>();
+
+
+
+    const uniqueMessages =
+        new Map<string, LobbyMessage>();
 
     for (const page of messagesQuery.data?.pages ?? []) {
         for (const message of page) {
-            uniqueMessages.set(message.id, message);
+            uniqueMessages.set(
+                message.id,
+                message
+            );
         }
     }
 
-    const messages = [...uniqueMessages.values()].sort(
-        (first, second) => {
-            const dateDifference =
-                Date.parse(first.createdAt) -
-                Date.parse(second.createdAt);
+    const messages = [
+        ...uniqueMessages.values(),
+    ].sort((first, second) => {
+        const dateDifference =
+            Date.parse(first.createdAt) -
+            Date.parse(second.createdAt);
 
-            return (
-                dateDifference ||
-                first.id.localeCompare(second.id)
-            );
-        }
-    );
+        return (
+            dateDifference ||
+            first.id.localeCompare(second.id)
+        );
+    });
 
-    // Scroll to the latest message when it first loads,
-    // or when a new message arrives and the user is
-    // already close to the bottom.
+    
+    // Preserve the original automatic scrolling.
+   
     const newestMessageId =
         messages[messages.length - 1]?.id ?? null;
 
@@ -131,14 +160,21 @@ export function LobbyChatTab() {
             container.scrollTop -
             container.clientHeight;
 
-        if (isInitialLoad || distanceFromBottom < 120) {
-            container.scrollTop = container.scrollHeight;
+        if (
+            isInitialLoad ||
+            distanceFromBottom < 120
+        ) {
+            container.scrollTop =
+                container.scrollHeight;
         }
 
-        lastNewestMessageId.current = newestMessageId;
+        lastNewestMessageId.current =
+            newestMessageId;
     }, [newestMessageId]);
 
-    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    function handleSubmit(
+        event: SubmitEvent<HTMLFormElement>
+    ): void {
         event.preventDefault();
 
         const content = draft.trim();
@@ -156,19 +192,11 @@ export function LobbyChatTab() {
 
     return (
         <div className="flex flex-col gap-3">
-            <div
-                className="
-                    flex items-center justify-between
-                    gap-2 text-xs text-slate-400
-                "
-            >
-                <span>Global Lobby Chat</span>
-                <span>Max 1000 characters</span>
-            </div>
-
             {messagesQuery.isError && (
                 <ErrorState
-                    message={toApiError(messagesQuery.error).message}
+                    message={toApiError(
+                        messagesQuery.error
+                    ).message}
                     onRetry={() => {
                         void messagesQuery.refetch();
                     }}
@@ -179,12 +207,17 @@ export function LobbyChatTab() {
                 <Button
                     variant="outline"
                     size="sm"
-                    disabled={messagesQuery.isFetchingNextPage}
+                    disabled={
+                        messagesQuery.isFetchingNextPage
+                    }
                     onClick={() => {
                         void messagesQuery.fetchNextPage();
                     }}
                 >
-                    <ChevronUp size={16} />
+                    <ChevronUp
+                        size={16}
+                        aria-hidden="true"
+                    />
 
                     {messagesQuery.isFetchingNextPage
                         ? 'Loading...'
@@ -192,32 +225,57 @@ export function LobbyChatTab() {
                 </Button>
             )}
 
+            {/* Chat History */}
             <div
                 ref={scrollContainer}
                 aria-label="Lobby chat messages"
                 className="
-                    h-[360px] space-y-3 overflow-y-auto
-                    rounded-xl border border-white/10
-                    bg-[#07162e]/65 p-3
+                    ink-lobby__chat-list
+                    space-y-3
                 "
             >
-                {messagesQuery.isPending ? (
+                {messagesQuery.isError ? (
+                    <p
+                        role="alert"
+                        className="py-4 text-sm text-ink-red"
+                    >
+                        Unable to load lobby messages.
+                        Please try Refresh.
+                    </p>
+                ) : messagesQuery.isPending ? (
                     <p
                         role="status"
-                        className="text-sm text-slate-400"
+                        className="text-sm text-ink-panel-muted"
                     >
                         Loading messages...
                     </p>
                 ) : messages.length === 0 ? (
-                    <p className="py-10 text-center text-sm text-slate-400">
-                        No messages yet. Start the conversation!
+                    <p
+                        className="
+                            py-16 text-center
+                            text-sm italic text-ink-panel-muted
+                        "
+                    >
+                        No messages yet.
                     </p>
                 ) : (
+
                     messages.map((message) => {
                         const isOwn =
                             message.senderUserId === user?.id;
 
+                        const isGuestSender =
+                            message.senderUsername?.startsWith(
+                                'Guest-'
+                            ) ?? false;
+
+                        const senderName =
+                            message.senderDisplayName?.trim() ||
+                            message.senderUsername?.trim() ||
+                            'Anonymous';
+
                         return (
+
                             <div
                                 key={message.id}
                                 className={
@@ -227,15 +285,11 @@ export function LobbyChatTab() {
                                 }
                             >
                                 <div
-                                    className={`
-                                        max-w-[90%] rounded-xl
-                                        border px-3 py-2
-                                        ${
-                                            isOwn
-                                                ? 'border-cyan-400/40 bg-cyan-500/15'
-                                                : 'border-white/10 bg-slate-800/75'
-                                        }
-                                    `}
+                                    className={
+                                        isOwn
+                                            ? 'ink-lobby__chat-message ink-lobby__chat-message--own'
+                                            : 'ink-lobby__chat-message'
+                                    }
                                 >
                                     <div
                                         className="
@@ -243,21 +297,37 @@ export function LobbyChatTab() {
                                             justify-between gap-2
                                         "
                                     >
-                                        <Link
-                                            to={`/players/${message.senderUserId}`}
-                                            className="
-                                                text-xs font-bold
-                                                text-cyan-200
-                                                hover:underline
-                                            "
-                                        >
-                                            {message.senderDisplayName ||
-                                                message.senderUsername}
-                                        </Link>
+                                        {isGuestSender ? (
+                                            <span
+                                                className="
+                                                    text-xs font-semibold
+                                                    text-ink-jade
+                                                "
+                                                title={senderName}
+                                            >
+                                                {senderName}
+                                            </span>
+                                        ) : (
+                                            <Link
+                                                to={`/players/${message.senderUserId}`}
+                                                className="
+                                                    text-xs font-semibold
+                                                    text-ink-jade
+                                                    hover:underline
+                                                "
+                                            >
+                                                {senderName}
+                                            </Link>
+                                        )}
+
+
 
                                         <time
                                             dateTime={message.createdAt}
-                                            className="text-[10px] text-slate-400"
+                                            className="
+                                                text-[10px]
+                                                text-ink-panel-muted
+                                            "
                                         >
                                             {new Date(
                                                 message.createdAt
@@ -275,7 +345,7 @@ export function LobbyChatTab() {
                                         className="
                                             mt-1 whitespace-pre-wrap
                                             break-words text-sm
-                                            text-slate-100
+                                            text-ink-panel-text
                                         "
                                     >
                                         {message.content}
@@ -290,12 +360,15 @@ export function LobbyChatTab() {
             {sendMessage.isError && (
                 <p
                     role="alert"
-                    className="text-xs text-rose-300"
+                    className="text-xs text-ink-red"
                 >
-                    {toApiError(sendMessage.error).message}
+                    {toApiError(
+                        sendMessage.error
+                    ).message}
                 </p>
             )}
 
+            {/* Message Composer */}
             <form
                 onSubmit={handleSubmit}
                 className="flex items-end gap-2"
@@ -310,19 +383,17 @@ export function LobbyChatTab() {
                 <textarea
                     id="lobby-chat-input"
                     value={draft}
-                    onChange={(event) =>
-                        setDraft(event.target.value)
-                    }
+                    onChange={(event) => {
+                        setDraft(event.target.value);
+                    }}
                     maxLength={MAX_MESSAGE_LENGTH}
                     rows={2}
-                    placeholder="Write a message..."
+                    placeholder="Type a message..."
                     disabled={sendMessage.isPending}
                     className="
-                        min-h-12 flex-1 resize-none
-                        rounded-xl border border-cyan-400/25
-                        bg-slate-950/75 p-3
-                        text-sm text-white
-                        outline-none focus:border-cyan-300
+                        ink-lobby__chat-input
+                        min-w-0 flex-1 resize-none
+                        p-3 text-sm
                     "
                 />
 
@@ -333,7 +404,10 @@ export function LobbyChatTab() {
                     disabled={!draft.trim()}
                     aria-label="Send lobby message"
                 >
-                    <Send size={18} />
+                    <Send
+                        size={18}
+                        aria-hidden="true"
+                    />
                 </Button>
             </form>
         </div>

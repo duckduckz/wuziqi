@@ -1,7 +1,9 @@
 global using System.Security.Claims;
+global using Microsoft.AspNetCore.Identity;
 
 global using CloudBoardArena.Infrastructure;
 global using CloudBoardArena.Infrastructure.Persistence;
+global using CloudBoardArena.Infrastructure.Identity;
 
 global using CloudBoardArena.Application.Common.Abstractions;
 global using CloudBoardArena.Application.Authentication;
@@ -22,6 +24,7 @@ global using CloudBoardArena.Application.Invitations.Abstractions;
 global using CloudBoardArena.Application.Authentication.Invitations.Models;
 global using CloudBoardArena.Application.Moderation.Abstractions;
 global using CloudBoardArena.Application.Common.Realtime.Events;
+global using CloudBoardArena.Application.Matchmaking;
 
 global using CloudBoardArena.Domain.Player;
 global using CloudBoardArena.Domain.Lobby;
@@ -30,6 +33,7 @@ global using CloudBoardArena.Domain.Messaging;
 global using CloudBoardArena.Domain.Operations;
 global using CloudBoardArena.Domain.Notifications;
 global using CloudBoardArena.Domain.Social;
+global using CloudBoardArena.Domain.Identity;
 
 global using CloudBoardArena.Application.Social.Abstractions;
 global using CloudBoardArena.Application.Social.Models;
@@ -54,7 +58,6 @@ global using CloudBoardArena.Api.Realtime.Services;
 global using CloudBoardArena.Api.Realtime.Hubs;
 global using CloudBoardArena.Api.Security;
 global using CloudBoardArena.Api.Extensions;
-
 
 
 global using Scalar.AspNetCore;

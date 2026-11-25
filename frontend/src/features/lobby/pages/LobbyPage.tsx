@@ -1,19 +1,9 @@
-
 import { useMemo, useState } from 'react';
-
 import { RefreshCw } from 'lucide-react';
 
-import {
-    useMutation,
-    useQueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import {
-    Badge,
-    Button,
-    ErrorState,
-    Panel,
-} from '@/components/ui';
+import { Button, ErrorState } from '@/components/ui';
 
 import {
     RoomStatus,
@@ -41,11 +31,21 @@ import { CreateRoomDialog } from '../components/CreateRoomDialog';
 import { JoinRoomDialog } from '../components/JoinRoomDialog';
 import { PlayersPanel } from '../components/PlayersPanel';
 
+import '../styles/ink-lobby.css';
+
 const PAGE_SIZE = 12;
 
 export function LobbyPage() {
     const queryClient = useQueryClient();
-    const { user } = useAuth();
+    
+
+    const {
+        user,
+        isRegistered,
+        status: authStatus,
+    } = useAuth();
+
+
 
     const [page, setPage] = useState(1);
 
@@ -76,11 +76,14 @@ export function LobbyPage() {
     const hasActiveRoom =
         currentRoom.profile?.isInRoom ?? false;
 
-    const canEnterNewRoom =
-        currentRoom.profileQuery.isSuccess &&
-        !hasActiveRoom;
 
-    // Leave the current multiplayer room.
+    const canEnterNewRoom =
+        authStatus === 'anonymous' ||
+        (
+            currentRoom.profileQuery.isSuccess &&
+            !hasActiveRoom
+        );
+
     const leaveRoom = useMutation({
         mutationFn: (roomId: string) =>
             lobbyApi.leaveRoom(roomId),
@@ -102,11 +105,9 @@ export function LobbyPage() {
         },
     });
 
-    // Search within the rooms loaded on the current page.
+
     const visibleRooms = useMemo(() => {
-        const term = searchText
-            .trim()
-            .toLowerCase();
+        const term = searchText.trim().toLowerCase();
 
         const rooms = roomsQuery.data?.items ?? [];
 
@@ -125,7 +126,7 @@ export function LobbyPage() {
         );
     }, [roomsQuery.data, searchText]);
 
-    // Server-side pagination
+
     const totalPages = Math.max(
         1,
         roomsQuery.data?.totalPages ?? 1
@@ -161,32 +162,38 @@ export function LobbyPage() {
     }
 
     return (
-        <div className="space-y-5">
-            {/* Lobby Header*/}
-            <header className="space-y-2">
-                <div className="flex flex-wrap items-center gap-3">
-                    <h1
-                        className="
-                            text-3xl font-bold tracking-tight
-                            text-white sm:text-4xl
-                        "
-                    >
-                        Game Lobby
+        <div
+            className="ink-ui ink-lobby space-y-6"
+            data-ink-theme="light"
+        >
+            {/* Page Heading */}
+
+            <header className="space-y-2 ink-page-heade">
+                <div
+                    className="
+                        flex flex-wrap items-center
+                        gap-4
+                    "
+                >
+                    <h1 className="ink-lobby__heading ink-page-title">
+                        Lobby
                     </h1>
 
-                    <Badge tone="info">
-                        Online Gomoku
-                    </Badge>
+
                 </div>
 
-                <p className="text-sm text-slate-300 sm:text-base">
-                    Create a room, join another player,
-                    or chat with the community.
-                </p>
+
             </header>
+
+
+
+
+
+
 
             <LobbyActions
                 hasActiveRoom={!canEnterNewRoom}
+                loginRequired={!isRegistered}
                 onCreateRoom={() => {
                     setCreateOpen(true);
                 }}
@@ -234,42 +241,48 @@ export function LobbyPage() {
                     />
                 )}
 
-            {/* Main Lobby Content Game Rooms | Players */}
-            <div
-                className="
-                    grid items-start gap-5
-                    xl:grid-cols-[minmax(0,1fr)_360px]
-                "
-            >
-                {/* Game Rooms */}
-                <div
+            {/* ======================================
+                Game Rooms and Players
+               ====================================== */}
+
+            <div className="ink-lobby__layout">
+                <section
                     id="lobby-rooms"
                     className="min-w-0 scroll-mt-28"
+                    aria-label="Game Rooms"
                 >
-                    <Panel
-                        title="Game Rooms"
-                        tone="strong"
-                        className="
-                            flex min-h-[540px] flex-col
-                            lg:min-h-[620px]
-                        "
-                        action={
-                            <Button
-                                variant="outline"
-                                size="sm"
+
+                    <div className="ink-lobby__editorial-section ink-lobby__room-section">
+                        <div className="ink-lobby__section-heading">
+                            <h2 className="ink-lobby__section-title">
+                                Game Rooms
+                            </h2>
+
+                            <button
+                                type="button"
+                                className="ink-lobby__text-action"
                                 disabled={roomsQuery.isFetching}
                                 onClick={() => {
                                     void roomsQuery.refetch();
                                 }}
                             >
-                                <RefreshCw size={16} />
+                                <RefreshCw
+                                    size={16}
+                                    aria-hidden="true"
+                                />
+
                                 Refresh
-                            </Button>
-                        }
-                    >
-                        <div className="flex flex-1 flex-col gap-5">
-                            {/* Search and server-side filters */}
-                            <div className="flex flex-wrap gap-3">
+                            </button>
+                        </div>
+
+                        <div className="flex flex-col gap-5">
+                            {/* Search and server filters */}
+                            <div
+                                className="
+                                    flex flex-wrap items-center
+                                    gap-3
+                                "
+                            >
                                 <RoomSearch
                                     value={searchText}
                                     onChange={setSearchText}
@@ -287,28 +300,26 @@ export function LobbyPage() {
                                 />
                             </div>
 
-                            <p className="text-xs text-slate-400">
-                                Search filters only the rooms
-                                loaded on the current page.
-                                Status and visibility filters
-                                are applied by the server.
-                            </p>
-
-                            {/* Room list */}
+                            {/* Loading */}
                             {roomsQuery.isPending ? (
                                 <div
                                     role="status"
                                     className="
-                                        flex flex-1 items-center
-                                        justify-center py-10
-                                        text-center text-sm
-                                        text-slate-300
+                                        flex min-h-24 flex-1
+                                        items-center justify-center
+                                        text-sm text-ink-panel-muted
                                     "
                                 >
                                     Loading rooms...
                                 </div>
                             ) : roomsQuery.isError ? (
-                                <div className="flex flex-1 items-center justify-center">
+                                /* Error */
+                                <div
+                                    className="
+                                        flex flex-1 items-center
+                                        justify-center
+                                    "
+                                >
                                     <ErrorState
                                         title="Unable to load rooms"
                                         message={toApiError(
@@ -320,6 +331,7 @@ export function LobbyPage() {
                                     />
                                 </div>
                             ) : isPageOutOfRange ? (
+                                /* Out-of-range page */
                                 <div
                                     className="
                                         flex flex-1 flex-col
@@ -327,7 +339,7 @@ export function LobbyPage() {
                                         gap-4 py-10 text-center
                                     "
                                 >
-                                    <p className="text-sm text-slate-300">
+                                    <p className="text-sm text-ink-panel-muted">
                                         This page is no longer available.
                                         Some rooms may have been closed.
                                     </p>
@@ -343,45 +355,52 @@ export function LobbyPage() {
                                 </div>
                             ) : (
                                 <>
-                                    {/* Room cards or empty state */}
+                                    {/* Room table or empty state */}
                                     <div
                                         className={
                                             visibleRooms.length === 0
-                                                ? 'flex min-h-[220px] flex-1 items-center justify-center'
+                                                ? 'flex min-h-24 flex-1 items-center justify-center'
                                                 : 'flex-1'
                                         }
                                     >
+
                                         <RoomGrid
                                             rooms={visibleRooms}
-                                            currentRoomId={
-                                                currentRoom.roomId
-                                            }
-                                            hasActiveRoom={
-                                                !canEnterNewRoom
-                                            }
-                                            joiningRoomId={
-                                                selectedRoom?.roomId
-                                            }
+                                            currentRoomId={currentRoom.roomId}
+                                            hasActiveRoom={!canEnterNewRoom}
+                                            joiningRoomId={selectedRoom?.roomId}
                                             searchText={searchText}
+                                            loginRequired={false}
                                             onJoin={openJoinDialog}
                                         />
+
                                     </div>
 
-                                    {/* Room count and pagination */}
+                                    {/* Server pagination */}
                                     <div
                                         className="
                                             flex flex-wrap items-center
                                             justify-between gap-3
-                                            border-t border-white/10
+                                            border-t border-ink-panel-border
                                             pt-4
                                         "
                                     >
-                                        <span className="text-xs text-slate-300">
+                                        <span
+                                            className="
+                                                text-xs
+                                                text-ink-panel-muted
+                                            "
+                                        >
                                             {roomsQuery.data?.totalCount ?? 0}
                                             {' '}rooms found
                                         </span>
 
-                                        <div className="flex items-center gap-3">
+                                        <div
+                                            className="
+                                                flex items-center
+                                                gap-3
+                                            "
+                                        >
                                             <Button
                                                 variant="outline"
                                                 size="sm"
@@ -405,7 +424,8 @@ export function LobbyPage() {
                                             <span
                                                 className="
                                                     whitespace-nowrap
-                                                    text-xs text-slate-300
+                                                    text-xs
+                                                    text-ink-panel-text
                                                 "
                                             >
                                                 {page} / {totalPages}
@@ -432,16 +452,19 @@ export function LobbyPage() {
                                 </>
                             )}
                         </div>
-                    </Panel>
-                </div>
+                    </div>
+                </section>
 
-                {/* Online, Friends, Lobby Chat */}
+                {/* Players / Friends / Lobby Chat */}
                 <aside className="min-w-0">
                     <PlayersPanel />
                 </aside>
             </div>
 
-            {/* dialogs */}
+            {/* ======================================
+                Existing Dialogs
+               ====================================== */}
+
             <CreateRoomDialog
                 open={createOpen}
                 onClose={() => {

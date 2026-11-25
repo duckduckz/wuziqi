@@ -48,6 +48,7 @@ export function LeaveRoomDialog({
             open={open}
             title="Leave Room?"
             description={getDescription()}
+            closeOnBackdrop={!isLeaving}
             onClose={() => {
                 if (!isLeaving) {
                     onClose();
@@ -58,13 +59,13 @@ export function LeaveRoomDialog({
                 {error && (
                     <p
                         role="alert"
-                        className="text-sm text-rose-300"
+                        className="ink-room__error"
                     >
                         {error}
                     </p>
                 )}
 
-                <div className="flex justify-end gap-3">
+                <div className="ink-room__form-actions">
                     <Button
                         variant="outline"
                         disabled={isLeaving}

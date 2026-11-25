@@ -6,7 +6,6 @@ import { Link, useNavigate } from 'react-router';
 
 import {
     Avatar,
-    Button,
     EmptyState,
     ErrorState,
 } from '@/components/ui';
@@ -40,7 +39,8 @@ export function FriendsTab() {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] =
+        useState<string | null>(null);
 
     const friendsQuery = useQuery({
         queryKey: queryKeys.social.friends,
@@ -52,7 +52,9 @@ export function FriendsTab() {
         refetchOnWindowFocus: true,
     });
 
-    // global phase 06 coordinator maintains this cache.
+    /*
+     * Keep using the existing global presence cache.
+     */
     const presence = queryClient.getQueryData<
         FriendsPresenceSnapshot
     >(queryKeys.social.friendsPresence);
@@ -60,9 +62,10 @@ export function FriendsTab() {
     const presenceQuery = useQuery({
         queryKey: queryKeys.social.friendsPresence,
 
-        // only subscribe to the cache maintained by usePresence.
         enabled: false,
+
         queryFn: async () => presence ?? {},
+
         initialData: presence,
     });
 
@@ -77,7 +80,9 @@ export function FriendsTab() {
         },
     });
 
-    async function handleMessage(friend: Friend) {
+    async function handleMessage(
+        friend: Friend
+    ): Promise<void> {
         setError(null);
 
         try {
@@ -94,19 +99,24 @@ export function FriendsTab() {
             {error && (
                 <p
                     role="alert"
-                    className="text-xs text-rose-300"
+                    className="text-xs text-ink-red"
                 >
                     {error}
                 </p>
             )}
 
             {friendsQuery.isPending ? (
-                <p role="status" className="text-sm text-slate-400">
+                <p
+                    role="status"
+                    className="text-sm text-ink-panel-muted"
+                >
                     Loading friends...
                 </p>
             ) : friendsQuery.isError ? (
                 <ErrorState
-                    message={toApiError(friendsQuery.error).message}
+                    message={toApiError(
+                        friendsQuery.error
+                    ).message}
                     onRetry={() => {
                         void friendsQuery.refetch();
                     }}
@@ -114,10 +124,9 @@ export function FriendsTab() {
             ) : friends.length === 0 ? (
                 <EmptyState
                     title="No friends yet"
-                    description="Find players in the Online tab and send a friend request."
                 />
             ) : (
-                <ul className="space-y-3">
+                <ul>
                     {friends.map((friend) => {
                         const status =
                             presenceQuery.data?.[friend.userId]
@@ -127,11 +136,7 @@ export function FriendsTab() {
                         return (
                             <li
                                 key={friend.userId}
-                                className="
-                                    flex items-center gap-3
-                                    rounded-xl border border-white/10
-                                    bg-slate-900/40 p-2
-                                "
+                                className="ink-lobby__player-row"
                             >
                                 <Avatar
                                     name={friend.displayName}
@@ -147,29 +152,30 @@ export function FriendsTab() {
                                     <Link
                                         to={`/players/${friend.userId}`}
                                         className="
-                                            block truncate text-sm
-                                            font-semibold text-white
-                                            hover:text-cyan-300
+                                            ink-lobby__player-name
+                                            block truncate
                                         "
                                     >
                                         {friend.displayName}
                                     </Link>
 
-                                    <p className="text-xs text-slate-400">
+                                    <p className="ink-lobby__player-presence">
                                         {presenceLabel(status)}
                                     </p>
                                 </div>
 
-                                <Button
-                                    size="sm"
-                                    variant="outline"
-                                    disabled={startConversation.isPending}
+                                <button
+                                    type="button"
+                                    className="ink-lobby__player-action"
+                                    disabled={
+                                        startConversation.isPending
+                                    }
                                     onClick={() => {
                                         void handleMessage(friend);
                                     }}
                                 >
                                     Message
-                                </Button>
+                                </button>
                             </li>
                         );
                     })}

@@ -77,5 +77,11 @@ public sealed class GameConfiguration
             .WithMany()
             .HasForeignKey(x => x.PendingDrawOfferedByUserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+
+        builder.Property(x => x.IsCasual)
+            .IsRequired()
+            .HasDefaultValue(false);
+
     }
 }

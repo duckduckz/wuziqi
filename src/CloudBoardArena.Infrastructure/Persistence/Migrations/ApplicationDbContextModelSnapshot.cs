@@ -122,6 +122,11 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("FinishedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsCasual")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<int>("LastMoveNumber")
                         .HasColumnType("integer");
 
@@ -367,6 +372,30 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId", "LeftAt");
 
                     b.ToTable("RoomPlayers", (string)null);
+                });
+
+            modelBuilder.Entity("CloudBoardArena.Domain.Matchmaking.MatchmakingTicket", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("GameId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RoomId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("ExpiresAt", "StartedAt");
+
+                    b.ToTable("MatchmakingTickets", (string)null);
                 });
 
             modelBuilder.Entity("CloudBoardArena.Domain.Messaging.Conversation", b =>
@@ -1180,6 +1209,15 @@ namespace CloudBoardArena.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CloudBoardArena.Domain.Matchmaking.MatchmakingTicket", b =>
+                {
+                    b.HasOne("CloudBoardArena.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

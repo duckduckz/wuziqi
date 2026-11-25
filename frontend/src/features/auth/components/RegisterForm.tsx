@@ -1,6 +1,13 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router';
+import {
+    UserRound,
+    Mail,
+    LockKeyhole,
+    UserRoundPlus,
+    LogIn,
+} from 'lucide-react';
 import { Button, TextField } from '@/components/ui';
 import { toApiError } from '@/lib/api/apiError';
 import { useRegister } from '../hooks/useRegister';
@@ -10,7 +17,13 @@ import { PasswordField } from './PasswordField';
 export function RegisterForm() {
     const navigate = useNavigate();
     const registration = useRegister();
-    const { register, handleSubmit, setError, formState: { errors }} = useForm<RegisterFormValues>({
+
+    const {
+        register,
+        handleSubmit,
+        setError,
+        formState: { errors },
+    } = useForm<RegisterFormValues>({
         resolver: zodResolver(registerSchema),
         defaultValues: {
             userName: '',
@@ -41,7 +54,8 @@ export function RegisterForm() {
             ] as const;
 
             for (const fieldName of fieldNames) {
-                const message = apiError.fieldErrors[fieldName]?.[0];
+                const message =
+                    apiError.fieldErrors[fieldName]?.[0];
 
                 if (message) {
                     setError(fieldName, {
@@ -57,18 +71,20 @@ export function RegisterForm() {
         <form
             onSubmit={onSubmit}
             noValidate
-            className='space-y-4'
+            className="ink-auth__form space-y-4"
         >
             <TextField
                 label="Username"
+                labelIcon={<UserRound size={18} />}
                 placeholder="Choose a username"
                 autoComplete="username"
                 error={errors.userName?.message}
-                {...register('userName')}               
+                {...register('userName')}
             />
 
             <TextField
                 label="Email Address"
+                labelIcon={<Mail size={18} />}
                 type="email"
                 placeholder="Enter your email"
                 autoComplete="email"
@@ -78,6 +94,7 @@ export function RegisterForm() {
 
             <PasswordField
                 label="Password"
+                labelIcon={<LockKeyhole size={18} />}
                 placeholder="Create a password"
                 autoComplete="new-password"
                 hint="At least 8 characters"
@@ -87,6 +104,7 @@ export function RegisterForm() {
 
             <PasswordField
                 label="Confirm Password"
+                labelIcon={<LockKeyhole size={18} />}
                 placeholder="Repeat your password"
                 autoComplete="new-password"
                 error={errors.confirmPassword?.message}
@@ -96,46 +114,38 @@ export function RegisterForm() {
             {registration.isError && (
                 <p
                     role="alert"
-                    className="
-                        rounded-xl border border-red-400/40
-                        bg-red-950/40 p-3 text-sm
-                        text-red-200
-                    "
+                    className="ink-auth__error"
                 >
                     {toApiError(registration.error).message}
                 </p>
             )}
 
             <Button
-                type='submit'
-                size='lg'
+                type="submit"
+                size="lg"
                 fullWidth
                 isLoading={registration.isPending}
+                leftIcon={<UserRoundPlus size={22} />}
+                className="ink-auth__primary"
             >
                 Create Account
             </Button>
 
-            <div className='flex items-center gap-4 py-1'>
-                <div className="h-px flex-1 bg-white/20" />
-                <span className="text-sm text-slate-400">
-                    or
-                </span>
-                <div className="h-px flex-1 bg-white/20" />
+            <div className="ink-auth__divider">
+                <span>or</span>
             </div>
 
             <Link
                 to="/login"
-                className="
-                    flex min-h-12 items-center justify-center
-                    rounded-xl border border-cyan-400
-                    font-semibold text-white
-                    transition-colors hover:bg-cyan-400/10
-                "            
+                className="ink-auth__secondary"
             >
+                <LogIn
+                    size={22}
+                    aria-hidden="true"
+                />
+
                 Log In
             </Link>
-
         </form>
     );
-
 }

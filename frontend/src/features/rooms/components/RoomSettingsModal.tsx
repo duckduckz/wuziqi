@@ -43,6 +43,7 @@ export function RoomSettingsModal({
 
     const [error, setError] = useState<string | null>(null);
 
+
     const updateSettings = useMutation({
         mutationFn: roomsApi.updateSettings.bind(
             null,
@@ -50,18 +51,20 @@ export function RoomSettingsModal({
         ),
 
         onSuccess: async (updatedRoom) => {
+
             queryClient.setQueryData(
                 queryKeys.rooms.detail(room.id),
                 updatedRoom
             );
 
             await queryClient.invalidateQueries({
-                queryKey: queryKeys.rooms.all,
+                queryKey: ['rooms', 'list'],
             });
 
             onClose();
         },
     });
+
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -111,7 +114,7 @@ export function RoomSettingsModal({
                 <div className="space-y-2">
                     <label
                         htmlFor="settings-room-name"
-                        className="text-sm font-medium text-white"
+                        className="ink-room__form-label"
                     >
                         Room Name
                     </label>
@@ -124,18 +127,15 @@ export function RoomSettingsModal({
                         }}
                         maxLength={100}
                         required
-                        className="
-                            min-h-11 w-full rounded-xl
-                            border border-cyan-400/30
-                            bg-slate-950/70 px-4 text-white
-                        "
+                        className="ink-room__form-field"
+
                     />
                 </div>
 
                 <div className="space-y-2">
                     <label
                         htmlFor="settings-visibility"
-                        className="text-sm font-medium text-white"
+                        className="ink-room__form-label"
                     >
                         Visibility
                     </label>
@@ -148,11 +148,9 @@ export function RoomSettingsModal({
                                 Number(event.target.value) as RoomVisibility
                             );
                         }}
-                        className="
-                            min-h-11 w-full rounded-xl
-                            border border-cyan-400/30
-                            bg-slate-950/70 px-4 text-white
-                        "
+                        
+                        className="ink-room__form-field"
+
                     >
                         <option value={RoomVisibility.Public}>
                             Public
@@ -168,7 +166,7 @@ export function RoomSettingsModal({
                     <div className="space-y-2">
                         <label
                             htmlFor="settings-password"
-                            className="text-sm font-medium text-white"
+                            className="ink-room__form-label"
                         >
                             Room Password
                         </label>
@@ -185,27 +183,23 @@ export function RoomSettingsModal({
                             required
                             autoComplete="new-password"
                             placeholder="Enter password to save settings"
-                            className="
-                                min-h-11 w-full rounded-xl
-                                border border-cyan-400/30
-                                bg-slate-950/70 px-4 text-white
-                            "
+                            className="ink-room__form-field"
                         />
 
-                        <p className="text-xs text-amber-200">
+                        <p className="ink-room__form-hint">
                             Saving private-room settings requires entering a password again.
                         </p>
                     </div>
                 )}
 
-                <label className="flex items-center gap-3 text-sm text-white">
+                <label className="flex items-center gap-3 text-sm text-ink-panel-text">
                     <input
                         type="checkbox"
                         checked={allowSpectators}
                         onChange={(event) => {
                             setAllowSpectators(event.target.checked);
                         }}
-                        className="h-4 w-4 accent-cyan-400"
+                        className="ink-checkbox"
                     />
 
                     Allow Spectators
@@ -214,13 +208,13 @@ export function RoomSettingsModal({
                 {error && (
                     <p
                         role="alert"
-                        className="text-sm text-rose-300"
+                        className="ink-room__error"
                     >
                         {error}
                     </p>
                 )}
 
-                <div className="flex justify-end gap-3">
+                <div className="ink-room__form-actions">
                     <Button
                         variant="outline"
                         disabled={updateSettings.isPending}

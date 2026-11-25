@@ -1,14 +1,5 @@
-import {
-    Bot,
-    Crown,
-    Shield,
-    Sprout,
-} from 'lucide-react';
-
-import {
-    AiDifficulty,
-    type AiDifficulty as AiDifficultyType,
-} from '@/types/api';
+import { Check, Crown, Shield, Sprout } from 'lucide-react';
+import { AiDifficulty, type AiDifficulty as AiDifficultyType } from '@/types/api';
 
 interface AiDifficultySelectorProps {
     value: AiDifficultyType;
@@ -16,27 +7,21 @@ interface AiDifficultySelectorProps {
     disabled?: boolean;
 }
 
-const difficulties = [
+const options = [
     {
         value: AiDifficulty.Beginner,
-        title: 'Beginner',
-        description: 'A friendly opponent that chooses random moves.',
-        icon: Sprout,
-        color: 'border-cyan-400',
+        name: 'Beginner',
+        Icon: Sprout,
     },
     {
         value: AiDifficulty.Intermediate,
-        title: 'Intermediate',
-        description: 'Looks for wins, blocks threats, and builds lines.',
-        icon: Shield,
-        color: 'border-purple-400',
+        name: 'Intermediate',
+        Icon: Shield,
     },
     {
         value: AiDifficulty.Advanced,
-        title: 'Advanced',
-        description: 'Uses stronger positional attack and defense.',
-        icon: Crown,
-        color: 'border-amber-400',
+        name: 'Advanced',
+        Icon: Crown,
     },
 ] as const;
 
@@ -46,83 +31,37 @@ export function AiDifficultySelector({
     disabled = false,
 }: AiDifficultySelectorProps) {
     return (
-        <div className="space-y-4">
-            <div className="flex items-center gap-3">
-                <Bot
-                    size={22}
-                    className="text-cyan-300"
-                />
-
-                <div>
-                    <h2 className="text-lg font-bold text-white">
-                        Choose AI Difficulty
-                    </h2>
-
-                    <p className="text-sm text-slate-300">
-                        Select the opponent you want to challenge.
-                    </p>
-                </div>
-            </div>
-
-            <div
-                aria-label="AI difficulty"
-                className="grid gap-3 md:grid-cols-3"
-            >
-                {difficulties.map((difficulty) => {
-                    const Icon = difficulty.icon;
-                    const selected = value === difficulty.value;
-
+        <section className="ink-play__difficulty-section">
+            <h2 className="ink-play__brush-heading">Choose Difficulty</h2>
+            <div className="ink-play__difficulty-grid" role="group" aria-label="AI difficulty">
+                {options.map(({ value: option, name, Icon }) => {
+                    const selected = value === option;
                     return (
                         <button
-                            key={difficulty.value}
+                            key={option}
                             type="button"
+                            className="ink-play__difficulty-card"
+                            data-selected={selected}
                             aria-pressed={selected}
                             disabled={disabled}
-                            onClick={() => {
-                                onChange(difficulty.value);
-                            }}
-                            className={`
-                                flex min-h-44 flex-col
-                                items-start rounded-xl border-2
-                                p-4 text-left transition-all
-                                focus-visible:outline-2
-                                focus-visible:outline-offset-2
-                                focus-visible:outline-cyan-300
-                                disabled:cursor-not-allowed
-                                disabled:opacity-50
-                                ${
-                                    selected
-                                        ? `${difficulty.color} bg-[#153569] shadow-[0_0_20px_rgba(34,211,238,0.12)]`
-                                        : 'border-white/15 bg-[#0b2042]/85 hover:border-cyan-400/40'
-                                }
-                            `}
+                            onClick={() => onChange(option)}
                         >
-                            <Icon
-                                size={28}
-                                className={
-                                    selected
-                                        ? 'text-cyan-200'
-                                        : 'text-slate-300'
-                                }
-                            />
+                            <span className="ink-play__difficulty-icon" aria-hidden="true">
+                                <Icon size={35} strokeWidth={1.8} />
+                            </span>
+                            <span className="ink-play__difficulty-copy">
+                                <span className="ink-play__difficulty-name">{name}</span>
 
-                            <h3 className="mt-4 font-bold text-white">
-                                {difficulty.title}
-                            </h3>
-
-                            <p className="mt-2 text-xs leading-5 text-slate-300">
-                                {difficulty.description}
-                            </p>
-
+                            </span>
                             {selected && (
-                                <span className="mt-3 text-xs font-semibold text-cyan-300">
-                                    Selected
+                                <span className="ink-play__difficulty-check" aria-hidden="true">
+                                    <Check size={24} strokeWidth={2.3} />
                                 </span>
                             )}
                         </button>
                     );
                 })}
             </div>
-        </div>
+        </section>
     );
 }

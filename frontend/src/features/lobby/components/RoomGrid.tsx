@@ -1,5 +1,7 @@
 import type { RoomListItem } from '@/types/api';
+
 import { EmptyState } from '@/components/ui/EmptyState';
+
 import { RoomCard } from './RoomCard';
 
 interface RoomGridProps {
@@ -9,6 +11,7 @@ interface RoomGridProps {
     joiningRoomId?: string | null;
     searchText: string;
     onJoin: (room: RoomListItem) => void;
+    loginRequired?: boolean;
 }
 
 export function RoomGrid({
@@ -18,6 +21,7 @@ export function RoomGrid({
     joiningRoomId = null,
     searchText,
     onJoin,
+    loginRequired = false,
 }: RoomGridProps) {
     if (rooms.length === 0) {
         return (
@@ -26,7 +30,7 @@ export function RoomGrid({
                 description={
                     searchText.trim()
                         ? 'No rooms on this page match your search.'
-                        : 'No rooms match the selected filters yet.'
+                        : ''
                 }
             />
         );
@@ -34,21 +38,44 @@ export function RoomGrid({
 
     return (
         <div
-            className="
-                grid grid-cols-1 gap-4
-                sm:grid-cols-2 xl:grid-cols-3
-            "
+            role="region"
+            aria-label="Game rooms table"
+            tabIndex={0}
+            className="ink-lobby__table-scroll"
         >
-            {rooms.map((room) => (
-                <RoomCard
-                    key={room.roomId}
-                    room={room}
-                    currentRoomId={currentRoomId}
-                    hasActiveRoom={hasActiveRoom}
-                    isJoining={joiningRoomId === room.roomId}
-                    onJoin={onJoin}
-                />
-            ))}
+            <table className="ink-lobby__table">
+                <thead>
+                    <tr>
+                        <th scope="col">Room</th>
+                        <th scope="col">Mode</th>
+                        <th scope="col">Visibility</th>
+                        <th scope="col">Players</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Created</th>
+                        <th scope="col">
+                            <span className="sr-only">
+                                Actions
+                            </span>
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {rooms.map((room) => (
+                        <RoomCard
+                            key={room.roomId}
+                            room={room}
+                            currentRoomId={currentRoomId}
+                            hasActiveRoom={hasActiveRoom}
+                            isJoining={
+                                joiningRoomId === room.roomId
+                            }
+                            loginRequired={loginRequired}
+                            onJoin={onJoin}
+                        />
+                    ))}
+                </tbody>
+            </table>
         </div>
     );
 }

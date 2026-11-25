@@ -37,13 +37,17 @@ function renderRoomCard(
 ) {
     render(
         <MemoryRouter>
-            <RoomCard
-                room={room}
-                currentRoomId={currentRoomId}
-                hasActiveRoom={hasActiveRoom}
-                isJoining={false}
-                onJoin={onJoin}
-            />
+            <table>
+                <tbody>
+                    <RoomCard
+                        room={room}
+                        currentRoomId={currentRoomId}
+                        hasActiveRoom={hasActiveRoom}
+                        isJoining={false}
+                        onJoin={onJoin}
+                    />
+                </tbody>
+            </table>
         </MemoryRouter>
     );
 
@@ -329,6 +333,39 @@ describe('RoomCard', () => {
             })
         ).toBeInTheDocument();
     });
+
+
+    it('allows anonymous visitors to choose Join', () => {
+        render(
+            <MemoryRouter>
+                <table>
+                    <tbody>
+                        <RoomCard
+                            room={testRoom}
+                            currentRoomId={null}
+                            hasActiveRoom={false}
+                            isJoining={false}
+                            loginRequired={false}
+                            onJoin={vi.fn()}
+                        />
+                    </tbody>
+                </table>
+            </MemoryRouter>
+        );
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Join',
+            })
+        ).toBeInTheDocument();
+
+        expect(
+            screen.queryByRole('link', {
+                name: 'Log In to Play',
+            })
+        ).not.toBeInTheDocument();
+    });
+
 
 
 });

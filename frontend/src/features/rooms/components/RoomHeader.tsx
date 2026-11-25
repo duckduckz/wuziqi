@@ -1,18 +1,15 @@
 import {
     ArrowLeft,
-    Crown,
+    Grid3X3,
     LockKeyhole,
     Settings2,
     Users,
+    Globe2,
 } from 'lucide-react';
 
 import { Link } from 'react-router';
-import { Button, Panel } from '@/components/ui';
-import {
-    RoomStatus,
-    RoomVisibility,
-    type RoomDetails,
-} from '@/types/api';
+import { RoomStatus, RoomVisibility, type RoomDetails } from '@/types/api';
+import { Badge } from '@/components/ui';
 
 interface RoomHeaderProps {
     room: RoomDetails;
@@ -21,83 +18,144 @@ interface RoomHeaderProps {
     onLeave: () => void;
 }
 
+function getStatusLabel(status: RoomStatus): string {
+    switch (status) {
+        case RoomStatus.Waiting:
+            return 'Waiting';
+
+        case RoomStatus.Playing:
+            return 'Playing';
+
+        case RoomStatus.Finished:
+            return 'Between Matches';
+
+        case RoomStatus.Closed:
+            return 'Closed';
+    }
+}
+
 export function RoomHeader({
     room,
     isHost,
     onOpenSettings,
     onLeave,
 }: RoomHeaderProps) {
-    const isWaiting = room.status === RoomStatus.Waiting;
-    const isPostGame = room.status === RoomStatus.Finished;
-    const canEditSettings = isWaiting || isPostGame;
-    const isPrivate = room.visibility === RoomVisibility.Private;
+    const isWaiting =
+        room.status === RoomStatus.Waiting;
+
+    const isPostGame =
+        room.status === RoomStatus.Finished;
+
+    const canEditSettings =
+        isWaiting || isPostGame;
+
+    const isPrivate =
+        room.visibility === RoomVisibility.Private;
 
     return (
-        <div className="space-y-4">
+        <header className="ink-room__header">
             <Link
                 to="/lobby"
-                className="inline-flex items-center gap-2 text-sm text-cyan-200 hover:text-cyan-100"
+                className="ink-room__back-link"
             >
-                <ArrowLeft size={17} />
+                <ArrowLeft
+                    size={16}
+                    aria-hidden="true"
+                />
+
                 Back to Lobby
             </Link>
 
-            <Panel tone="glow">
-                <div className="flex flex-wrap items-center justify-between gap-5">
-                    <div className="flex min-w-0 items-center gap-4">
-                        <div className="rounded-full border border-amber-400/40 bg-amber-400/10 p-3 text-amber-300">
-                            <Crown size={28} />
-                        </div>
+            <div className="ink-room__header-main">
+                <div className="ink-room__header-details">
+                    <h1
+                        className="ink-room__title"
+                        title={room.name}
+                    >
+                        {room.name}
+                    </h1>
 
-                        <div className="min-w-0">
-                            <h1 className="truncate text-2xl font-bold text-white">
-                                {room.name}
-                            </h1>
+                    <div className="ink-room__meta">
+                        <span className="ink-room__meta-item">
+                            {isPrivate ? (
+                                <LockKeyhole
+                                    size={15}
+                                    aria-hidden="true"
+                                />
+                            ) : (
+                                <Globe2
+                                    size={15}
+                                    aria-hidden="true"
+                                />
+                            )}
 
-                            <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-300">
-                                <span className="inline-flex items-center gap-1">
-                                    <LockKeyhole size={13} />
-                                    {isPrivate ? 'Private' : 'Public'}
-                                </span>
+                            {isPrivate ? 'Private' : 'Public'}
+                        </span>
 
-                                <span className="inline-flex items-center gap-1">
-                                    <Users size={13} />
-                                    {room.playerCount}/{room.maxPlayers} players
-                                </span>
+                        <span className="ink-room__meta-item">
+                            <Users
+                                size={15}
+                                aria-hidden="true"
+                            />
 
-                                <span>
-                                    Standard 15×15
-                                </span>
+                            {room.playerCount}/{room.maxPlayers}
+                            {' '}players
+                        </span>
 
-                                <span className={isWaiting ? 'text-emerald-300' : 'text-amber-300'}>
-                                    {isWaiting ? 'Waiting' : isPostGame ? 'Between Matches' : room.status === RoomStatus.Playing ? 'Playing' : 'Closed'}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+                        <span className="ink-room__meta-item">
+                            <Grid3X3
+                                size={15}
+                                aria-hidden="true"
+                            />
 
-                    <div className="flex flex-wrap gap-2">
-                        {isHost && canEditSettings && (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={onOpenSettings}
-                            >
-                                <Settings2 size={16} />
-                                Settings
-                            </Button>
-                        )}
+                            Standard (15×15)
+                        </span>
 
-                        <Button
-                            variant="danger"
-                            size="sm"
-                            onClick={onLeave}
+                        <Badge
+                            tone={
+                                isWaiting
+                                    ? 'success'
+                                    : isPostGame
+                                        ? 'info'
+                                        : room.status ===
+                                            RoomStatus.Playing
+                                            ? 'danger'
+                                            : 'neutral'
+                            }
                         >
-                            Leave Room
-                        </Button>
+                            {getStatusLabel(room.status)}
+                        </Badge>
                     </div>
                 </div>
-            </Panel>
-        </div>
+
+                <div className="ink-room__header-actions">
+                    {isHost && canEditSettings && (
+                        <button
+                            type="button"
+                            className="ink-room__header-link"
+                            onClick={onOpenSettings}
+                        >
+                            <Settings2
+                                size={17}
+                                aria-hidden="true"
+                            />
+
+                            Settings
+                        </button>
+                    )}
+
+                    <button
+                        type="button"
+                        className="
+                            ink-room__header-link
+                            ink-room__header-link--danger
+                        "
+                        onClick={onLeave}
+                    >
+                        Leave Room
+                    </button>
+                </div>
+            </div>
+        </header>
     );
 }

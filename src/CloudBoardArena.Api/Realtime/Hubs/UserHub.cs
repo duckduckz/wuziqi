@@ -1,5 +1,6 @@
 namespace CloudBoardArena.Api.Realtime.Hubs;
 
+[Authorize(Roles = "Player,Admin")]
 public sealed class UserHub : RealtimeHubBase
 {
     public UserHub(

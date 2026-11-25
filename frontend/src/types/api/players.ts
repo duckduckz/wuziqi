@@ -53,6 +53,7 @@ export interface OnlinePlayer {
     displayName: string;
     avatarUrl: string;
     presenceStatus: PresenceStatus;
+    isGuest: boolean;
 }
 
 export interface PlayerSearchQuery extends PageQuery {

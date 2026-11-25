@@ -1,4 +1,3 @@
-
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils/cn';
@@ -31,10 +30,12 @@ const tones: Record<BadgeTone, string> = {
     purple: 'border-purple-400/40 bg-purple-400/15 text-purple-200',
 };
 
-export function Badge({ children, tone = 'neutral', className}: BadgeProps) {
+export function Badge({children,tone = 'neutral',className}: BadgeProps) {
     return (
         <span
+            data-tone={tone}
             className={cn(
+                'ink-badge',
                 'inline-flex items-center gap-1',
                 'rounded-full border px-2.5 py-1',
                 'text-xs font-semibold',

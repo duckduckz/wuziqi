@@ -47,6 +47,7 @@ export interface RoomDetails {
     finishedAt: IsoDateTime | null;
     closedAt: IsoDateTime | null;
     spectatorCount: number;
+    isQuickMatch: boolean;
 }
 
 export interface RoomListQuery extends PageQuery {

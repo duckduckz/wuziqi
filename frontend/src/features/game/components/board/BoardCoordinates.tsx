@@ -1,9 +1,4 @@
-import {
-    BOARD_SIZE,
-    BOARD_LETTERS,
-    BOARD_END_Y,
-    toSvgPosition,
-} from '../../utils/boardCoordinates';
+import { BOARD_SIZE, BOARD_LETTERS, BOARD_END_Y, toSvgPosition } from '../../utils/boardCoordinates';
 
 const positions = Array.from(
     { length: BOARD_SIZE },
@@ -14,13 +9,18 @@ export function BoardCoordinates() {
     return (
         <g
             aria-hidden="true"
-            fill="#42260f"
-            fontSize="16"
+            className="gomoku-board__coordinates"
+            fill="#59422B"
+            fontSize="15"
             fontWeight="600"
+            fontFamily="Georgia, serif"
             textAnchor="middle"
         >
             {positions.map((column) => {
-                const position = toSvgPosition(0, column);
+                const position = toSvgPosition(
+                    0,
+                    column
+                );
 
                 return (
                     <text
@@ -34,7 +34,10 @@ export function BoardCoordinates() {
             })}
 
             {positions.map((row) => {
-                const position = toSvgPosition(row, 0);
+                const position = toSvgPosition(
+                    row,
+                    0
+                );
 
                 return (
                     <text

@@ -1,10 +1,14 @@
 import { Link } from 'react-router';
 
 import { Trophy, RotateCcw } from 'lucide-react';
-import { Panel, Spinner } from '@/components/ui';
+
+import { Spinner } from '@/components/ui';
+
 import { GameResult, GameStatus, type Guid } from '@/types/api';
+
 import { useGame } from '@/features/game/hooks/useGame';
 import { useGameBoardState } from '@/features/game/hooks/useGameBoardState';
+
 import { GomokuBoard } from '@/features/game/components/board/GomokuBoard';
 
 interface PostGamePanelProps {
@@ -21,30 +25,41 @@ export function PostGamePanel({
 
     if (gameQuery.isPending) {
         return (
-            <Panel title="Previous Match">
-                <div className="flex items-center justify-center gap-3 py-8">
+            <section className="ink-room__post-game">
+                <h2 className="ink-room__section-heading">
+                    Previous Match
+                </h2>
+
+                <div className="ink-room__loading-small">
                     <Spinner size="md" />
 
-                    <span className="text-sm text-slate-300">
+                    <span>
                         Loading previous match...
                     </span>
                 </div>
-            </Panel>
+            </section>
         );
     }
 
     if (gameQuery.isError || !game) {
         return (
-            <Panel title="Previous Match">
-                <p className="text-sm text-slate-300">
-                    The previous match is not available to view.
-                    You can still chat and join the next match.
+            <section className="ink-room__post-game">
+                <h2 className="ink-room__section-heading">
+                    Previous Match
+                </h2>
+
+                <p className="ink-room__muted">
+                    The previous match is not available
+                    to view. You can still chat and
+                    join the next match.
                 </p>
-            </Panel>
+            </section>
         );
     }
 
-    if (game.status !== GameStatus.Finished) {
+    if (
+        game.status !== GameStatus.Finished
+    ) {
         return null;
     }
 
@@ -52,63 +67,75 @@ export function PostGamePanel({
 
     if (game.result === GameResult.BlackWin) {
         resultLabel = 'Black Wins';
-    } else if (game.result === GameResult.WhiteWin) {
+    } else if (
+        game.result === GameResult.WhiteWin
+    ) {
         resultLabel = 'White Wins';
-    } else if (game.result === GameResult.Draw) {
+    } else if (
+        game.result === GameResult.Draw
+    ) {
         resultLabel = 'Draw';
-    } else if (game.result === GameResult.Forfeit) {
+    } else if (
+        game.result === GameResult.Forfeit
+    ) {
         resultLabel = 'Finished by Forfeit';
     }
 
     return (
-        <Panel title="Previous Match" tone="glow">
-            <div className="space-y-5">
-                <div className="text-center">
-                    <Trophy
-                        size={30}
-                        className="mx-auto text-amber-300"
-                    />
+        <section className="ink-room__post-game">
+            <div className="ink-room__post-game-heading">
+                <Trophy
+                    size={22}
+                    aria-hidden="true"
+                />
 
-                    <h2 className="mt-2 text-xl font-bold text-white">
+                <div>
+                    <h2 className="ink-room__post-game-title">
                         {resultLabel}
                     </h2>
 
-                    <p className="mt-1 text-sm text-slate-300">
-                        {game.lastMoveNumber} moves played
+                    <p className="ink-room__muted">
+                        {game.lastMoveNumber}
+                        {' '}moves played
                     </p>
                 </div>
+            </div>
 
-                {boardState.isConsistent ? (
+            {boardState.isConsistent ? (
+                <div className="ink-room__board-preview">
                     <GomokuBoard
+                        mode="finished"
                         stones={boardState.stones}
                         lastMoveId={boardState.lastMoveId}
                         winningLine={boardState.winningLine}
                         interactive={false}
+                        className="ink-room__board-surface"
                     />
-                ) : (
-                    <p className="text-center text-sm text-rose-300">
-                        The previous board could not be verified.
-                    </p>
-                )}
-
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                    <Link
-                        to={`/games/${gameId}`}
-                        className="
-                            rounded-xl border border-cyan-400/50
-                            px-4 py-2 text-sm font-semibold
-                            text-cyan-200 hover:bg-cyan-400/10
-                        "
-                    >
-                        View Full Match
-                    </Link>
-
-                    <span className="inline-flex items-center gap-2 text-xs text-emerald-300">
-                        <RotateCcw size={14} />
-                        Room ready for another match
-                    </span>
                 </div>
+            ) : (
+                <p className="ink-room__error">
+                    The previous board could not
+                    be verified.
+                </p>
+            )}
+
+            <div className="ink-room__post-game-actions">
+                <Link
+                    to={`/games/${gameId}`}
+                    className="ink-room__text-link"
+                >
+                    View Full Match
+                </Link>
+
+                <span className="ink-room__muted">
+                    <RotateCcw
+                        size={14}
+                        aria-hidden="true"
+                    />
+
+
+                </span>
             </div>
-        </Panel>
+        </section>
     );
 }

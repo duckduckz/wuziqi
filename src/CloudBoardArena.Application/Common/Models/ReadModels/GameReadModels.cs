@@ -21,6 +21,7 @@ public sealed record GameDetailsReadModel(
     DateTimeOffset StartedAt,
     DateTimeOffset? FinishedAt,
     int LastMoveNumber,
+    bool IsCasual,
     IReadOnlyList<MoveReadModel> Moves
 )
 {

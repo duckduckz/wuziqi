@@ -2,8 +2,6 @@ import {
     CalendarDays,
     Clock3,
     Grid3X3,
-    Handshake,
-    HeartCrack,
     Trophy,
 } from 'lucide-react';
 
@@ -14,7 +12,9 @@ import {
     type RoomDetails,
 } from '@/types/api';
 
-import { getGameResultPresentation } from '../utils/gameResultPresentation';
+import {
+    getGameResultPresentation,
+} from '../utils/gameResultPresentation';
 
 import { GameResultPlayerCard } from './GameResultPlayerCard';
 import { PostGameActions } from './PostGameActions';
@@ -36,10 +36,14 @@ function formatDuration(
 
     const milliseconds = Math.max(
         0,
-        Date.parse(finishedAt) - Date.parse(startedAt)
+        Date.parse(finishedAt) -
+            Date.parse(startedAt)
     );
 
-    const minutes = Math.floor(milliseconds / 60_000);
+    const minutes = Math.floor(
+        milliseconds / 60_000
+    );
+
     const seconds = Math.floor(
         (milliseconds % 60_000) / 1_000
     );
@@ -47,21 +51,34 @@ function formatDuration(
     return `${minutes}m ${seconds}s`;
 }
 
-function getMatchScore(game: GameDetails): string {
+function getMatchScore(
+    game: GameDetails
+): string {
     if (game.result === GameResult.Draw) {
         return '½ – ½';
     }
 
-    if (game.winnerUserId === game.blackPlayerId) {
+    if (
+        game.winnerUserId === game.blackPlayerId
+    ) {
         return '1 – 0';
     }
 
-    if (game.winnerUserId === game.whitePlayerId) {
+    if (
+        game.winnerUserId === game.whitePlayerId
+    ) {
         return '0 – 1';
     }
 
     return '–';
 }
+
+const sealCharacters = {
+    victory: '胜',
+    defeat: '败',
+    draw: '和',
+    spectator: '终',
+} as const;
 
 export function GameResultScreen({
     game,
@@ -75,161 +92,119 @@ export function GameResultScreen({
     );
 
     const blackWon =
-        game.winnerUserId === game.blackPlayerId;
+        game.winnerUserId ===
+        game.blackPlayerId;
 
     const whiteWon =
-        game.winnerUserId === game.whitePlayerId;
+        game.winnerUserId ===
+        game.whitePlayerId;
 
-    const isVictory = result.kind === 'victory';
-    const isDefeat = result.kind === 'defeat';
-    const isDraw = result.kind === 'draw';
 
-    const accentColor = isVictory
-        ? 'text-amber-300'
-        : isDefeat
-            ? 'text-rose-300'
-            : 'text-cyan-200';
+    const blackMember = room?.players.find(
+        (player) =>
+            player.userId === game.blackPlayerId
+    );
 
-    const headingGlow = isVictory
-        ? 'drop-shadow-[0_0_20px_rgba(251,191,36,0.8)]'
-        : isDefeat
-            ? 'drop-shadow-[0_0_16px_rgba(251,113,133,0.6)]'
-            : 'drop-shadow-[0_0_16px_rgba(34,211,238,0.6)]';
+    const whiteMember = room?.players.find(
+        (player) =>
+            player.userId === game.whitePlayerId
+    );
 
-    const roomLabel = room?.name ?? game.roomId.slice(0, 8);
+
+    const sealCharacter =
+        sealCharacters[result.kind];
 
     return (
         <section
+            className="ink-result"
+            data-result={result.kind}
             aria-label="Game result"
-            className="overflow-hidden rounded-[24px] bg-[#07162f]/95"
         >
-            {/* Decorative hero */}
-            <div
+
+            <span
                 className="
-                    relative flex min-h-[240px]
-                    flex-col items-center justify-center
-                    overflow-hidden px-5 py-7 text-center
-                    sm:min-h-[270px]
+                    ink-result__art
+                    ink-result__art--plum
                 "
-            >
-                <img
-                    src="/assets/game-results/defeat-decoration.webp"
-                    alt=""
-                    className="
-                        pointer-events-none absolute inset-0
-                        h-full w-full object-cover
-                        object-center opacity-75
-                    "
-                />
+                aria-hidden="true"
+            />
+
+            <span
+                className="
+                    ink-result__art
+                    ink-result__art--bamboo
+                "
+                aria-hidden="true"
+            />
+
+            <span
+                className="
+                    ink-result__art
+                    ink-result__art--pavilion
+                "
+                aria-hidden="true"
+            />
+
+            {/* Result heading */}
+            <header className="ink-result__hero">
 
                 <div
-                    className="
-                        pointer-events-none absolute inset-0
-                        bg-gradient-to-b
-                        from-[#06122d]/65
-                        via-[#07183b]/30
-                        to-[#07162f]/95
-                    "
-                />
-
-                <div className="relative z-10">
-                    <h2 className="text-2xl font-black tracking-wide text-white sm:text-3xl">
-                        Game Result
-                    </h2>
-
-                    <p className="mt-2 text-xs text-slate-200 sm:text-sm">
-                        Standard (15 × 15)
-                        <span className="mx-2 text-cyan-300">•</span>
-                        Room: {roomLabel}
-                    </p>
-
-                    <div
-                        className={`
-                            mx-auto mt-5 flex h-20 w-20
-                            items-center justify-center
-                            rounded-full border
-                            bg-slate-950/55
-                            backdrop-blur-sm
-                            ${accentColor}
-                            ${
-                                isVictory
-                                    ? 'border-amber-300/70 shadow-[0_0_35px_rgba(245,158,11,0.4)]'
-                                    : isDefeat
-                                        ? 'border-rose-300/60 shadow-[0_0_25px_rgba(244,63,94,0.25)]'
-                                        : 'border-cyan-300/60 shadow-[0_0_25px_rgba(34,211,238,0.25)]'
-                            }
-                        `}
-                    >
-                        {isVictory ? (
-                            <Trophy size={48} strokeWidth={1.8} />
-                        ) : isDefeat ? (
-                            <HeartCrack size={44} strokeWidth={1.8} />
-                        ) : isDraw ? (
-                            <Handshake size={44} strokeWidth={1.8} />
-                        ) : (
-                            <Trophy size={44} strokeWidth={1.8} />
-                        )}
-                    </div>
-
-                    <h3
-                        className={`
-                            mt-3 text-4xl font-black
-                            italic tracking-wide
-                            sm:text-5xl
-                            ${accentColor}
-                            ${headingGlow}
-                        `}
-                    >
-                        {result.title}
-                    </h3>
-
-                    <p className="mx-auto mt-2 max-w-lg text-sm text-slate-100">
-                        {result.description}
-                    </p>
-
-                    {result.isForfeit && (
-                        <span
-                            className="
-                                mt-3 inline-block rounded-full
-                                border border-amber-300/40
-                                bg-slate-950/60 px-3 py-1
-                                text-xs font-semibold text-amber-200
-                            "
-                        >
-                            Finished by Forfeit
-                        </span>
-                    )}
-                </div>
-            </div>
-
-            <div className="space-y-5 px-4 pb-5 pt-3 sm:px-6 sm:pb-6">
-                {/* Player cards and match score */}
-                <div
-                    className="
-                        grid grid-cols-1 items-center gap-3
-                        sm:grid-cols-[minmax(0,1fr)_110px_minmax(0,1fr)]
-                    "
+                    className="ink-result__seal"
+                    aria-hidden="true"
                 >
+                    <span className="ink-result__seal-character">
+                        {sealCharacter}
+                    </span>
+                </div>
+
+                {/* <p
+                    className="ink-result__motto"
+                    aria-hidden="true"
+                >
+                    Game Result
+                </p> */}
+
+                <h2 className="ink-result__title">
+                    {result.title}
+                </h2>
+
+                <p className="ink-result__description">
+                    {result.description}
+                </p>
+
+
+                {result.isForfeit && (
+                    <span className="ink-result__forfeit">
+                        Finished by Forfeit
+                    </span>
+                )}
+            </header>
+
+            {/* Final game details */}
+            <div className="ink-result__body">
+                <div className="ink-result__players">
                     <GameResultPlayerCard
                         game={game}
                         playerId={game.blackPlayerId}
                         color="black"
                         isWinner={blackWon}
                         isViewer={viewerUserId === game.blackPlayerId}
+                        fallbackName={
+                            blackMember?.displayName ||
+                            blackMember?.userName
+                        }
+                        isGuest={
+                            blackMember?.userName.startsWith('Guest-') ?? false
+                        }
+
                     />
 
-                    <div className="text-center">
-                        <p className="text-xs font-semibold uppercase tracking-widest text-cyan-200">
-                            Score
-                        </p>
+                    <div className="ink-result__score">
 
-                        <p className="mt-1 whitespace-nowrap text-3xl font-black text-white sm:text-4xl">
+                        <strong className="ink-result__score-value">
                             {getMatchScore(game)}
-                        </p>
+                        </strong>
 
-                        <p className="mt-2 text-xs text-slate-400">
-                            Black – White
-                        </p>
                     </div>
 
                     <GameResultPlayerCard
@@ -237,88 +212,94 @@ export function GameResultScreen({
                         playerId={game.whitePlayerId}
                         color="white"
                         isWinner={whiteWon}
-                        isViewer={viewerUserId === game.whitePlayerId}
+                        isViewer={ viewerUserId === game.whitePlayerId}
+                        fallbackName={
+                            whiteMember?.displayName ||
+                            whiteMember?.userName
+                        }
+                        isGuest={whiteMember?.userName.startsWith('Guest-') ?? false}
                     />
                 </div>
 
-                {/* Game statistics */}
+                {/* Thin ink divider */}
                 <div
-                    className="
-                        grid grid-cols-2 gap-3
-                        rounded-xl border border-sky-400/30
-                        bg-[#102855]/65 p-4
-                        sm:grid-cols-4
-                    "
-                >
-                    <div className="text-center">
+                    className="ink-result__brush-divider"
+                    aria-hidden="true"
+                />
+
+                {/* Real match statistics */}
+                <div className="ink-result__statistics">
+                    <div className="ink-result__stat">
                         <Grid3X3
-                            size={20}
-                            className="mx-auto text-cyan-300"
+                            size={19}
+                            aria-hidden="true"
                         />
 
-                        <p className="mt-2 text-xs text-slate-400">
-                            Game Mode
-                        </p>
+                        <span>Game Mode</span>
 
-                        <p className="mt-1 text-sm font-bold text-white">
-                            Standard 15×15
-                        </p>
+
+                        <strong>
+                            {game.isCasual
+                                ? 'Casual · Unranked'
+                                : 'Standard 15×15'}
+                        </strong>
+
                     </div>
 
-                    <div className="text-center">
+                    <div className="ink-result__stat">
                         <Clock3
-                            size={20}
-                            className="mx-auto text-cyan-300"
+                            size={19}
+                            aria-hidden="true"
                         />
 
-                        <p className="mt-2 text-xs text-slate-400">
-                            Duration
-                        </p>
+                        <span>Duration</span>
 
-                        <p className="mt-1 text-sm font-bold text-white">
+                        <strong>
                             {formatDuration(
                                 game.startedAt,
                                 game.finishedAt
                             )}
-                        </p>
+                        </strong>
                     </div>
 
-                    <div className="text-center">
+                    <div className="ink-result__stat">
                         <Trophy
-                            size={20}
-                            className="mx-auto text-cyan-300"
+                            size={19}
+                            aria-hidden="true"
                         />
 
-                        <p className="mt-2 text-xs text-slate-400">
-                            Total Moves
-                        </p>
+                        <span>Total Moves</span>
 
-                        <p className="mt-1 text-sm font-bold text-white">
+                        <strong>
                             {game.lastMoveNumber}
-                        </p>
+                        </strong>
                     </div>
 
-                    <div className="text-center">
+                    <div className="ink-result__stat">
                         <CalendarDays
-                            size={20}
-                            className="mx-auto text-cyan-300"
+                            size={19}
+                            aria-hidden="true"
                         />
 
-                        <p className="mt-2 text-xs text-slate-400">
-                            Played At
-                        </p>
+                        <span>Finished At</span>
 
-                        <p className="mt-1 text-sm font-bold text-white">
+                        <strong>
                             {game.finishedAt
                                 ? new Date(
                                     game.finishedAt
                                 ).toLocaleString()
                                 : 'Unavailable'}
-                        </p>
+                        </strong>
                     </div>
                 </div>
 
-                {/* Navigation */}
+                <div
+                    className="ink-result__brush-divider"
+                    aria-hidden="true"
+                />
+
+                {/* Preserve all original navigation
+                    and rematch permission checks. */}
                 <PostGameActions
                     game={game}
                     room={room}

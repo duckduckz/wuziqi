@@ -113,6 +113,7 @@ public sealed class SocialService : ISocialService
         }
 
 
+
         var sender = await FindRequiredUserAsync(
             senderUserId,
             cancellationToken);
@@ -120,6 +121,20 @@ public sealed class SocialService : ISocialService
         await FindRequiredUserAsync(
             receiverUserId,
             cancellationToken);
+
+        var receiverRoles =
+            await _identityService.GetRolesAsync(
+                receiverUserId,
+                cancellationToken);
+
+        if (!receiverRoles.Contains(AppRoles.Player) &&
+            !receiverRoles.Contains(AppRoles.Admin))
+        {
+            throw AppException.Forbidden(
+                ErrorCodes.Forbidden,
+                "Guest players cannot receive friend requests.");
+        }
+
 
 
         return await _unitOfWork.ExecuteInTransactionAsync(

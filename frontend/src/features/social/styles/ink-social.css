@@ -1,0 +1,794 @@
+/* 1. Page foundation */
+
+.ink-social {
+    width: 100%;
+    min-width: 0;
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-body);
+}
+
+.ink-social__muted {
+    color: var(--ink-muted-color);
+
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.ink-social__error {
+    color: var(--ink-seal-red);
+
+    font-size: 0.83rem;
+    line-height: 1.5;
+}
+
+.ink-social__empty {
+    padding: 42px 15px;
+
+    color: var(--ink-muted-color);
+
+    font-family: var(--ink-font-heading);
+    font-style: italic;
+
+    text-align: center;
+}
+
+
+/* 2. Page header */
+
+.ink-social__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 20px;
+
+    margin-bottom: 30px;
+    padding: 8px 0 18px;
+
+    border-bottom: 1px solid rgba(120, 109, 98, 0.34);
+}
+
+.ink-social__heading {
+    min-width: 0;
+}
+
+.ink-social__eyebrow {
+    margin: 0 0 8px;
+
+    color: var(--ink-seal-red);
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.76rem;
+
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+}
+
+.ink-social__title {
+    position: relative;
+
+    display: inline-block;
+
+    margin: 0;
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-heading);
+    font-size: clamp(2.1rem, 3vw, 3rem);
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.ink-social__title::after {
+    position: absolute;
+
+    right: 8%;
+    bottom: -7px;
+    left: 0;
+
+    height: 4px;
+
+    background: var(--ink-seal-red);
+
+    clip-path: polygon(0 45%,
+            12% 8%,
+            45% 0%,
+            82% 20%,
+            100% 55%,
+            71% 90%,
+            28% 75%);
+
+    content: "";
+}
+
+.ink-social__subtitle {
+    margin: 18px 0 0;
+
+    color: var(--ink-muted-color);
+
+    font-size: 0.89rem;
+    line-height: 1.55;
+}
+
+
+/* 3. Three-column structure */
+
+.ink-social__layout {
+    display: grid;
+
+    grid-template-columns:
+        150px minmax(0, 1fr) minmax(265px, 305px);
+
+    align-items: start;
+
+    gap: clamp(16px, 2vw, 30px);
+}
+
+.ink-social__layout>* {
+    min-width: 0;
+}
+
+
+/* 4. Simple navigation */
+
+.ink-social__navigation {
+    padding: 18px 0;
+}
+
+.ink-social__nav {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.ink-social__nav-link {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    min-height: 43px;
+    padding: 8px 12px;
+
+    color: #605C55;
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.9rem;
+
+    transition:
+        color 180ms ease,
+        background-color 180ms ease;
+}
+
+.ink-social__nav-link:hover {
+    background: rgba(52, 84, 89, 0.07);
+    color: var(--ink-black);
+}
+
+.ink-social__nav-link[aria-current="page"] {
+    color: var(--ink-black);
+
+    background: rgba(184, 203, 184, 0.26);
+
+    font-weight: 700;
+}
+
+.ink-social__nav-link[aria-current="page"]::before {
+    position: absolute;
+
+    top: 8px;
+    bottom: 8px;
+    left: 0;
+
+    width: 3px;
+
+    background: var(--ink-seal-red);
+
+    content: "";
+}
+
+.ink-social__nav-link:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 2px;
+}
+
+
+/* 5. Continuous rice-paper sheets */
+
+.ink-social__sheet {
+    position: relative;
+    isolation: isolate;
+
+    min-width: 0;
+
+    padding: 25px 25px 30px;
+
+    background: transparent;
+
+    color: var(--ink-black);
+}
+
+/*
+ * The background uses the existing brush mask.
+ * We mask the decoration layer, not the content.
+ */
+
+.ink-social__sheet::before {
+    position: absolute;
+
+    inset: -11px -13px;
+
+    z-index: -1;
+
+    background:
+        radial-gradient(ellipse at 19% 5%,
+            rgba(255, 255, 255, 0.72),
+            transparent 48%),
+        radial-gradient(ellipse at 90% 94%,
+            rgba(135, 156, 143, 0.13),
+            transparent 47%),
+        linear-gradient(180deg,
+            rgba(250, 247, 242, 0.97),
+            rgba(241, 236, 227, 0.95));
+
+    -webkit-mask-image:
+        url("/assets/ink/decorations/game-paper-brush-mask.svg");
+
+    mask-image:
+        url("/assets/ink/decorations/game-paper-brush-mask.svg");
+
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+
+    pointer-events: none;
+
+    content: "";
+}
+
+
+/* 6. Existing landscape decoration */
+
+.ink-social__sheet::after {
+    position: absolute;
+
+    z-index: -1;
+
+    background-repeat: no-repeat;
+    background-size: contain;
+
+    pointer-events: none;
+
+    content: "";
+}
+
+.ink-social__sheet--main::after {
+    right: -10px;
+    bottom: -12px;
+
+    width: 250px;
+    height: 220px;
+
+    background-image:
+        url("/assets/ink/decorations/pavilion-blossom.webp");
+
+    background-position: right bottom;
+
+    opacity: 0.10;
+}
+
+.ink-social__sheet--aside::after {
+    right: -20px;
+    bottom: 0;
+
+    width: 160px;
+    height: 220px;
+
+    background-image:
+        url("/assets/ink/decorations/bamboo.webp");
+
+    background-position: right bottom;
+
+    opacity: 0.12;
+}
+
+
+/* 7. Section headings */
+
+.ink-social__section-heading {
+    margin-bottom: 18px;
+}
+
+.ink-social__section-heading .ink-section-title {
+    font-size: 1.14rem;
+}
+
+.ink-social__request-groups {
+    display: flex;
+    flex-direction: column;
+
+    gap: 27px;
+}
+
+.ink-social__subsection+.ink-social__subsection {
+    padding-top: 22px;
+
+    border-top: 1px solid rgba(120, 109, 98, 0.25);
+}
+
+.ink-social__subsection>h3 {
+    margin: 0 0 15px;
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-heading);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+
+/* 8. Tabs — preserve existing accessible Tabs */
+
+.ink-social__tabs {
+    min-width: 0;
+}
+
+.ink-social .ink-tablist {
+    margin-bottom: 6px;
+
+    border-bottom: 1px solid rgba(120, 109, 98, 0.34);
+}
+
+.ink-social .ink-tab {
+    font-family: var(--ink-font-heading);
+    font-size: 0.9rem;
+
+    white-space: nowrap;
+}
+
+.ink-social .ink-tab[aria-selected="true"] {
+    color: var(--ink-black);
+    font-weight: 700;
+}
+
+
+/* 9. Search and status filter */
+
+.ink-social__friends-list {
+    min-width: 0;
+}
+
+.ink-social__filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-bottom: 16px;
+}
+
+.ink-social__search-wrap {
+    position: relative;
+
+    flex: 1;
+    min-width: 180px;
+}
+
+.ink-social__search-icon {
+    position: absolute;
+
+    top: 50%;
+    left: 13px;
+
+    z-index: 1;
+
+    color: var(--ink-muted-color);
+
+    transform: translateY(-50%);
+
+    pointer-events: none;
+}
+
+.ink-social__search,
+.ink-social__select {
+    min-height: 43px;
+
+    border: 1px solid rgba(128, 115, 100, 0.52);
+
+    border-radius: 5px;
+
+    background: rgba(251, 248, 242, 0.66);
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-body);
+    font-size: 0.85rem;
+
+    box-shadow: none;
+    color-scheme: light;
+}
+
+.ink-social__search {
+    width: 100%;
+
+    padding: 9px 12px 9px 40px;
+}
+
+.ink-social__select {
+    min-width: 155px;
+
+    padding: 9px 12px;
+}
+
+.ink-social__search::placeholder {
+    color: #91867A;
+}
+
+.ink-social__search:focus-visible,
+.ink-social__select:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 2px;
+}
+
+
+/* 10. Flat social lists */
+
+.ink-social__list {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.ink-social__list>li {
+    border-bottom: 1px solid rgba(120, 109, 98, 0.25);
+}
+
+.ink-social__list>li:last-child {
+    border-bottom: 0;
+}
+
+.ink-social__friend-row,
+.ink-social__request-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    min-width: 0;
+    padding: 15px 2px;
+}
+
+.ink-social__friend-row {
+    transition: background-color 150ms ease;
+}
+
+.ink-social__friend-row:hover {
+    background: rgba(184, 203, 184, 0.12);
+}
+
+
+/* 11. Friend information */
+
+.ink-social__friend-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.ink-social__friend-name,
+.ink-social__request-name {
+    display: block;
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.94rem;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+.ink-social__friend-name:hover {
+    color: var(--ink-seal-red);
+}
+
+.ink-social__friend-handle {
+    margin: 4px 0;
+
+    color: var(--ink-muted-color);
+    font-size: 0.76rem;
+}
+
+.ink-social__friend-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px;
+}
+
+.ink-social__friend-error {
+    flex-basis: 100%;
+}
+
+.ink-social .ink-social__friend-row [role="status"] {
+    color: var(--ink-muted-color);
+}
+
+
+/* 12. Friend request status */
+
+.ink-social__request-row>.min-w-0 {
+    min-width: 0;
+}
+
+.ink-social__request-status {
+    color: var(--ink-muted-color);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ink-social__request-status--pending {
+    color: #977144;
+}
+
+
+/* 13. Pagination */
+
+.ink-social__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 14px;
+
+    margin-top: 19px;
+    padding-top: 15px;
+
+    border-top: 1px solid rgba(120, 109, 98, 0.30);
+}
+
+.ink-social__pagination-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+.ink-social__page-number {
+    color: var(--ink-black);
+
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.ink-social__presence-note {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 7px;
+
+    margin: 18px 0 0;
+
+    color: var(--ink-muted-color);
+
+    font-size: 0.77rem;
+}
+
+
+/* 14. Right summary */
+
+.ink-social__sheet--aside {
+    padding: 25px 19px 27px;
+}
+
+.ink-social__summary-section {
+    min-width: 0;
+}
+
+.ink-social__summary-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 5px 10px;
+
+    margin-bottom: 13px;
+}
+
+.ink-social__summary-heading .ink-section-title {
+    min-height: 36px;
+
+    padding: 6px 19px 6px 13px;
+
+    font-size: 0.94rem;
+}
+
+.ink-social__text-action {
+    border: 0;
+
+    background: transparent;
+
+    color: var(--ink-jade);
+
+    font-family: var(--ink-font-heading);
+    font-size: 0.82rem;
+
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.ink-social__text-action:hover {
+    color: var(--ink-seal-red);
+}
+
+.ink-social__summary-caption {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    margin: 0 0 12px;
+
+    color: var(--ink-muted-color);
+
+    font-size: 0.77rem;
+}
+
+.ink-social__summary-caption svg {
+    flex-shrink: 0;
+
+    color: var(--ink-jade);
+}
+
+.ink-social__divider {
+    height: 2px;
+
+    margin: 24px 0;
+
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(83, 94, 87, 0.40),
+            transparent);
+}
+
+
+/* 15. Buttons inside Friends page */
+
+.ink-social .ink-button {
+    border-radius: 5px;
+    box-shadow: none;
+}
+
+.ink-social .ink-button[data-variant="primary"] {
+    border: 1px solid var(--ink-jade);
+
+    background: var(--ink-jade);
+    color: #FFFFFF;
+}
+
+.ink-social .ink-button[data-variant="primary"]:hover:not(:disabled) {
+    background: #456970;
+}
+
+.ink-social .ink-button[data-variant="outline"] {
+    border: 1px solid rgba(128, 115, 100, 0.58);
+
+    background: rgba(250, 247, 242, 0.48);
+
+    color: var(--ink-black);
+}
+
+.ink-social .ink-button[data-variant="outline"]:hover:not(:disabled) {
+    background: rgba(52, 84, 89, 0.08);
+}
+
+.ink-social .ink-button[data-variant="danger"] {
+    background: var(--ink-seal-red);
+    color: #FFFFFF;
+}
+
+.ink-social .ink-button:focus-visible {
+    outline-color: var(--ink-jade);
+}
+
+
+/* 16. Responsive — smaller desktops */
+
+@media (max-width: 1100px) {
+    .ink-social__layout {
+        grid-template-columns:
+            minmax(0, 1fr) minmax(245px, 300px);
+    }
+
+    .ink-social__navigation {
+        grid-column: 1 / -1;
+
+        padding: 0;
+    }
+
+    .ink-social__nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+
+        gap: 8px;
+    }
+}
+
+
+/* 17. Responsive — tablets and mobile */
+
+@media (max-width: 760px) {
+    .ink-social__layout {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 20px;
+    }
+
+    .ink-social__navigation {
+        grid-column: auto;
+    }
+
+    .ink-social__sheet {
+        padding: 21px 17px 25px;
+    }
+
+    .ink-social__sheet::before {
+        inset: -7px -6px;
+    }
+
+    .ink-social__sheet--aside {
+        padding: 21px 17px 25px;
+    }
+
+    .ink-social__sheet::after {
+        opacity: 0.07;
+    }
+}
+
+@media (max-width: 480px) {
+    .ink-social__header {
+        align-items: flex-start;
+
+        gap: 16px;
+    }
+
+    .ink-social__title {
+        font-size: 2.2rem;
+    }
+
+    .ink-social__filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ink-social__search-wrap,
+    .ink-social__select {
+        width: 100%;
+    }
+
+    .ink-social__friend-actions {
+        width: 100%;
+        padding-left: 4px;
+    }
+
+    .ink-social .ink-tab {
+        padding-inline: 8px;
+
+        font-size: 0.78rem;
+    }
+}

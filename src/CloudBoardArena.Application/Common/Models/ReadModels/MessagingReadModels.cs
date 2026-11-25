@@ -1,5 +1,3 @@
-using System.Dynamic;
-
 namespace CloudBoardArena.Application.Common.Models.ReadModels;
 
 public sealed record LobbyMessageReadModel(
@@ -41,6 +39,7 @@ public sealed record PrivateMessageReadModel(
     DateTimeOffset? ReadAt);
 
 
+
 public sealed record ConversationReadModel(
     Guid ConversationId,
     Guid OtherUserId,
@@ -53,4 +52,6 @@ public sealed record ConversationReadModel(
 {
     public string LastMessagePreview { get; init; }
     public Guid? LastMessageSenderUserId { get; init; }
+    public bool IsBlocked { get; init; }
 }
+

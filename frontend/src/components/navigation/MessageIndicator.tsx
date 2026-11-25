@@ -30,6 +30,7 @@ export function MessageIndicator() {
             }
             title={isError ? 'Unable to load unread message count' : 'Private messages'}
             className="
+                ink-header__indicator
                 relative inline-flex h-10 w-10
                 shrink-0 items-center justify-center
                 rounded-xl border border-white/10
@@ -45,6 +46,7 @@ export function MessageIndicator() {
                 <span
                     aria-hidden="true"
                     className="
+                        ink-header__count
                         absolute -top-2 -right-2
                         flex min-h-5 min-w-5 items-center
                         justify-center rounded-full

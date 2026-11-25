@@ -1,4 +1,13 @@
-import type { Guid, PagedResult, PlayerProfile, PlayerSearchQuery, RatingHistoryPoint, UserSearchResult } from "@/types/api";
+import type {
+    Guid,
+    GameHistoryItem,
+    PageQuery,
+    PagedResult,
+    PlayerProfile,
+    PlayerSearchQuery,
+    RatingHistoryPoint,
+    UserSearchResult,
+} from '@/types/api';
 import { httpClient } from "./httpClient";
 
 export const playersApi = {
@@ -48,6 +57,46 @@ export const playersApi = {
 
         return response.data;
     },
+
+
+    async getHistory(
+        userId: Guid,
+        query: PageQuery = {},
+        signal?: AbortSignal
+    ): Promise<PagedResult<GameHistoryItem>> {
+        const response = await httpClient.get<
+            PagedResult<GameHistoryItem>
+        >(
+            `/players/${userId}/history`,
+            {
+                params: query,
+                signal,
+            }
+        );
+
+        return response.data;
+    },
+
+
+    async getGameHistory(
+        userId: Guid,
+        query: PageQuery = {},
+        signal?: AbortSignal
+    ): Promise<PagedResult<GameHistoryItem>> {
+        const response = await httpClient.get<
+            PagedResult<GameHistoryItem>
+        >(
+            `/players/${userId}/history`,
+            {
+                params: query,
+                signal,
+            }
+        );
+
+        return response.data;
+    },
+
+
 
 };
 

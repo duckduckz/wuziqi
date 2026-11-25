@@ -6,12 +6,7 @@ import {
     Users,
 } from 'lucide-react';
 
-import { Panel } from '@/components/ui';
-
-import {
-    RoomVisibility,
-    type RoomDetails,
-} from '@/types/api';
+import { RoomVisibility, type RoomDetails } from '@/types/api';
 
 interface RoomInfoPanelProps {
     room: RoomDetails;
@@ -41,35 +36,57 @@ export function RoomInfoPanel({
         },
         {
             label: 'Spectators',
-            value: room.allowSpectators ? 'Allowed' : 'Disabled',
+            value: room.allowSpectators
+                ? 'Allowed'
+                : 'Disabled',
             icon: Eye,
         },
         {
             label: 'Created',
-            value: new Date(room.createdAt).toLocaleString(),
+            value: new Date(
+                room.createdAt
+            ).toLocaleString(),
             icon: CalendarDays,
         },
     ];
 
     return (
-        <Panel title="Room Information">
-            <dl className="divide-y divide-white/10">
+        <section
+            className="ink-room__section"
+            aria-labelledby="room-information-heading"
+        >
+            <h2
+                id="room-information-heading"
+                className="ink-room__section-heading"
+            >
+                Room Information
+            </h2>
+
+            <dl className="ink-room__info-list">
                 {details.map((detail) => {
                     const Icon = detail.icon;
 
                     return (
                         <div
                             key={detail.label}
-                            className="flex items-center justify-between gap-3 py-3 text-sm"
+                            className="ink-room__info-row"
                         >
-                            <dt className="flex items-center gap-2 text-slate-400">
-                                <Icon size={16} className="text-cyan-300" />
+                            <dt className="ink-room__info-label">
+                                <Icon
+                                    size={15}
+                                    aria-hidden="true"
+                                />
+
                                 {detail.label}
                             </dt>
 
                             <dd
-                                className="min-w-0 truncate text-right font-medium text-white"
-                                title={detail.label === 'Room ID' ? room.id : undefined}
+                                className="ink-room__info-value"
+                                title={
+                                    detail.label === 'Room ID'
+                                        ? room.id
+                                        : undefined
+                                }
                             >
                                 {detail.value}
                             </dd>
@@ -77,6 +94,6 @@ export function RoomInfoPanel({
                     );
                 })}
             </dl>
-        </Panel>
+        </section>
     );
 }

@@ -1,13 +1,16 @@
-import { useEffect, useState } from "react";
-import { Search, UserRound, DoorOpen } from 'lucide-react';
+import {useEffect,useState} from 'react';
+import {DoorOpen,Search,UserRound} from 'lucide-react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Modal } from '@/components/ui';
-import { Avatar } from '@/components/ui';
+
+import {Avatar,Modal,} from '@/components/ui';
+
 import { playersApi } from '@/lib/api/playerApi';
 import { roomsApi } from '@/lib/api/roomsApi';
 import { queryKeys } from '@/lib/api/queryKeys';
+
 import { RoomVisibility } from '@/types/api';
+
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 const roomQuery = {
@@ -20,23 +23,25 @@ export function GlobalSearch() {
     const { isAuthenticated } = useAuth();
 
     const [open, setOpen] = useState(false);
+
     const [searchText, setSearchText] = useState('');
+
     const [debouncedSearch, setDebouncedSearch] =
         useState('');
 
     useEffect(() => {
         const timeout = window.setTimeout(() => {
-            setDebouncedSearch(
-                searchText.trim()
-            );
+            setDebouncedSearch(searchText.trim());
         }, 300);
 
-        return() => {
+        return () => {
             window.clearTimeout(timeout);
         };
-    },[searchText]);
-    
-    const hasSearch = open && debouncedSearch.length >= 2;
+    }, [searchText]);
+
+    const hasSearch =
+        open && debouncedSearch.length >= 2;
+
     const playerQueryParams = {
         q: debouncedSearch,
         page: 1,
@@ -44,59 +49,81 @@ export function GlobalSearch() {
     };
 
     const playerQuery = useQuery({
-        queryKey: queryKeys.players.search(playerQueryParams),
-        queryFn: ({ signal }) => playersApi.search(playerQueryParams, signal),
+        queryKey: queryKeys.players.search(
+            playerQueryParams
+        ),
+
+        queryFn: ({ signal }) =>
+            playersApi.search(
+                playerQueryParams,
+                signal
+            ),
+
         enabled: hasSearch && isAuthenticated,
+
         staleTime: 30_000,
     });
 
     const roomsQuery = useQuery({
         queryKey: queryKeys.rooms.list(roomQuery),
-        queryFn: ({ signal }) => roomsApi.getRooms(roomQuery, signal),
+
+        queryFn: ({ signal }) =>
+            roomsApi.getRooms(
+                roomQuery,
+                signal
+            ),
+
         enabled: hasSearch,
+
         staleTime: 30_000,
     });
 
-    const roomMatches = (roomsQuery.data?.items ?? []).filter((room) => {
-        const term = debouncedSearch.toLowerCase();
+    const roomMatches = (
+        roomsQuery.data?.items ?? []
+    )
+        .filter((room) => {
+            const term = debouncedSearch.toLowerCase();
 
-        return (
-            room.name.toLowerCase().includes(term) || room.hostDisplayName.toLowerCase().includes(term)
-        );
-    })
-    .slice(0,6)
+            return (
+                room.name.toLowerCase().includes(term) ||
+                room.hostDisplayName
+                    .toLowerCase()
+                    .includes(term)
+            );
+        })
+        .slice(0, 6);
 
     function closeSearch() {
         setOpen(false);
         setSearchText('');
-        setDebouncedSearch('');        
+        setDebouncedSearch('');
     }
 
     return (
         <>
+            {/* Header search trigger */}
             <button
                 type="button"
                 onClick={() => setOpen(true)}
                 aria-label="Open global search"
-                className="
-                    inline-flex h-10 items-center
-                    gap-2 rounded-xl
-                    border border-cyan-400/20
-                    bg-slate-900/70
-                    px-3 text-sm text-slate-300
-                    hover:border-cyan-400/60
-                    hover:text-white
-                    focus-visible:outline-2
-                    focus-visible:outline-cyan-300                
-                "
+                className="ink-header__search"
             >
-                <Search size={19} />
+                <Search
+                    size={19}
+                    aria-hidden="true"
+                />
 
-                <span className="hidden xl:inline">
+                <span
+                    className="
+                        ink-header__search-label
+                        truncate text-sm
+                    "
+                >
                     Search users or rooms...
                 </span>
             </button>
 
+            {/* Existing search dialog */}
             <Modal
                 open={open}
                 title="Search CloudBoard Arena"
@@ -104,137 +131,213 @@ export function GlobalSearch() {
                 onClose={closeSearch}
             >
                 <div className="space-y-6">
-                    <label
-                        htmlFor="global-search-input"
-                        className="block text-sm font-semibold text-slate-200"
-                    >
-                        Search players or rooms
+                    <div className="space-y-2">
+                        <label
+                            htmlFor="global-search-input"
+                            className="
+                                block text-sm font-semibold
+                                text-ink-panel-text
+                            "
+                        >
+                            Search players or rooms
+                        </label>
 
-                    </label>
-
-                    <input
-                        id="global-search-input"
-                        type="search"
-                        autoComplete="off"
-                        value={searchText}
-                        onChange={(event) => setSearchText(event.target.value)}
-                        placeholder="Enter at least 2 characters..."
-                        className="
-                            min-h-12 w-full rounded-xl
-                            border border-cyan-400/30
-                            bg-slate-950/80 px-4
-                            text-white outline-none
-                            focus:border-cyan-300                        
-                        "
-                    />
+                        <input
+                            id="global-search-input"
+                            type="search"
+                            autoComplete="off"
+                            value={searchText}
+                            onChange={(event) => {
+                                setSearchText(event.target.value);
+                            }}
+                            placeholder="Enter at least 2 characters..."
+                            className="
+                                ink-bare-input
+                                w-full px-4 py-3 text-sm
+                            "
+                        />
+                    </div>
 
                     {searchText.trim().length < 2 ? (
-                        <p className="text-sm text-slate-400">
-                            Type at lease two characters to search.
-                        </p>    
+                        <p className="ink-search__muted text-sm">
+                            Type at least two characters to search.
+                        </p>
                     ) : (
                         <>
+                            {/* Players */}
                             <section className="space-y-3">
-                                <h3 className="flex items-center gap-2 font-semibold text-white">
-                                    <UserRound size={18} />
+                                <h3
+                                    className="
+                                        ink-search__title
+                                        flex items-center gap-2
+                                    "
+                                >
+                                    <UserRound
+                                        size={18}
+                                        aria-hidden="true"
+                                    />
+
                                     Players
                                 </h3>
 
                                 {!isAuthenticated ? (
-                                    <p className="text-sm text-slate-400">
+                                    <p
+                                        className="
+                                            ink-search__muted
+                                            text-sm
+                                        "
+                                    >
                                         <Link
                                             to="/login"
                                             onClick={closeSearch}
-                                            className="text-cyan-300 underline"
+                                            className="ink-link"
                                         >
                                             Log in
                                         </Link>{' '}
                                         to search for players
-
-                                    </p>   
+                                    </p>
                                 ) : !hasSearch || playerQuery.isPending ? (
-                                    <p role="status" className="text-sm text-slate-400">
+                                    <p
+                                        role="status"
+                                        className="
+                                            ink-search__muted
+                                            text-sm
+                                        "
+                                    >
                                         Searching players...
                                     </p>
                                 ) : playerQuery.isError ? (
-                                    <p role="alert" className="text-sm text-red-300">
+                                    <p
+                                        role="alert"
+                                        className="
+                                            text-sm text-ink-red
+                                        "
+                                    >
                                         Player search is unavailable.
                                     </p>
                                 ) : playerQuery.data.items.length === 0 ? (
-                                    <p className="text-sm text-slate-400">
+                                    <p
+                                        className="
+                                            ink-search__muted
+                                            text-sm
+                                        "
+                                    >
                                         No matching players
                                     </p>
                                 ) : (
-                                    <div className="space-y-2">
-                                        {playerQuery.data.items.map((player) => (
-                                            <Link
-                                                key={player.userId}
-                                                to={`/players/${player.userId}`}
-                                                onClick={closeSearch}
-                                                className="
-                                                flex items-center gap-3
-                                                rounded-xl bg-slate-800/60
-                                                p-2 hover:bg-slate-700/70
-                                                "                                            
-                                            >
-                                                <Avatar
-                                                    name={player.displayName}
-                                                    src={player.avatarUrl}
-                                                    size="sm"                                                
-                                                />
+                                    <div className="space-y-1">
+                                        {playerQuery.data.items.map(
+                                            (player) => (
+                                                <Link
+                                                    key={player.userId}
+                                                    to={`/players/${player.userId}`}
+                                                    onClick={closeSearch}
+                                                    className="ink-search-result"
+                                                >
+                                                    <Avatar
+                                                        name={player.displayName}
+                                                        src={player.avatarUrl}
+                                                        size="sm"
+                                                    />
 
-                                                <div>
-                                                    <p className="text-sm font-medium text-white">
+                                                    <span
+                                                        className="
+                                                            min-w-0 truncate
+                                                            text-sm font-medium
+                                                        "
+                                                    >
                                                         {player.displayName}
-                                                    </p>
-                                                </div>
-                                            </Link>
-                                        ))}
+                                                    </span>
+                                                </Link>
+                                            )
+                                        )}
                                     </div>
                                 )}
                             </section>
 
-                            <section className="space-y-3 border-t border-white/10 pt-4">
-                                <h3 className="flex items-center gap-2 font-semibold text-white">
-                                    <DoorOpen size={18} />
+                            {/* Public Rooms */}
+                            <section
+                                className="
+                                    ink-search__section
+                                    space-y-3
+                                "
+                            >
+                                <h3
+                                    className="
+                                        ink-search__title
+                                        flex items-center gap-2
+                                    "
+                                >
+                                    <DoorOpen
+                                        size={18}
+                                        aria-hidden="true"
+                                    />
+
                                     Public Rooms
                                 </h3>
 
-                                <p className="text-xs text-slate-400">
-                                    Searches only the first 50 public rooms
-                                    returned by the API. This is not a
-                                    search of every room on the server.                                    
+                                <p
+                                    className="
+                                        ink-search__muted
+                                        text-xs
+                                    "
+                                >
+                                    Searches only the first 50 public
+                                    rooms returned by the API.
+                                    This is not a search of every
+                                    room on the server.
                                 </p>
 
                                 {!hasSearch || roomsQuery.isPending ? (
-                                    <p role="status" className="text-sm text-slate-400">
+                                    <p
+                                        role="status"
+                                        className="
+                                            ink-search__muted
+                                            text-sm
+                                        "
+                                    >
                                         Searching loaded rooms...
                                     </p>
                                 ) : roomsQuery.isError ? (
-                                    <p role="alert" className="text-sm text-red-300">
+                                    <p
+                                        role="alert"
+                                        className="
+                                            text-sm text-ink-red
+                                        "
+                                    >
                                         Unable to load rooms.
                                     </p>
                                 ) : (
-                                    <div className="space-y-2">
+                                    <div className="space-y-1">
                                         {roomMatches.map((room) => (
                                             <Link
                                                 key={room.roomId}
                                                 to={`/rooms/${room.roomId}`}
                                                 onClick={closeSearch}
                                                 className="
-                                                block rounded-xl
-                                                bg-slate-800/60 px-3 py-2
-                                                hover:bg-slate-700/70
-                                                "                                            
+                                                    ink-search-result
+                                                    block
+                                                "
                                             >
-                                                <span className="block text-sm font-medium text-white">
+                                                <span
+                                                    className="
+                                                        block text-sm
+                                                        font-medium
+                                                    "
+                                                >
                                                     {room.name}
                                                 </span>
 
-                                                <span className="text-xs text-slate-400">
+                                                <span
+                                                    className="
+                                                        ink-search__muted
+                                                        block text-xs
+                                                    "
+                                                >
                                                     Host: {room.hostDisplayName}
-                                                    {' . '}
-                                                    {room.playerCount}/{room.maxPlayers} players
+                                                    {' · '}
+                                                    {room.playerCount}/
+                                                    {room.maxPlayers} players
                                                 </span>
                                             </Link>
                                         ))}
@@ -245,7 +348,6 @@ export function GlobalSearch() {
                     )}
                 </div>
             </Modal>
-        
         </>
     );
 }

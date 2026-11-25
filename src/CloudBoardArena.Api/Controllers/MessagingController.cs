@@ -20,7 +20,7 @@ public sealed class MessagingController : ControllerBase
     }
 
     // LOBBY CHAT
-
+    [AllowAnonymous]
     [HttpGet("messages/lobby")]
     public async Task<ActionResult<IReadOnlyList<LobbyMessageReadModel>>>
         GetLobby(
@@ -102,6 +102,29 @@ public sealed class MessagingController : ControllerBase
             query.ToPageRequest(), ct));
     }
 
+
+    [HttpGet("conversations/{conversationId:guid}")]
+    [ProducesResponseType(
+        typeof(ConversationReadModel),
+        StatusCodes.Status200OK)]
+    [ProducesResponseType(
+        StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(
+        StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ConversationReadModel>>
+        GetConversationDetails(
+            Guid conversationId,
+            CancellationToken ct)
+    {
+        var result =
+            await _service.GetConversationDetailsAsync(
+                conversationId,
+                ct);
+
+        return Ok(result);
+    }
+
+
     [HttpGet("conversations/unread-count")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetUnreadCount(
@@ -130,10 +153,13 @@ public sealed class MessagingController : ControllerBase
             ct));
     }
 
+
     [HttpPost("conversations/{conversationId:guid}/messages")]
+    [EnableRateLimiting(RateLimitPolicies.DirectMessage)]
     public async Task<ActionResult<PrivateMessageReadModel>>
         SendPrivateMessage(
-            Guid conversationId,
+
+                Guid conversationId,
             [FromBody] SendPrivateMessageRequest request,
             CancellationToken ct)
     {

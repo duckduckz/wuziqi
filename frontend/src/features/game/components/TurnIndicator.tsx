@@ -14,49 +14,58 @@ export function TurnIndicator({
 
         if (game.result === GameResult.Draw) {
             message = 'Draw';
-        } else if (game.result === GameResult.Forfeit) {
+        } else if (
+            game.result === GameResult.Forfeit
+        ) {
             message = 'Game Finished by Forfeit';
-        } else if (game.result === GameResult.BlackWin) {
+        } else if (
+            game.result === GameResult.BlackWin
+        ) {
             message = 'Black Wins';
-        } else if (game.result === GameResult.WhiteWin) {
+        } else if (
+            game.result === GameResult.WhiteWin
+        ) {
             message = 'White Wins';
         }
 
         return (
-            <div className="rounded-xl border border-amber-400/50 bg-amber-400/10 px-4 py-3 text-center font-bold text-amber-200">
+            <p
+                className="
+                    ink-game__turn-indicator
+                    ink-game__turn-indicator--finished
+                "
+                aria-live="polite"
+            >
                 {message}
-            </div>
+            </p>
         );
     }
 
-    const blackTurn = game.currentTurnUserId === game.blackPlayerId;
+    const blackTurn =
+        game.currentTurnUserId ===
+        game.blackPlayerId;
 
     return (
         <div
+            className="ink-game__turn-indicator"
             aria-live="polite"
-            className="
-                flex items-center justify-center gap-3
-                rounded-xl border border-cyan-400/60
-                bg-cyan-400/10 px-4 py-3
-                font-bold text-cyan-200
-                shadow-[0_0_16px_rgba(0,220,245,0.15)]
-            "
         >
             <span
-                className={`
-                    h-5 w-5 rounded-full border
-                    ${
-                        blackTurn
-                            ? 'border-slate-500 bg-black'
-                            : 'border-slate-300 bg-white'
-                    }
-                `}
+                className="ink-game__stone ink-game__stone--small"
+                data-color={
+                    blackTurn ? 'black' : 'white'
+                }
+                aria-hidden="true"
             />
 
-            {blackTurn ? "Black's Turn" : "White's Turn"}
+            <span>
+                {blackTurn
+                    ? "Black's Turn"
+                    : "White's Turn"}
+            </span>
 
             {isMyTurn && (
-                <span className="text-sm text-emerald-300">
+                <span className="ink-game__turn-emphasis">
                     — Your Move
                 </span>
             )}

@@ -2,16 +2,38 @@
 @import "./tokens.css";
 @import "./components.css";
 @import "./animations.css";
+@import "./ink-tokens.css";
+@import "./ink-components.css";
+@import "./ink-layout.css";
+@import "../features/rooms/styles/ink-room.css";
+@import "../features/game/styles/ink-board.css";
+@import "../features/game/styles/ink-game.css";
+@import "./ink-dialogs.css";
+@import "../features/social/styles/ink-social.css";
+@import "../features/ai/styles/ink-ai-setup.css";
+@import "../features/ai/styles/ink-ai-game.css";
+@import "../features/play/styles/ink-play.css";
+@import "../features/auth/styles/ink-auth.css";
+@import "../features/messaging/styles/ink-messages.css";
+@import "../features/notifications/styles/ink-notifications.css";
 
 
 /* basic styling */
 :root {
-    font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family:
+        Inter,
+        system-ui,
+        -apple-system,
+        "Segoe UI",
+        sans-serif;
+
     color: var(--arena-text);
-    background:var(--arena-bg-deep);
+    background: var(--arena-bg-deep);
     color-scheme: dark;
+
     font-synthesis: none;
     text-rendering: optimizeLegibility;
+
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
@@ -31,7 +53,10 @@ body {
     min-height: 100vh;
 }
 
-button, input, textarea, select {
+button,
+input,
+textarea,
+select {
     font: inherit;
 }
 

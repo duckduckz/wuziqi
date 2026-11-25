@@ -27,10 +27,15 @@ export function DrawOfferDialog({
     onClose,
     onAction,
 }: DrawOfferDialogProps) {
-    const offeredBy = game.pendingDrawOfferedByUserId;
+    const offeredBy =
+        game.pendingDrawOfferedByUserId;
 
-    const noOffer = offeredBy === null;
-    const myOffer = offeredBy === viewerUserId;
+    const noOffer =
+        offeredBy === null;
+
+    const myOffer =
+        offeredBy === viewerUserId;
+
     const opponentOffer =
         offeredBy !== null &&
         offeredBy !== viewerUserId;
@@ -46,16 +51,18 @@ export function DrawOfferDialog({
             <div className="space-y-5">
                 <div
                     className="
-                        rounded-xl border border-cyan-400/30
-                        bg-cyan-400/10 p-5 text-center
+                        border-l-4 border-ink-jade
+                        bg-ink-paper-dark/60
+                        p-5 text-center
                     "
                 >
                     <Handshake
-                        size={38}
-                        className="mx-auto text-cyan-300"
+                        size={35}
+                        className="mx-auto text-ink-jade"
+                        aria-hidden="true"
                     />
 
-                    <h3 className="mt-3 font-bold text-white">
+                    <h3 className="mt-3 font-ink-heading text-lg font-semibold text-ink-black">
                         {noOffer
                             ? 'Offer your opponent a draw?'
                             : myOffer
@@ -63,7 +70,7 @@ export function DrawOfferDialog({
                                 : 'Your opponent offered a draw'}
                     </h3>
 
-                    <p className="mt-2 text-sm text-slate-300">
+                    <p className="mt-2 text-sm leading-6 text-ink-panel-muted">
                         {noOffer
                             ? 'Your opponent can accept or decline.'
                             : myOffer
@@ -75,7 +82,7 @@ export function DrawOfferDialog({
                 {error && (
                     <p
                         role="alert"
-                        className="text-sm text-rose-300"
+                        className="text-sm text-ink-red"
                     >
                         {error}
                     </p>
@@ -93,9 +100,15 @@ export function DrawOfferDialog({
                     {noOffer && (
                         <Button
                             disabled={isSubmitting}
-                            onClick={() => onAction('offer')}
+                            onClick={() => {
+                                onAction('offer');
+                            }}
                         >
-                            <Handshake size={16} />
+                            <Handshake
+                                size={16}
+                                aria-hidden="true"
+                            />
+
                             Send Draw Offer
                         </Button>
                     )}
@@ -104,9 +117,15 @@ export function DrawOfferDialog({
                         <Button
                             variant="outline"
                             disabled={isSubmitting}
-                            onClick={() => onAction('cancel')}
+                            onClick={() => {
+                                onAction('cancel');
+                            }}
                         >
-                            <Ban size={16} />
+                            <Ban
+                                size={16}
+                                aria-hidden="true"
+                            />
+
                             Cancel Offer
                         </Button>
                     )}
@@ -116,17 +135,29 @@ export function DrawOfferDialog({
                             <Button
                                 variant="outline"
                                 disabled={isSubmitting}
-                                onClick={() => onAction('decline')}
+                                onClick={() => {
+                                    onAction('decline');
+                                }}
                             >
-                                <X size={16} />
+                                <X
+                                    size={16}
+                                    aria-hidden="true"
+                                />
+
                                 Decline
                             </Button>
 
                             <Button
                                 disabled={isSubmitting}
-                                onClick={() => onAction('accept')}
+                                onClick={() => {
+                                    onAction('accept');
+                                }}
                             >
-                                <Check size={16} />
+                                <Check
+                                    size={16}
+                                    aria-hidden="true"
+                                />
+
                                 Accept Draw
                             </Button>
                         </>

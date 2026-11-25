@@ -26,6 +26,13 @@ public sealed class GameSettlementService
                 "Only finished games can be settled.");
         }
 
+        if (finishedGame.IsCasual)
+        {
+            return new GameSettlementResult(
+                BlackPlayer: null,
+                WhitePlayer: null);
+        }
+
         var blackStats =
             await _playerRepository.GetStatsAsync(
                 finishedGame.BlackPlayerId,

@@ -1,0 +1,222 @@
+.gomoku-board {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+    max-width: 740px;
+    min-width: 0;
+
+    gap: 12px;
+    margin-inline: auto;
+}
+
+
+/* 2. size by display mode */
+
+.gomoku-board[data-mode="preview"] {
+    max-width: 520px;
+}
+
+.gomoku-board[data-mode="interactive"] {
+    max-width: 740px;
+}
+
+.gomoku-board[data-mode="spectator"] {
+    max-width: 740px;
+}
+
+.gomoku-board[data-mode="finished"] {
+    max-width: 600px;
+}
+
+
+/* 3. wooden frame */
+
+.gomoku-board__frame {
+    position: relative;
+    isolation: isolate;
+
+    width: 100%;
+    aspect-ratio: 1 / 1;
+
+    min-width: 0;
+
+    padding: clamp(8px, 1.2vw, 16px);
+
+    overflow: hidden;
+
+    border: 7px solid #9B693C;
+    border-radius: 8px;
+
+    background-color: #DCB582;
+
+    background-image:
+        linear-gradient(rgba(232, 202, 159, 0.18),
+            rgba(216, 176, 124, 0.24)),
+        url("/assets/textures/wood-texture.webp");
+
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    box-shadow:
+        inset 0 2px 3px rgba(255, 244, 209, 0.35),
+        inset 0 -3px 8px rgba(96, 57, 26, 0.18),
+        0 3px 0 rgba(95, 60, 31, 0.36),
+        0 14px 32px rgba(38, 32, 25, 0.22);
+}
+
+
+/* 4. subtle natural border details */
+
+.gomoku-board__frame::before {
+    position: absolute;
+    inset: 0;
+
+    z-index: 1;
+
+    border: 2px solid rgba(255, 238, 196, 0.32);
+
+    box-shadow:
+        inset 0 0 18px rgba(93, 61, 34, 0.10);
+
+    pointer-events: none;
+
+    content: "";
+}
+
+
+/* 5. exact SVG geometry */
+
+.gomoku-board__svg {
+    position: relative;
+    z-index: 2;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    touch-action: manipulation;
+    user-select: none;
+}
+
+/* 6. fine wooden grid */
+
+.gomoku-board__grid {
+    opacity: 0.92;
+}
+
+.gomoku-board__coordinates {
+    opacity: 0.90;
+}
+
+
+/* 7. interactive board */
+
+.gomoku-board[data-interactive="true"] .gomoku-board__frame {
+    cursor: crosshair;
+}
+
+
+/* 8. read only modes */
+
+.gomoku-board[data-mode="preview"] .gomoku-board__frame,
+.gomoku-board[data-mode="spectator"] .gomoku-board__frame,
+.gomoku-board[data-mode="finished"] .gomoku-board__frame {
+    cursor: default;
+}
+
+
+/* 9. board status text */
+
+.gomoku-board__status {
+    width: 100%;
+
+    min-height: 22px;
+    margin: 0;
+    padding: 0 8px;
+
+    color: var(--ink-muted-color);
+
+    font-family: var(--ink-font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.5;
+
+    text-align: center;
+}
+
+
+/* 10. dark scene status */
+
+.ink-page--game .gomoku-board__status {
+    color: rgba(246, 242, 238, 0.84);
+}
+
+
+/* 11. focus outline */
+
+.gomoku-board:focus-within .gomoku-board__frame {
+    outline: 2px solid var(--ink-seal-red);
+    outline-offset: 3px;
+}
+
+
+/* 12. smaller tablets */
+
+@media (max-width: 1100px) {
+    .gomoku-board {
+        max-width: 680px;
+    }
+
+    .gomoku-board[data-mode="preview"] {
+        max-width: 520px;
+    }
+
+    .gomoku-board[data-mode="finished"] {
+        max-width: 600px;
+    }
+}
+
+
+/* 13. mobile */
+
+@media (max-width: 640px) {
+    .gomoku-board {
+        width: 100%;
+        max-width: 100%;
+
+        gap: 8px;
+    }
+
+    .gomoku-board__frame {
+        padding: 6px;
+
+        border-width: 4px;
+        border-radius: 5px;
+
+        box-shadow:
+            0 2px 0 rgba(95, 60, 31, 0.27),
+            0 6px 18px rgba(38, 32, 25, 0.16);
+    }
+
+    .gomoku-board__status {
+        font-size: 0.72rem;
+    }
+}
+
+
+/* 14. reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .gomoku-board,
+    .gomoku-board__frame {
+        scroll-behavior: auto;
+        transition: none;
+    }
+}

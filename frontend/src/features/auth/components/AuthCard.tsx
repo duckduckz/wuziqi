@@ -1,5 +1,4 @@
-import type {ReactNode} from 'react';
-import { BrandLogo } from '@/components/branding/BrandLogo';
+import type { ReactNode } from 'react';
 
 interface AuthCardProps {
     title: string;
@@ -14,40 +13,78 @@ export function AuthCard({
 }: AuthCardProps) {
     return (
         <section
-            className="
-                rounded-3xl
-                border border-cyan-300/60
-                bg-gradient-to-b
-                from-[#10244b]/95
-                via-[#0b1c3c]/95
-                to-[#08152f]/95
-                px-5 py-8
-                shadow-[0_0_35px_rgba(0,220,245,0.22),0_24px_80px_rgba(0,0,0,0.5)]
-                backdrop-blur-xl
-                sm:px-10 sm:py-10                
-            "
+            className="ink-auth__card"
+            aria-labelledby="auth-card-title"
         >
-            <div className='mb-7 text-center'>
-                <div className='mx-auto w-full max-w-[300px]'>
-                    <BrandLogo variant="full" />
-                </div>
+            <span
+                className="
+                    ink-auth__corner
+                    ink-auth__corner--tl
+                "
+                aria-hidden="true"
+            />
+            <span
+                className="
+                    ink-auth__corner
+                    ink-auth__corner--tr
+                "
+                aria-hidden="true"
+            />
+            <span
+                className="
+                    ink-auth__corner
+                    ink-auth__corner--bl
+                "
+                aria-hidden="true"
+            />
+            <span
+                className="
+                    ink-auth__corner
+                    ink-auth__corner--br
+                "
+                aria-hidden="true"
+            />
 
-                <p className='mt-3 text-sm text-slate-300'>
-                    Play Gomoku Online · Challenge Friends · Climb the Rankings
-                </p>
+
+            <img
+                src="/assets/ink/decorations/bamboo.webp"
+                alt=""
+                aria-hidden="true"
+                className="ink-auth__bamboo"
+                draggable={false}
+            />
+
+            <div className="ink-auth__card-content">
+                <header className="ink-auth__card-header">
+                    <div className="ink-auth__heading">
+                        <h1
+                            id="auth-card-title"
+                            className="ink-auth__title"
+                        >
+                            {title}
+                        </h1>
+
+                        <span
+                            className="ink-auth__seal"
+                            aria-hidden="true"
+                        >
+                            智
+                        </span>
+                    </div>
+
+              
+                    <div
+                        className="ink-auth__title-brush"
+                        aria-hidden="true"
+                    />
+
+                    <p className="ink-auth__subtitle">
+                        {subtitle}
+                    </p>
+                </header>
+
+                {children}
             </div>
-
-            <div className='mb-7 border-t border-cyan-300/20 pt-6'>
-                <h2 className='text-center text-2xl font-bold text-white sm:text-3xl'>
-                    {title}
-                </h2>
-
-                <p className='mt-2 text-center text-sm text-slate-300'>
-                    {subtitle}
-                </p>
-            </div>
-
-            {children}
         </section>
     );
 }

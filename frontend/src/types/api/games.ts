@@ -28,6 +28,7 @@ export interface GameDetails {
     moves: GameMove[];
     pendingDrawOfferedByUserId: Guid | null;
     pendingDrawOfferedAt: IsoDateTime | null;
+    isCasual?: boolean;
 }
 
 

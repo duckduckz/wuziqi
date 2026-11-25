@@ -73,4 +73,42 @@ export const roomsApi = {
 
         return response.data;
     },
+
+
+    async enterQuickMatch(): Promise<RoomDetails> {
+        const response = await httpClient.post<RoomDetails>(
+            '/rooms/quick-match'
+        );
+
+        return response.data;
+    },
+
+    async cancelQuickMatch(
+        roomId: Guid
+    ): Promise<RoomDetails> {
+        const response = await httpClient.post<RoomDetails>(
+            `/rooms/${roomId}/quick-match/cancel`
+        );
+
+        return response.data;
+    },
+
+
+    async getGuestCurrentRoom(
+        signal?: AbortSignal
+    ): Promise<{
+        roomId: Guid | null;
+        isPlaying: boolean;
+    }> {
+        const response = await httpClient.get<{
+            roomId: Guid | null;
+            isPlaying: boolean;
+        }>('/rooms/current', {
+            signal,
+        });
+
+        return response.data;
+    },
+
+
 };

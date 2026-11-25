@@ -26,6 +26,7 @@ public sealed record TurnChangedEventDto(
     DateTimeOffset ChangedAt);
 
 
+
 public sealed record GameEndedEventDto(
     Guid GameId,
     GameResult Result,
@@ -33,6 +34,7 @@ public sealed record GameEndedEventDto(
     DateTimeOffset FinishedAt,
     RatingChangeDto BlackPlayer,
     RatingChangeDto WhitePlayer);
+
 
 public sealed record DrawOfferChangedEventDto(
     Guid GameId,

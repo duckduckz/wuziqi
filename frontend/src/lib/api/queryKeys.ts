@@ -1,4 +1,3 @@
-
 import type {
     Guid,
     LeaderboardQuery,
@@ -35,6 +34,12 @@ export const queryKeys = {
         result: (gameId: Guid) => ['games', 'result', gameId] as const,
         spectatorCount: (gameId: Guid) => ['game', 'spectator-count', gameId] as const,
     },
+
+
+    matchmaking: {
+        status: ['matchmaking', 'status'] as const,
+    },
+
 
     players: {
         profile: (userId: Guid) => ['players', 'profile', userId] as const,
@@ -92,6 +97,25 @@ export const queryKeys = {
         ] as const,
         conversations: (pagination: PageQuery = {}) => ['messages', 'conversations', pagination] as const,
 
+
+        conversationDetails: (conversationId: Guid) => [
+            'messages',
+            'conversation-detail',
+            conversationId,
+        ] as const,
+
+        privateHistory: (
+            conversationId: Guid,
+            take: number
+        ) => [
+            'messages',
+            'conversation',
+            conversationId,
+            { take },
+            'infinite',
+        ] as const,
+
+
         conversation: (conversationId: Guid, filters: MessageHistoryQuery = {}) => [
             'messages',
             'conversation',
@@ -106,6 +130,12 @@ export const queryKeys = {
         list: (filters: NotificationListQuery = {}) => ['notifications', 'list', filters] as const,
 
         unreadCount: ['notifications', 'unread-count'] as const,
+    },
+
+    invites: {
+        all: ['invites'] as const,
+
+        received: ['invites', 'received'] as const,
     },
 
 

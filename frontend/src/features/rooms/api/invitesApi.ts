@@ -1,6 +1,7 @@
 import type {
     Guid,
     IsoDateTime,
+    GameInvite,
     GameInviteStatus,
 } from '@/types/api';
 
@@ -28,13 +29,26 @@ export const invitesApi = {
         roomId: Guid,
         inviteeUserId: Guid
     ): Promise<GameInviteResult> {
-        const response = await httpClient.post<GameInviteResult>(
-            '/invites',
-            {
-                roomId,
-                inviteeUserId,
-            }
-        );
+        const response =
+            await httpClient.post<GameInviteResult>(
+                '/invites',
+                {
+                    roomId,
+                    inviteeUserId,
+                }
+            );
+
+        return response.data;
+    },
+
+    async getReceivedInvites(
+        signal?: AbortSignal
+    ): Promise<GameInvite[]> {
+        const response =
+            await httpClient.get<GameInvite[]>(
+                '/invites/received',
+                { signal }
+            );
 
         return response.data;
     },
@@ -42,9 +56,21 @@ export const invitesApi = {
     async acceptInvite(
         inviteId: Guid
     ): Promise<AcceptedInviteResult> {
-        const response = await httpClient.post<AcceptedInviteResult>(
-            `/invites/${inviteId}/accept`
-        );
+        const response =
+            await httpClient.post<AcceptedInviteResult>(
+                `/invites/${inviteId}/accept`
+            );
+
+        return response.data;
+    },
+
+    async declineInvite(
+        inviteId: Guid
+    ): Promise<GameInviteResult> {
+        const response =
+            await httpClient.post<GameInviteResult>(
+                `/invites/${inviteId}/decline`
+            );
 
         return response.data;
     },

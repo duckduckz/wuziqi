@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
-import { Button, ErrorState, Panel, Spinner } from '@/components/ui';
+import { ErrorState, Spinner, InkDivider } from '@/components/ui';
 import { GameStatus, RoomStatus } from '@/types/api';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useGame } from '@/features/game/hooks/useGame';
+import { GameResultModal } from '@/features/game/components/GameResultModal';
+
 import { toApiError } from '@/lib/api/apiError';
 
 import { useRoom } from '../hooks/useRoom';
@@ -22,15 +24,11 @@ import { RoomChat } from '../components/RoomChat';
 import { RoomSettingsModal } from '../components/RoomSettingsModal';
 import { LeaveRoomDialog } from '../components/LeaveRoomDialog';
 import { PostGamePanel } from '../components/PostGamePanel';
-import { useGame } from '@/features/game/hooks/useGame';
-import { GameResultModal } from '@/features/game/components/GameResultModal';
 
 export function RoomWaitingPage() {
     const { roomId } = useParams<'roomId'>();
 
     const navigate = useNavigate();
-
-
     const location = useLocation();
 
     const navigationState = location.state as {
@@ -40,9 +38,15 @@ export function RoomWaitingPage() {
     const justFinishedGameId =
         navigationState?.justFinishedGameId;
 
-    const { user } = useAuth();
+
+    const {
+        user,
+        isRegistered,
+    } = useAuth();
+
 
     const [settingsOpen, setSettingsOpen] = useState(false);
+
     const [leaveOpen, setLeaveOpen] = useState(false);
 
     const roomQuery = useRoom(roomId);
@@ -50,7 +54,9 @@ export function RoomWaitingPage() {
     const startGame = useStartGame(roomId ?? '');
     const leaveRoom = useLeaveRoom(roomId ?? '');
 
-    const completedGameQuery = useGame(justFinishedGameId);
+    const completedGameQuery = useGame(
+        justFinishedGameId
+    );
 
     useRoomSubscription(roomId);
 
@@ -82,12 +88,14 @@ export function RoomWaitingPage() {
         room.playerCount < room.maxPlayers
     );
 
+
     const canInvite =
+        isRegistered &&
         isHost &&
         isBetweenMatches &&
         hasAvailableSlot;
 
-    // recover correctly after refresh or missed events.
+
     useEffect(() => {
         if (!room) {
             return;
@@ -114,16 +122,18 @@ export function RoomWaitingPage() {
 
     if (!roomId) {
         return (
-            <ErrorState
-                title="Invalid Room"
-                message="Room ID is missing."
-            />
+            <div className="ink-ui ink-room">
+                <ErrorState
+                    title="Invalid Room"
+                    message="Room ID is missing."
+                />
+            </div>
         );
     }
 
     if (roomQuery.isPending) {
         return (
-            <div className="flex min-h-96 items-center justify-center">
+            <div className="ink-ui ink-room ink-room__loading">
                 <Spinner
                     size="lg"
                     label="Loading room"
@@ -132,15 +142,16 @@ export function RoomWaitingPage() {
         );
     }
 
-    if (roomQuery.isError || !room) {
+
+    if (!room) {
         return (
-            <div className="space-y-5">
+            <div className="ink-ui ink-room space-y-5">
                 <ErrorState
                     title="Unable to Load Room"
                     message={
                         roomQuery.error
                             ? toApiError(roomQuery.error).message
-                            : 'Room not found.'
+                            : 'Room information is unavailable.'
                     }
                     onRetry={() => {
                         void roomQuery.refetch();
@@ -149,7 +160,7 @@ export function RoomWaitingPage() {
 
                 <Link
                     to="/lobby"
-                    className="text-sm text-cyan-300 hover:underline"
+                    className="ink-room__text-link"
                 >
                     Back to Lobby
                 </Link>
@@ -157,11 +168,16 @@ export function RoomWaitingPage() {
         );
     }
 
+
     return (
-        <div className="space-y-6">
+        <div
+            className="ink-ui ink-room"
+            data-ink-theme="light"
+        >
+            {/* room heading and actions */}
             <RoomHeader
                 room={room}
-                isHost={isHost}
+                isHost={isHost && isRegistered}
                 onOpenSettings={() => {
                     setSettingsOpen(true);
                 }}
@@ -170,28 +186,63 @@ export function RoomWaitingPage() {
                 }}
             />
 
-            {isPostGame && (
-                <Panel tone="glow">
-                    <div className="space-y-2 text-center">
-                        <h2 className="text-xl font-bold text-emerald-300">
-                            Match Complete
-                        </h2>
+            {roomQuery.isError && (
+                <div
+                    role="alert"
+                    className="
+                        mb-4 flex flex-wrap
+                        items-center justify-between
+                        gap-3 rounded-lg
+                        border border-[#c9a782]
+                        bg-[#fff8ea]/90
+                        px-4 py-3
+                        text-sm text-[#674c34]
+                    "
+                >
+                    <span>
+                        Unable to refresh room information.
+                        Displaying the last loaded room state.
+                        {' '}
+                        {roomQuery.error
+                            ? toApiError(roomQuery.error).message
+                            : ''}
+                    </span>
 
-                        <p className="text-sm text-slate-200">
-                            This room is still open.
-                            You can chat, stay for another match,
-                            or invite a new opponent.
-                        </p>
-                    </div>
-                </Panel>
+                    <button
+                        type="button"
+                        disabled={roomQuery.isFetching}
+                        onClick={() => {
+                            void roomQuery.refetch();
+                        }}
+                        className="
+                            rounded-md border
+                            border-[#b9956c]
+                            px-3 py-1.5
+                            font-semibold
+                            hover:bg-[#f2e5d4]
+                            disabled:opacity-50
+                        "
+                    >
+                        {roomQuery.isFetching
+                            ? 'Retrying...'
+                            : 'Retry'}
+                    </button>
+                </div>
             )}
 
-            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-                <div className="min-w-0 space-y-6">
+
+            {/* main room layout */}
+            <div className="ink-room__layout">
+                <section
+                    className="ink-room__game-area"
+                    aria-label="Room players and board"
+                >
+                    {/* Player seats */}
                     <RoomPlayers room={room} />
 
+                    {/* Host start / rematch controls */}
                     {isMember && isBetweenMatches && (
-                        <div className="space-y-3">
+                        <div className="ink-room__start-area">
                             <StartGameButton
                                 room={room}
                                 isHost={isHost}
@@ -204,23 +255,24 @@ export function RoomWaitingPage() {
                             {startGame.isError && (
                                 <p
                                     role="alert"
-                                    className="text-center text-sm text-rose-300"
+                                    className="ink-room__error"
                                 >
-                                    {toApiError(startGame.error).message}
+                                    {toApiError(
+                                        startGame.error
+                                    ).message}
                                 </p>
                             )}
                         </div>
                     )}
 
                     {!isMember && (
-                        <Panel>
-                            <p className="text-center text-sm text-slate-300">
-                                You are viewing this room but are not
-                                currently occupying a player slot.
-                            </p>
-                        </Panel>
+                        <p className="ink-room__observer-note">
+                            You are viewing this room without
+                            occupying a player slot.
+                        </p>
                     )}
 
+                    {/* Read-only waiting board or previous match */}
                     {isPostGame && room.gameId ? (
                         <PostGamePanel
                             gameId={room.gameId}
@@ -228,54 +280,81 @@ export function RoomWaitingPage() {
                     ) : (
                         <RoomWaitingBoard />
                     )}
-                </div>
 
-                <aside className="min-w-0 space-y-4">
+                    <div className="ink-room__board-footer">
+                        <InkDivider variant="diamond" />
+
+                        <p>
+                            {isPostGame
+                                ? 'Ready for another match'
+                                : isWaiting
+                                    ? 'Waiting for the match to start'
+                                    : 'Match in progress'}
+                        </p>
+                    </div>
+                </section>
+
+                {/* Right-side informational sections */}
+                <aside
+                    className="ink-room__sidebar"
+                    aria-label="Room information and communication"
+                >
                     <RoomInfoPanel room={room} />
 
                     {canInvite && (
-                        <InviteFriendsPanel room={room} />
+                        <>
+                            <InkDivider variant="diamond" />
+
+                            <InviteFriendsPanel room={room} />
+                        </>
                     )}
 
-                    {isHost && isBetweenMatches && !hasAvailableSlot && (
-                        <Panel title="Player Slots">
-                            <p className="text-sm text-emerald-300">
-                                Both player slots are occupied.
-                                You can start the next match.
+                    {isHost &&
+                        isBetweenMatches &&
+                        !hasAvailableSlot && (
+                            <p className="ink-room__hint">
+
                             </p>
-                        </Panel>
+                        )}
+
+
+                    {isMember && isRegistered && (
+                        <>
+                            <InkDivider variant="diamond" />
+
+                            <RoomChat
+                                roomId={room.id}
+                                canSend={isBetweenMatches}
+                            />
+                        </>
                     )}
 
-                    {isMember && (
-                        <RoomChat
-                            roomId={room.id}
-                            canSend={isBetweenMatches}
-                        />
-                    )}
 
                     {!isMember && (
-                        <Button
-                            variant="outline"
-                            fullWidth
-                            onClick={() => {
-                                navigate('/lobby');
-                            }}
+                        <Link
+                            to="/lobby"
+                            className="ink-room__text-link"
                         >
                             Return to Lobby
-                        </Button>
+                        </Link>
                     )}
                 </aside>
             </div>
 
-            {settingsOpen && isHost && isBetweenMatches && (
-                <RoomSettingsModal
-                    room={room}
-                    onClose={() => {
-                        setSettingsOpen(false);
-                    }}
-                />
-            )}
+            {/* Existing room settings mutation */}
+            {settingsOpen &&
+                isRegistered &&
+                isHost &&
+                isBetweenMatches && (
+                    <RoomSettingsModal
+                        room={room}
+                        onClose={() => {
+                            setSettingsOpen(false);
+                        }}
+                    />
+                )}
 
+            {/* Existing leave-room mutation */}
             <LeaveRoomDialog
                 open={leaveOpen}
                 roomStatus={room.status}
@@ -283,19 +362,24 @@ export function RoomWaitingPage() {
                 isLeaving={leaveRoom.isPending}
                 error={
                     leaveRoom.isError
-                        ? toApiError(leaveRoom.error).message
+                        ? toApiError(
+                            leaveRoom.error
+                        ).message
                         : null
                 }
                 onClose={() => {
                     setLeaveOpen(false);
                 }}
-                onConfirm={() => leaveRoom.mutateAsync()}
+                onConfirm={() =>
+                    leaveRoom.mutateAsync()
+                }
             />
 
-
+            {/* Existing game result modal */}
             {justFinishedGameId &&
                 room.status === RoomStatus.Finished &&
-                completedGameQuery.data?.status === GameStatus.Finished && (
+                completedGameQuery.data?.status ===
+                    GameStatus.Finished && (
                     <GameResultModal
                         open
                         game={completedGameQuery.data}
@@ -309,7 +393,6 @@ export function RoomWaitingPage() {
                         }}
                     />
                 )}
-
         </div>
     );
 }

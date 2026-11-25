@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Ban, MoreHorizontal, UserMinus } from 'lucide-react';
+import { Ban, Flag, MoreHorizontal, UserMinus } from 'lucide-react';
 
 import type { Friend } from '@/types/api';
 
@@ -10,6 +10,7 @@ import { toApiError } from '@/lib/api/apiError';
 
 import { useRemoveFriend } from '../hooks/useRemoveFriend';
 import { useBlockUser } from '../hooks/useBlockUser';
+import { ReportPlayerDialog } from './ReportPlayerDialog';
 
 interface FriendActionsMenuProps {
     friend: Friend;
@@ -24,6 +25,7 @@ export function FriendActionsMenu({
     friend,
 }: FriendActionsMenuProps) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [reportOpen, setReportOpen] = useState(false);
 
     const [confirmation, setConfirmation] =
         useState<ConfirmationAction>(null);
@@ -76,10 +78,10 @@ export function FriendActionsMenu({
                     <div
                         className="
                             absolute right-0 top-full z-20
-                            mt-2 w-44 rounded-xl border
-                            border-cyan-400/30
-                            bg-[#0a1b38] p-2
-                            shadow-xl shadow-black/50
+                            mt-2 w-44 rounded-md border
+                            border-ink-panel-border
+                            bg-ink-paper-light p-2
+                            shadow-ink-panel
                         "
                     >
                         <button
@@ -87,8 +89,8 @@ export function FriendActionsMenu({
                             className="
                                 flex w-full items-center gap-2
                                 rounded-lg px-3 py-2
-                                text-left text-sm text-slate-200
-                                hover:bg-white/10
+                                text-left text-sm text-ink-black
+                                hover:bg-ink-paper-dark
                             "
                             onClick={() => {
                                 setMenuOpen(false);
@@ -104,8 +106,8 @@ export function FriendActionsMenu({
                             className="
                                 flex w-full items-center gap-2
                                 rounded-lg px-3 py-2
-                                text-left text-sm text-rose-300
-                                hover:bg-rose-500/15
+                                text-left text-sm text-ink-red
+                                hover:bg-ink-paper-dark
                             "
                             onClick={() => {
                                 setMenuOpen(false);
@@ -115,6 +117,26 @@ export function FriendActionsMenu({
                             <Ban size={16} />
                             Block User
                         </button>
+
+
+                        <button
+                            type="button"
+                            className="
+                                flex w-full items-center gap-2
+                                rounded-md px-3 py-2
+                                text-left text-sm text-ink-red
+                                hover:bg-ink-paper-dark
+                            "
+                            onClick={() => {
+                                setMenuOpen(false);
+                                setReportOpen(true);
+                            }}
+                        >
+                            <Flag size={16} />
+
+                            Report Player
+                        </button>
+
                     </div>
                 )}
             </div>
@@ -158,19 +180,30 @@ export function FriendActionsMenu({
                 }
             >
                 <div className="space-y-3">
-                    <p className="text-sm text-slate-200">
+                    <p className="text-sm text-ink-panel-text">
                         {confirmation === 'block'
                             ? `Blocking ${friend.displayName} will remove any existing friendship and cancel pending friend requests.`
                             : `Remove ${friend.displayName} from your friends list?`}
                     </p>
 
                     {error && (
-                        <p role="alert" className="text-sm text-rose-300">
+                        <p role="alert" className="ink-dialog__error">
                             {toApiError(error).message}
                         </p>
                     )}
                 </div>
             </Modal>
+
+
+            <ReportPlayerDialog
+                open={reportOpen}
+                userId={friend.userId}
+                displayName={friend.displayName}
+                onClose={() => {
+                    setReportOpen(false);
+                }}
+            />
+
         </>
     );
 }

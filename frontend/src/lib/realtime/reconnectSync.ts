@@ -168,39 +168,62 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
 
 
 
+
     cleanups.push(
         onHubEvent('game', 'GameEnded', (event) => {
-            const key = queryKeys.games.detail(event.gameId);
+            const key =
+                queryKeys.games.detail(event.gameId);
 
-            // preserve confirmed settlement and ELO values.
+            // Preserve the confirmed game result
+            // and optional rating changes.
             queryClient.setQueryData(
                 queryKeys.games.result(event.gameId),
                 event
             );
 
-            // update the game state immediately in every connected client.
+            // Update the game state immediately
+            // for both ranked and casual matches.
             queryClient.setQueryData<GameDetails>(
                 key,
-                (current) => applyGameEnded(current, event)
+                (current) =>
+                    applyGameEnded(current, event)
             );
 
+            // Synchronize the final game state.
             invalidate(key);
-            invalidate(queryKeys.games.moves(event.gameId));
-
-            // refresh player ratings and leaderboard.
-            invalidate(queryKeys.leaderboard.all);
 
             invalidate(
-                queryKeys.players.profile(
-                    event.blackPlayer.userId
-                )
+                queryKeys.games.moves(event.gameId)
             );
 
-            invalidate(
-                queryKeys.players.profile(
-                    event.whitePlayer.userId
-                )
-            );
+            // Ranked matches contain rating changes.
+            // Casual matches return null.
+            const blackPlayer = event.blackPlayer;
+            const whitePlayer = event.whitePlayer;
+
+            if (blackPlayer) {
+                invalidate(
+                    queryKeys.players.profile(
+                        blackPlayer.userId
+                    )
+                );
+            }
+
+            if (whitePlayer) {
+                invalidate(
+                    queryKeys.players.profile(
+                        whitePlayer.userId
+                    )
+                );
+            }
+
+            // Only refresh rankings when the game
+            // contains confirmed rating changes.
+            if (blackPlayer || whitePlayer) {
+                invalidate(
+                    queryKeys.leaderboard.all
+                );
+            }
         })
     );
 
@@ -250,18 +273,37 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
 
 
     // user eventsu
-    cleanups.push(
-        onHubEvent('user', 'PrivateMessageReceived', (event) => {
-            invalidate([
-                'messages',
-                'conversation',
-                event.conversationId,
-            ]);
 
-            invalidate(['messages', 'conversations']);
-            invalidate(queryKeys.messages.unreadCount);
-        })
+    cleanups.push(
+        onHubEvent(
+            'user',
+            'PrivateMessageReceived',
+            (event) => {
+                invalidate([
+                    'messages',
+                    'conversation',
+                    event.conversationId,
+                ]);
+
+                invalidate(
+                    queryKeys.messages.conversationDetails(
+                        event.conversationId
+                    )
+                );
+
+                invalidate([
+                    'messages',
+                    'conversations',
+                ]);
+
+                invalidate(
+                    queryKeys.messages.unreadCount
+                );
+            }
+        )
     );
+
+
 
     cleanups.push(
         onHubEvent('user', 'NotificationReceived', () => {
@@ -319,23 +361,48 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
 
             invalidate(['players', 'online']);
             invalidate(['messages', 'conversations']);
+            invalidate(['messages', 'conversation-detail']);
         })
     );
+
 
 
     cleanups.push(
         onHubEvent('user', 'GameInviteReceived', () => {
-            invalidate(queryKeys.notifications.all);
+            invalidate(
+                queryKeys.notifications.all
+            );
+
+            invalidate(
+                queryKeys.invites.received
+            );
         })
     );
 
+
+
     cleanups.push(
         onHubEvent('user', 'GameInviteAccepted', (event) => {
-            invalidate(queryKeys.rooms.all);
-            invalidate(queryKeys.rooms.detail(event.roomId));
-            invalidate(queryKeys.notifications.all);
+            invalidate(
+                queryKeys.rooms.all
+            );
+
+            invalidate(
+                queryKeys.rooms.detail(
+                    event.roomId
+                )
+            );
+
+            invalidate(
+                queryKeys.notifications.all
+            );
+
+            invalidate(
+                queryKeys.invites.received
+            );
         })
     );
+
 
     cleanups.push(
         onHubEvent('user', 'PresenceChanged', (event) => {
@@ -360,48 +427,82 @@ export function registerRealtimeSynchronization(queryClient: QueryClient): () =>
     );
 
     // automatic reconnect recovery
+    cleanups.push(
+        subscribeHubReconnected('user', async () => {
+            await Promise.all([
+                // Recover private messaging state.
+                queryClient.invalidateQueries({
+                    queryKey: [
+                        'messages',
+                        'conversations',
+                    ],
+                }),
 
-    cleanups.push(subscribeHubReconnected('user', async () => {
-        await Promise.all([
-            queryClient.invalidateQueries({
-                queryKey: queryKeys.messages.unreadCount,
-            }),
+                queryClient.invalidateQueries({
+                    queryKey: [
+                        'messages',
+                        'conversation',
+                    ],
+                }),
 
-            queryClient.invalidateQueries({
-                queryKey: queryKeys.notifications.all,
-            }),
+                queryClient.invalidateQueries({
+                    queryKey: [
+                        'messages',
+                        'conversation-detail',
+                    ],
+                }),
 
-            queryClient.invalidateQueries({
-                queryKey: queryKeys.social.friends,
-            }),
+                queryClient.invalidateQueries({
+                    queryKey:
+                        queryKeys.messages.unreadCount,
+                }),
 
-            queryClient.invalidateQueries({
-                queryKey: ['messages', 'conversations'],
-            }),
+                // Recover notification state.
+                queryClient.invalidateQueries({
+                    queryKey:
+                        queryKeys.notifications.all,
+                }),
 
+                queryClient.invalidateQueries({
+                    queryKey:
+                        queryKeys.notifications.unreadCount,
+                }),
 
-            queryClient.invalidateQueries({
-                queryKey: queryKeys.social.friends,
-            }),
+                // Recover pending game invitations.
+                queryClient.invalidateQueries({
+                    queryKey:
+                        queryKeys.invites.received,
+                }),
 
-            queryClient.invalidateQueries({
-                queryKey: queryKeys.social.receivedRequests,
-            }),
+                // Recover social state.
+                queryClient.invalidateQueries({
+                    queryKey:
+                        queryKeys.social.friends,
+                }),
 
-            queryClient.invalidateQueries({
-                queryKey: queryKeys.social.sentRequests,
-            }),
+                queryClient.invalidateQueries({
+                    queryKey:
+                        queryKeys.social.receivedRequests,
+                }),
 
-            queryClient.invalidateQueries({
-                queryKey: queryKeys.social.blockedUsers,
-            }),
+                queryClient.invalidateQueries({
+                    queryKey:
+                        queryKeys.social.sentRequests,
+                }),
 
-            queryClient.invalidateQueries({
-                queryKey: queryKeys.social.friendsPresence,
-            }),
+                queryClient.invalidateQueries({
+                    queryKey:
+                        queryKeys.social.blockedUsers,
+                }),
 
-        ]);
-    }));
+                queryClient.invalidateQueries({
+                    queryKey:
+                        queryKeys.social.friendsPresence,
+                }),
+            ]);
+        })
+    );
+
 
     cleanups.push(
         subscribeHubReconnected('lobby', async () => {

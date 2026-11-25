@@ -1,6 +1,6 @@
 namespace CloudBoardArena.Api.Realtime.Hubs;
 
-[Authorize]
+[Authorize(Roles = "Player,Admin,Guest")]
 public abstract class RealtimeHubBase : Hub
 {
     protected readonly ConnectionRegistry Registry;

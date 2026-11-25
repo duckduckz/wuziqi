@@ -4,9 +4,12 @@ import { useNavigate } from 'react-router';
 
 import { Button, Modal } from '@/components/ui';
 import type { RoomListItem } from '@/types/api';
+
 import { toApiError } from '@/lib/api/apiError';
 import { queryKeys } from '@/lib/api/queryKeys';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+
+import { ensureGuestSession } from '@/features/auth/lib/ensureGuestSession';
+
 import { lobbyApi } from '../api/lobbyApi';
 
 interface JoinRoomDialogProps {
@@ -20,30 +23,36 @@ export function JoinRoomDialog({
 }: JoinRoomDialogProps) {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
-    const { user } = useAuth();
 
     const [password, setPassword] = useState('');
     const [error, setError] = useState<string | null>(null);
 
     const joinRoom = useMutation({
-        mutationFn: (input: {
+        mutationFn: async (input: {
             roomId: string;
             password?: string;
-        }) =>
-            lobbyApi.joinRoom(input.roomId, {
-                password: input.password ?? null,
-            }),
+        }) => {
+
+            await ensureGuestSession();
+
+            return lobbyApi.joinRoom(
+                input.roomId,
+                {
+                    password: input.password ?? null,
+                }
+            );
+        },
 
         onSuccess: async (joinedRoom) => {
-            await queryClient.invalidateQueries({
-                queryKey: queryKeys.rooms.all,
-            });
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.rooms.all,
+                }),
 
-            if (user) {
-                await queryClient.invalidateQueries({
-                    queryKey: queryKeys.players.profile(user.id),
-                });
-            }
+                queryClient.invalidateQueries({
+                    queryKey: ['guest', 'current-room'],
+                }),
+            ]);
 
             setPassword('');
             setError(null);
@@ -53,10 +62,12 @@ export function JoinRoomDialog({
         },
     });
 
-    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    function handleSubmit(
+        event: SubmitEvent<HTMLFormElement>
+    ): void {
         event.preventDefault();
 
-        if (!room) {
+        if (!room || joinRoom.isPending) {
             return;
         }
 
@@ -64,6 +75,7 @@ export function JoinRoomDialog({
 
         void joinRoom.mutateAsync({
             roomId: room.roomId,
+
             password: room.hasPassword
                 ? password
                 : undefined,
@@ -89,7 +101,7 @@ export function JoinRoomDialog({
                 onSubmit={handleSubmit}
                 className="space-y-5"
             >
-                <p className="text-sm text-slate-300">
+                <p className="text-sm text-ink-panel-muted">
                     {room?.playerCount ?? 0}/
                     {room?.maxPlayers ?? 2} players
                 </p>
@@ -98,7 +110,7 @@ export function JoinRoomDialog({
                     <div className="space-y-2">
                         <label
                             htmlFor="join-room-password"
-                            className="block text-sm font-semibold text-white"
+                            className="ink-lobby__form-label block"
                         >
                             Room password
                         </label>
@@ -108,15 +120,11 @@ export function JoinRoomDialog({
                             type="password"
                             autoComplete="off"
                             value={password}
-                            onChange={(event) =>
-                                setPassword(event.target.value)
-                            }
+                            onChange={(event) => {
+                                setPassword(event.target.value);
+                            }}
                             required
-                            className="
-                                min-h-11 w-full rounded-xl
-                                border border-cyan-400/30
-                                bg-slate-950/70 px-4 text-white
-                            "
+                            className="ink-lobby__form-field"
                         />
                     </div>
                 )}
@@ -124,14 +132,21 @@ export function JoinRoomDialog({
                 {error && (
                     <p
                         role="alert"
-                        className="text-sm text-rose-300"
+                        className="text-sm text-ink-red"
                     >
                         {error}
                     </p>
                 )}
 
-                <div className="flex justify-end gap-3">
+                <div
+                    className="
+                        flex justify-end gap-3
+                        border-t border-ink-panel-border
+                        pt-4
+                    "
+                >
                     <Button
+                        type="button"
                         variant="outline"
                         disabled={joinRoom.isPending}
                         onClick={onClose}

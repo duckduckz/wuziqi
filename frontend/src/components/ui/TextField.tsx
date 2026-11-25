@@ -1,14 +1,17 @@
-import {useId, type ComponentPropsWithRef} from 'react';
+import {useId, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { cn } from '@/lib/utils/cn';
 
-interface TextFieldProps extends Omit<ComponentPropsWithRef<'input'>,'size'> {
+interface TextFieldProps
+    extends Omit<ComponentPropsWithRef<'input'>, 'size'> {
     label: string;
+    labelIcon?: ReactNode;
     error?: string;
     hint?: string;
 }
 
 export function TextField({
     label,
+    labelIcon,
     error,
     hint,
     id,
@@ -27,7 +30,20 @@ export function TextField({
 
     return (
         <div className="flex flex-col gap-2">
-            <label htmlFor={inputId} className="text-sm font-medium text-slate-200">
+            <label
+                htmlFor={inputId}
+                className="
+                    ink-field__label
+                    inline-flex items-center gap-2
+                    text-sm font-medium text-slate-200
+                "
+            >
+                {labelIcon && (
+                    <span aria-hidden="true">
+                        {labelIcon}
+                    </span>
+                )}
+
                 {label}
             </label>
 
@@ -39,27 +55,41 @@ export function TextField({
                     descriptionIds || undefined
                 }
                 className={cn(
+                    'ink-field__input',
                     'min-h-11 w-full rounded-xl',
                     'border bg-slate-900/75',
                     'px-4 py-2.5 text-sm text-white',
                     'placeholder:text-slate-500',
                     'outline-none transition-colors',
                     'focus:border-arena-cyan',
-                error
-                    ? 'border-red-400'
-                    : 'border-arena-border',
-                className
+                    error
+                        ? 'border-red-400'
+                        : 'border-arena-border',
+                    className
                 )}
             />
 
             {hint && (
-                <p id={`${inputId}-hint`} className="text-xs text-slate-400">
+                <p
+                    id={`${inputId}-hint`}
+                    className="
+                        ink-field__hint
+                        text-xs text-slate-400
+                    "
+                >
                     {hint}
                 </p>
             )}
 
             {error && (
-                <p id={`${inputId}-error`} role="alert" className="text-xs text-red-300">
+                <p
+                    id={`${inputId}-error`}
+                    role="alert"
+                    className="
+                        ink-field__error
+                        text-xs text-red-300
+                    "
+                >
                     {error}
                 </p>
             )}

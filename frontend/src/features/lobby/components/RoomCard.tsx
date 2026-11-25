@@ -1,16 +1,20 @@
 import {
     Eye,
+    Grid3X3,
     LockKeyhole,
-    Users,
+    ArrowRight,
     Globe2,
 } from 'lucide-react';
 
 import { Link } from 'react-router';
 
-import type { RoomListItem } from '@/types/api';
-import { RoomStatus, RoomVisibility } from '@/types/api';
-import { Badge, Button } from '@/components/ui';
-import { getRoomArtwork } from '../lib/roomArtwork';
+import {
+    RoomStatus,
+    RoomVisibility,
+    type RoomListItem,
+} from '@/types/api';
+
+import { Badge } from '@/components/ui';
 
 interface RoomCardProps {
     room: RoomListItem;
@@ -18,6 +22,7 @@ interface RoomCardProps {
     hasActiveRoom: boolean;
     isJoining: boolean;
     onJoin: (room: RoomListItem) => void;
+    loginRequired?: boolean;
 }
 
 function getStatusLabel(status: RoomStatus): string {
@@ -36,25 +41,40 @@ function getStatusLabel(status: RoomStatus): string {
     }
 }
 
+// function formatCreatedAt(value: string): string {
+//     const date = new Date(value);
+
+//     if (Number.isNaN(date.getTime())) {
+//         return '—';
+//     }
+
+//     return date.toLocaleString(undefined, {
+//         month: 'short',
+//         day: 'numeric',
+//         hour: '2-digit',
+//         minute: '2-digit',
+//     });
+// }
+
+
 export function RoomCard({
     room,
     currentRoomId,
     hasActiveRoom,
     isJoining,
     onJoin,
+    loginRequired = false,
 }: RoomCardProps) {
-    const artwork = getRoomArtwork(room.roomId);
-    const ArtworkIcon = artwork.icon;
 
     const isCurrentRoom =
         currentRoomId === room.roomId;
 
     const isWaiting =
         room.status === RoomStatus.Waiting;
-    
+
     const isPostGame =
         room.status === RoomStatus.Finished;
-    
+
     const isJoinableStage =
         isWaiting || isPostGame;
 
@@ -65,7 +85,6 @@ export function RoomCard({
         isJoinableStage &&
         room.playerCount < room.maxPlayers &&
         !hasActiveRoom;
-
 
     const canSpectate =
         room.visibility === RoomVisibility.Public &&
@@ -80,191 +99,171 @@ export function RoomCard({
             ? `/games/${room.gameId}?spectate=1`
             : `/rooms/${room.roomId}/watch`;
 
-
     const currentRoomLink =
         isPlaying && room.gameId
             ? `/games/${room.gameId}`
             : `/rooms/${room.roomId}`;
 
+    const isPublic =
+        room.visibility === RoomVisibility.Public;
+
     return (
-        <article
-            className="
-                overflow-hidden rounded-2xl
-                border border-blue-400/30
-                bg-[#0c1e3e]/95
-                shadow-lg shadow-black/30
-                transition-colors hover:border-cyan-400/70
-            "
-        >
-            <div
-                className={`
-                    relative h-32 overflow-hidden
-                    bg-gradient-to-br
-                    ${artwork.gradient}
-                `}
-            >
-                {artwork.imageUrl && (
-                    <img
-                        src={artwork.imageUrl}
-                        alt=""
-                        loading="lazy"
-                        className="
-                            absolute inset-0 h-full
-                            w-full object-cover
-                        "
-                        onError={(event) => {
-                            event.currentTarget.hidden = true;
-                        }}
+        <tr>
+            <td>
+                <div className="flex min-w-0 items-start gap-3">
+                    <Grid3X3
+                        size={20}
+                        strokeWidth={1.4}
+                        aria-hidden="true"
+                        className="mt-0.5 shrink-0 text-[#A16F4E]"
                     />
-                )}
 
-                <div
-                    className="
-                        absolute inset-0
-                        bg-gradient-to-t
-                        from-slate-950/60
-                        via-transparent to-transparent
-                    "
-                />
+                    <div className="min-w-0">
+                        <span
+                            title={room.name}
+                            className="ink-lobby__room-name block"
+                        >
+                            {room.name}
+                        </span>
 
-                <ArtworkIcon
-                    size={78}
-                    aria-hidden="true"
-                    className="
-                        absolute right-5 bottom-1
-                        text-white/35
-                        drop-shadow-xl
-                    "
-                />
-
-                <div className="absolute left-3 top-3">
-                    <Badge
-                        tone={
-                            isWaiting || isPostGame
-                                ? 'success'
-                                : isPlaying
-                                    ? 'danger'
-                                    : 'neutral'
-                        }
-                    >
-                        {getStatusLabel(room.status)}
-                    </Badge>
+                        <span className="ink-lobby__room-host block">
+                            Host: {
+                                room.hostDisplayName ||
+                                room.hostUserName
+                            }
+                        </span>
+                    </div>
                 </div>
+            </td>
+
+            <td>
+                <span className="whitespace-nowrap">
+                    Standard (15×15)
+                </span>
+            </td>
+
+            <td>
+                <span className="inline-flex items-center gap-2">
+                    {isPublic ? (
+                        <Globe2
+                            size={15}
+                            aria-hidden="true"
+                            className="text-ink-panel-muted"
+                        />
+                    ) : (
+                        <LockKeyhole
+                            size={15}
+                            aria-hidden="true"
+                            className="text-ink-panel-muted"
+                        />
+                    )}
+
+                    <span>
+                        {isPublic ? 'Public' : 'Private'}
+                    </span>
+                </span>
 
                 {room.hasPassword && (
-                    <div
-                        className="
-                            absolute right-3 top-3
-                            rounded-full bg-slate-950/75
-                            p-2 text-white
-                        "
-                        title="Password protected"
-                    >
-                        <LockKeyhole size={15} />
-                    </div>
-                )}
-            </div>
-
-            <div className="space-y-3 p-3">
-                <div className="min-w-0">
-                    <h3
-                        className="
-                            truncate text-base
-                            font-bold text-white
-                        "
-                        title={room.name}
-                    >
-                        {room.name}
-                    </h3>
-
-                    <p className="mt-1 truncate text-xs text-slate-300">
-                        Host: {room.hostDisplayName || room.hostUserName}
-                    </p>
-                </div>
-
-                <div className="flex items-center justify-between gap-2">
-                    <Badge
-                        tone={
-                            room.visibility === RoomVisibility.Public
-                                ? 'info'
-                                : 'purple'
-                        }
-                    >
-                        {room.visibility === RoomVisibility.Public ? (
-                            <Globe2 size={12} />
-                        ) : (
-                            <LockKeyhole size={12} />
-                        )}
-
-                        {room.visibility === RoomVisibility.Public
-                            ? 'Public'
-                            : 'Private'}
-                    </Badge>
-
                     <span
-                        className="
-                            flex items-center gap-1
-                            text-xs text-slate-300
-                        "
+                        title="Password protected"
+                        aria-label="Password protected"
+                        className="ml-1 text-ink-red"
                     >
-                        <Users size={14} />
-
-                        {room.playerCount}/{room.maxPlayers}
+                        *
                     </span>
-                </div>
+                )}
+            </td>
 
-                <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-slate-400">
-                        Spectators: {room.spectatorCount}
-                    </span>
+            <td>
+                <span className="whitespace-nowrap">
+                    {room.playerCount}/{room.maxPlayers}
+                </span>
+            </td>
+
+            <td>
+                <Badge
+                    tone={
+                        isWaiting || isPostGame
+                            ? 'success'
+                            : isPlaying
+                                ? 'danger'
+                                : 'neutral'
+                    }
+                >
+                    {getStatusLabel(room.status)}
+                </Badge>
+            </td>
 
 
-                    {isCurrentRoom ? (
+            <td>
+                <div
+                    className="
+                        flex items-center justify-end
+                        gap-1
+                    "
+                >
+                    {loginRequired ? (
+                        // Anonymous visitor
+                        <Link
+                            to="/login"
+                            className="ink-lobby__room-action"
+                        >
+                            Log In to Play
+                            <ArrowRight
+                                size={15}
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    ) : isCurrentRoom ? (
+                        // Registered player already in this room
                         <Link
                             to={currentRoomLink}
-                            className="
-                                inline-flex min-h-9 items-center
-                                rounded-lg bg-cyan-400
-                                px-3 text-xs font-bold text-slate-950
-                            "
+                            className="ink-lobby__room-action"
                         >
                             Return
+                            <ArrowRight
+                                size={15}
+                                aria-hidden="true"
+                            />
                         </Link>
                     ) : (
-                        <div className="flex flex-wrap items-center justify-end gap-2">
-                            {/* join as player will occupies a player slot */}
+                        <>
+                            {/* Join available room */}
                             {canJoin && (
-                                <Button
-                                    size="sm"
+                                <button
+                                    type="button"
                                     disabled={isJoining}
                                     onClick={() => onJoin(room)}
+                                    className="ink-lobby__room-action"
                                 >
                                     Join
-                                </Button>
+                                    <ArrowRight
+                                        size={15}
+                                        aria-hidden="true"
+                                    />
+                                </button>
                             )}
 
-                            {/* spectate does not occupy a player slot */}
+                            {/* Watch available room */}
                             {canSpectate && (
                                 <Link
                                     to={spectateUrl}
-                                    className="
-                                        inline-flex min-h-9 items-center
-                                        gap-1 rounded-lg
-                                        border border-cyan-400/50
-                                        bg-[#0b2348]/80 px-3
-                                        text-xs font-semibold text-cyan-100
-                                        transition-colors
-                                        hover:border-cyan-300
-                                        hover:bg-cyan-400/15
-                                    "
+                                    className="ink-lobby__room-action"
                                 >
-                                    <Eye size={15} aria-hidden="true" />
-                                    {isPlaying ? 'Watch' : 'Spectate'}
+                                    <Eye
+                                        size={14}
+                                        aria-hidden="true"
+                                    />
+
+                                    {isPlaying
+                                        ? 'Watch'
+                                        : 'Spectate'}
                                 </Link>
                             )}
 
+                            {/* Room is unavailable */}
                             {!canJoin && !canSpectate && (
-                                <span className="text-xs text-slate-400">
+                                <span className="ink-lobby__room-unavailable">
                                     {isJoinableStage && hasActiveRoom
                                         ? 'Already in a room'
                                         : isJoinableStage
@@ -274,11 +273,11 @@ export function RoomCard({
                                                 : 'Unavailable'}
                                 </span>
                             )}
-                        </div>
+                        </>
                     )}
-
                 </div>
-            </div>
-        </article>
+            </td>
+
+        </tr>
     );
 }

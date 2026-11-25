@@ -1,89 +1,19 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
-
-import { ArrowLeft, Bot, Play } from 'lucide-react';
-
+import { Play } from 'lucide-react';
 import { AiDifficulty, type AiDifficulty as AiDifficultyType } from '@/types/api';
-
-import { Button, Panel } from '@/components/ui';
-
 import { toApiError } from '@/lib/api/apiError';
-
+import { PlayShell } from '@/features/play/components/PlayShell';
 import { AiDifficultySelector } from '../components/AiDifficultySelector';
 import { RecentAiMatches } from '../components/RecentAiMatches';
 import { useCreateAiGame } from '../hooks/useCreateAiGame';
 
 export function AiSetupPage() {
-    const [difficulty, setDifficulty] =
-        useState<AiDifficultyType>(
-            AiDifficulty.Beginner
-        );
-
+    const [difficulty, setDifficulty] = useState<AiDifficultyType>(AiDifficulty.Beginner);
     const createGame = useCreateAiGame();
 
     return (
-        <div className="space-y-6">
-            <Link
-                to="/lobby"
-                className="
-                    inline-flex items-center gap-2
-                    text-sm text-cyan-200
-                    hover:text-white
-                "
-            >
-                <ArrowLeft size={16} />
-                Back to Lobby
-            </Link>
-
-            <Panel tone="glow">
-                <div
-                    className="
-                        grid items-center gap-6
-                        md:grid-cols-[minmax(0,1fr)_240px]
-                    "
-                >
-                    <div>
-                        <span
-                            className="
-                                inline-flex items-center gap-2
-                                rounded-full border
-                                border-purple-400/40
-                                bg-purple-500/15 px-3 py-1
-                                text-xs font-bold text-purple-200
-                            "
-                        >
-                            <Bot size={15} />
-                            Solo Practice
-                        </span>
-
-                        <h1 className="mt-4 text-3xl font-black text-white">
-                            Play vs AI
-                        </h1>
-
-                        <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">
-                            Challenge CloudBoard AI, practice your
-                            Gomoku strategy, and improve at your
-                            own pace. Your AI matches are saved
-                            independently from multiplayer games.
-                        </p>
-
-                        <p className="mt-3 text-xs text-cyan-200">
-                            You play Black and always make the first move.
-                        </p>
-                    </div>
-
-                    <img
-                        src="/assets/decorations/moon-glow.webp"
-                        alt=""
-                        className="
-                            mx-auto h-44 w-full
-                            object-contain
-                        "
-                    />
-                </div>
-            </Panel>
-
-            <Panel>
+        <PlayShell mode="ai">
+            <div className="ink-play__ai-page">
                 <AiDifficultySelector
                     value={difficulty}
                     onChange={setDifficulty}
@@ -91,30 +21,25 @@ export function AiSetupPage() {
                 />
 
                 {createGame.isError && (
-                    <p
-                        role="alert"
-                        className="mt-4 text-sm text-rose-300"
-                    >
+                    <p className="ink-play__error" role="alert">
                         {toApiError(createGame.error).message}
                     </p>
                 )}
 
-                <div className="mt-6 flex justify-center">
-                    <Button
-                        size="lg"
-                        isLoading={createGame.isPending}
+                <div className="ink-play__start-zone">
+                    <button
+                        type="button"
+                        className="ink-play__lacquer-button ink-play__lacquer-button--ai"
                         disabled={createGame.isPending}
-                        onClick={() => {
-                            createGame.mutate(difficulty);
-                        }}
+                        onClick={() => createGame.mutate(difficulty)}
                     >
-                        <Play size={18} />
-                        Start AI Match
-                    </Button>
+                        <Play size={24} aria-hidden="true" />
+                        {createGame.isPending ? 'Starting...' : 'Start'}
+                    </button>
                 </div>
-            </Panel>
 
-            <RecentAiMatches />
-        </div>
+                <RecentAiMatches />
+            </div>
+        </PlayShell>
     );
 }

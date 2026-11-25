@@ -15,6 +15,8 @@ interface GamePlayerCardProps {
     isTurn: boolean;
     isWinner: boolean;
     isSelf: boolean;
+    fallbackName?: string;
+    isGuest?: boolean;
 }
 
 export function GamePlayerCard({
@@ -24,94 +26,118 @@ export function GamePlayerCard({
     isTurn,
     isWinner,
     isSelf,
+    fallbackName,
+    isGuest = false,
 }: GamePlayerCardProps) {
     const playerQuery = useQuery({
         queryKey: queryKeys.players.profile(userId),
 
         queryFn: ({ signal }) =>
-            playersApi.getById(userId, signal),
+            playersApi.getById(
+                userId,
+                signal
+            ),
+
+        enabled: !isGuest,
+        retry: false,
 
         staleTime: 30_000,
     });
 
     const player = playerQuery.data;
-    const name = player?.displayName || player?.userName || userId.slice(0, 8);
 
-    const isBlack = color === 'black';
+
+    const name =
+        player?.displayName ||
+        player?.userName ||
+        fallbackName ||
+        userId.slice(0, 8);
+
 
     return (
-        <div
-            className={`
-                rounded-xl border p-3
-                transition-all duration-200
-                ${
-                    isTurn
-                        ? 'border-cyan-300 bg-cyan-400/10 shadow-[0_0_16px_rgba(0,220,245,0.22)]'
-                        : 'border-white/15 bg-[#10244a]/70'
-                }
-            `}
+        <article
+            className="ink-game__player"
+            data-color={color}
+            data-turn={isTurn}
+            data-winner={isWinner}
+            aria-label={`${color} player`}
         >
-            <div className="flex items-center gap-3">
-                <Avatar
-                    name={name}
-                    src={player?.avatarUrl}
-                    size="md"
-                />
+            <Avatar
+                name={name}
+                src={player?.avatarUrl}
+                size="md"
+                className="ink-game__player-avatar"
+            />
 
-                <div className="min-w-0 flex-1">
-                    <Link
-                        to={`/players/${userId}`}
-                        className="block truncate text-sm font-bold text-white hover:text-cyan-200"
+            <div className="ink-game__player-details">
+
+                {isGuest ? (
+                    <span
+                        className="ink-game__player-name"
+                        title={name}
                     >
                         {name}
+
                         {isSelf && (
-                            <span className="ml-1 text-xs font-normal text-cyan-300">
-                                (You)
+                            <span className="ink-game__you-label">
+                                {' '}(You)
+                            </span>
+                        )}
+                    </span>
+                ) : (
+                    <Link
+                        to={`/players/${userId}`}
+                        className="ink-game__player-name"
+                        title={name}
+                    >
+                        {name}
+
+                        {isSelf && (
+                            <span className="ink-game__you-label">
+                                {' '}(You)
                             </span>
                         )}
                     </Link>
+                )}
 
-                    {player && (
-                        <p className="text-xs text-slate-300">
-                            Rating {player.stats.rating}
-                        </p>
-                    )}
 
+                {player && (
+                    <p className="ink-game__player-rating">
+                        Rating {player.stats.rating}
+                    </p>
+                )}
+
+                <div className="ink-game__player-labels">
                     {isHost && (
-                        <span className="inline-flex items-center gap-1 text-xs text-amber-300">
-                            <Crown size={12} />
+                        <span className="ink-game__host">
+                            <Crown
+                                size={13}
+                                aria-hidden="true"
+                            />
+
                             Host
                         </span>
                     )}
 
                     {isWinner && (
-                        <p className="text-xs font-bold text-amber-300">
+                        <span className="ink-game__winner">
                             Winner
-                        </p>
+                        </span>
+                    )}
+
+                    {isTurn && (
+                        <span className="ink-game__turn-label">
+                            Current Turn
+                        </span>
                     )}
                 </div>
-
-                <span
-                    aria-label={`${color} stone`}
-                    className={`
-                        h-7 w-7 shrink-0 rounded-full border
-                        ${
-                            isBlack
-                                ? 'border-slate-500 bg-gradient-to-br from-slate-600 to-black'
-                                : 'border-slate-300 bg-gradient-to-br from-white to-slate-300'
-                        }
-                    `}
-                />
             </div>
 
-            <p
-                className={`
-                    mt-2 text-xs
-                    ${isTurn ? 'text-emerald-300' : 'text-slate-400'}
-                `}
-            >
-                {isTurn ? 'Current turn' : isWinner ? 'Match winner' : 'Player'}
-            </p>
-        </div>
+            <span
+                aria-label={`${color} stone`}
+                className="ink-game__stone"
+                data-color={color}
+            />
+        </article>
     );
 }

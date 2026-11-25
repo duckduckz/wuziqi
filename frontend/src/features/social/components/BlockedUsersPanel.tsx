@@ -37,18 +37,15 @@ export function BlockedUsersPanel({
     return (
         <div className="space-y-3">
             {users.length === 0 ? (
-                <p className="py-5 text-sm text-slate-400">
-                    You have not blocked any players.
+                <p className="py-5 text-sm text-ink-panel-muted">
+
                 </p>
             ) : (
                 <ul className="divide-y divide-white/10">
                     {users.map((user) => (
                         <li
                             key={user.userId}
-                            className="
-                                flex flex-wrap items-center
-                                gap-3 py-3
-                            "
+                            className="ink-social__request-row"
                         >
                             <Avatar
                                 name={user.displayName}
@@ -61,10 +58,10 @@ export function BlockedUsersPanel({
                                     {user.displayName}
                                 </p>
 
-                                <p className="flex items-center gap-1 text-xs text-slate-400">
+                                <p className="flex items-center gap-1 text-xs text-ink-panel-muted">
                                     <Ban
                                         size={12}
-                                        className="text-rose-300"
+                                        className="text-ink-red"
                                     />
 
                                     Blocked on{' '}
@@ -121,13 +118,13 @@ export function BlockedUsersPanel({
                 }
             >
                 <div className="space-y-3">
-                    <p className="text-sm text-slate-200">
+                    <p className="text-sm text-ink-panel-text">
                         Unblock {selected?.displayName}?
                         They will no longer appear in your
                         blocked-user list.
                     </p>
 
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-ink-panel-muted">
                         Unblocking does not automatically
                         restore a previous friendship.
                     </p>
@@ -135,7 +132,7 @@ export function BlockedUsersPanel({
                     {unblock.isError && (
                         <p
                             role="alert"
-                            className="text-sm text-rose-300"
+                            className="text-sm text-ink-red"
                         >
                             {toApiError(unblock.error).message}
                         </p>

@@ -9,20 +9,14 @@ import {
     UserRound,
 } from 'lucide-react';
 
-import {
-    Link,
-    useParams,
-} from 'react-router';
+import { Link, useParams } from 'react-router';
 
-import {
-    GameStatus,
-    type PlaceAiMoveRequest,
-} from '@/types/api';
+import { GameStatus, type PlaceAiMoveRequest } from '@/types/api';
 
 import {
     Button,
     ErrorState,
-    Panel,
+    InkSectionTitle,
     Spinner,
 } from '@/components/ui';
 
@@ -32,20 +26,20 @@ import { GomokuBoard } from '@/features/game/components/board/GomokuBoard';
 
 import { toBoardLabel } from '@/features/game/utils/boardCoordinates';
 
-import { AiOpponentCard } from '../components/AiOpponentCard';
 import { AiGameStatus } from '../components/AiGameStatus';
 import { AiResultModal } from '../components/AiResultModal';
 
 import { useAiGame } from '../hooks/useAiGame';
 import { useAiMove } from '../hooks/useAiMove';
 
-import {
-    getAiMoveLabel,
-    mapAiBoard,
-} from '../utils/aiBoardMapper';
+import { getAiMoveLabel, mapAiBoard } from '../utils/aiBoardMapper';
+import { getDifficultyName } from '../utils/aiDifficulty';
+import { AiOpponentCard } from '../components/AiOpponentCard';
+
 
 export function AiGamePage() {
-    const { matchId } = useParams<'matchId'>();
+    const { matchId } =
+        useParams<'matchId'>();
 
     const [dismissedResultId, setDismissedResultId] =
         useState<string | null>(null);
@@ -73,7 +67,7 @@ export function AiGamePage() {
 
     if (matchQuery.isPending) {
         return (
-            <div className="flex min-h-96 items-center justify-center">
+            <div className="ink-ai-game__loading">
                 <Spinner
                     size="lg"
                     label="Loading AI match"
@@ -84,12 +78,14 @@ export function AiGamePage() {
 
     if (matchQuery.isError || !match) {
         return (
-            <div className="space-y-4">
+            <div className="ink-ai-game__load-error">
                 <ErrorState
                     title="Unable to load AI match"
                     message={
                         matchQuery.error
-                            ? toApiError(matchQuery.error).message
+                            ? toApiError(
+                                matchQuery.error
+                            ).message
                             : 'AI match was not found.'
                     }
                     onRetry={() => {
@@ -99,7 +95,7 @@ export function AiGamePage() {
 
                 <Link
                     to="/play"
-                    className="text-sm text-cyan-300 hover:underline"
+                    className="ink-ai-game__back"
                 >
                     Return to AI Setup
                 </Link>
@@ -139,46 +135,40 @@ export function AiGamePage() {
         const request: PlaceAiMoveRequest = {
             row: position.row,
             column: position.column,
-            expectedMoveNumber: match.lastMoveNumber,
+            expectedMoveNumber:
+                match.lastMoveNumber,
         };
 
         submitMove(request);
     }
 
     return (
-        <div className="space-y-5">
-            {/* Header */}
-            <div
-                className="
-                    flex flex-wrap items-center
-                    justify-between gap-4
-                "
-            >
-                <div className="flex flex-wrap items-center gap-3">
+        <div
+            className="ink-ui ink-ai-game"
+            data-ink-theme="dark"
+        >
+            <header className="ink-ai-game__header">
+                <div className="ink-ai-game__navigation">
                     <Link
                         to="/play"
-                        className="
-                            inline-flex items-center gap-2
-                            text-sm text-cyan-200
-                            hover:text-white
-                        "
+                        className="ink-ai-game__back"
                     >
-                        <ArrowLeft size={16} />
+                        <ArrowLeft
+                            size={16}
+                            aria-hidden="true"
+                        />
+
                         AI Setup
                     </Link>
 
                     <Link
                         to="/lobby"
-                        className="
-                            inline-flex items-center gap-2
-                            text-sm text-slate-300
-                            hover:text-white
-                        "
+                        className="ink-ai-game__back"
                     >
                         Lobby
                     </Link>
 
-                    {!isActive && (
+                    {/* {!isActive && (
                         <Button
                             variant="outline"
                             size="sm"
@@ -186,179 +176,55 @@ export function AiGamePage() {
                                 setDismissedResultId(null);
                             }}
                         >
-                            <Trophy size={16} />
+                            <Trophy
+                                size={16}
+                                aria-hidden="true"
+                            />
+
                             View Result
                         </Button>
-                    )}
+                    )} */}
                 </div>
 
-                <div
-                    className="
-                        inline-flex items-center gap-2
-                        rounded-xl border
-                        border-cyan-400/50
-                        bg-[#0b2548]/85
-                        px-4 py-2
-                        text-sm font-bold text-white
-                    "
-                >
-                    <Bot
-                        size={19}
-                        className="text-cyan-300"
-                    />
-                    Play vs AI
+                <div className="ink-ai-game__heading">
+                    <div>
+                        <h1 className="ink-ai-game__title">
+                            AI Match
+                        </h1>
+
+                    </div>
+
+                    <span className="ink-ai-game__mode">
+                        <Bot
+                            size={17}
+                            aria-hidden="true"
+                        />
+
+                        Play vs AI
+                    </span>
                 </div>
-            </div>
+            </header>
 
             <AiGameStatus
                 match={match}
                 isThinking={isThinking}
             />
 
-            <div
-                className="
-                    grid items-start gap-5
-                    xl:grid-cols-[250px_minmax(0,1fr)_300px]
-                "
-            >
-                {/* Left: player and AI */}
-                <aside className="min-w-0 space-y-4">
-                    <Panel title="Players">
-                        <div className="space-y-4">
-                            <div
-                                className="
-                                    rounded-xl border
-                                    border-cyan-400/40
-                                    bg-[#102951]/70 p-4
-                                "
-                            >
-                                <div className="flex items-center gap-3">
-                                    <UserRound
-                                        size={28}
-                                        className="text-cyan-300"
-                                    />
+            <div className="ink-ai-game__layout">
 
-                                    <div>
-                                        <p className="font-bold text-white">
-                                            You
-                                        </p>
-
-                                        <p className="text-xs text-slate-300">
-                                            Black Stones
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <p className="text-center font-black text-cyan-300">
-                                VS
-                            </p>
-
-                            <AiOpponentCard
-                                difficulty={match.difficulty}
-                                isThinking={isThinking}
-                            />
-                        </div>
-                    </Panel>
-
-                    {isActive && (
-                        <Panel title="Game Actions">
-                            {!confirmResign ? (
-                                <Button
-                                    variant="danger"
-                                    size="sm"
-                                    fullWidth
-                                    disabled={isThinking}
-                                    onClick={() => {
-                                        setConfirmResign(true);
-                                    }}
-                                >
-                                    <Flag size={16} />
-                                    Resign
-                                </Button>
-                            ) : (
-                                <div className="space-y-3">
-                                    <p className="text-sm text-rose-200">
-                                        Are you sure you want to resign?
-                                        This match will end.
-                                    </p>
-
-                                    <div className="flex flex-wrap gap-2">
-                                        <Button
-                                            variant="danger"
-                                            size="sm"
-                                            isLoading={
-                                                resignMutation.isPending
-                                            }
-                                            disabled={isThinking}
-                                            onClick={() => {
-                                                resignMutation.mutate(
-                                                    undefined,
-                                                    {
-                                                        onSuccess: () => {
-                                                            setConfirmResign(false);
-                                                        },
-                                                    }
-                                                );
-                                            }}
-                                        >
-                                            Confirm Resign
-                                        </Button>
-
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            disabled={isThinking}
-                                            onClick={() => {
-                                                setConfirmResign(false);
-                                            }}
-                                        >
-                                            Cancel
-                                        </Button>
-                                    </div>
-                                </div>
-                            )}
-                        </Panel>
-                    )}
-
-                    <Panel title="Match Details">
-                        <div className="space-y-2 text-sm text-slate-300">
-                            <p>
-                                Match ID: {match.id.slice(0, 8)}
-                            </p>
-
-                            <p>
-                                Board: 15×15
-                            </p>
-
-                            <p>
-                                Total moves: {match.lastMoveNumber}
-                            </p>
-
-                            <p>
-                                Started: {new Date(
-                                    match.startedAt
-                                ).toLocaleString()}
-                            </p>
-                        </div>
-                    </Panel>
-                </aside>
-
-                {/* Center: shared Gomoku board */}
-                <section className="min-w-0 space-y-4">
+                <section
+                    className="ink-ai-game__board-column"
+                    aria-label="AI Gomoku board"
+                >
                     {!board.isConsistent && (
                         <div
                             role="alert"
-                            className="
-                                space-y-3 rounded-xl
-                                border border-rose-400/40
-                                bg-rose-500/10 p-4
-                                text-center
-                            "
+                            className="ink-ai-game__notice ink-ai-game__notice--error"
                         >
-                            <p className="text-sm text-rose-200">
-                                The AI move sequence could not be verified.
-                                Moves are disabled until the match is reloaded.
+                            <p>
+                                The AI move sequence could not
+                                be verified. Moves are disabled
+                                until the match is reloaded.
                             </p>
 
                             <Button
@@ -381,130 +247,317 @@ export function AiGamePage() {
                         isSubmitting={isThinking}
                         onPlaceStone={handlePlaceStone}
                         previewColor="black"
+                        className="ink-ai-game__board"
                     />
 
                     {moveMutation.isError && (
-                        <div
+                        <p
                             role="alert"
-                            className="
-                                rounded-xl border
-                                border-rose-400/40
-                                bg-rose-500/10 p-4
-                                text-sm text-rose-200
-                            "
+                            className="ink-ai-game__notice ink-ai-game__notice--error"
                         >
-                            {toApiError(moveMutation.error).message}
-                        </div>
+                            {toApiError(
+                                moveMutation.error
+                            ).message}
+                        </p>
                     )}
 
                     {resignMutation.isError && (
-                        <div
+                        <p
                             role="alert"
-                            className="
-                                rounded-xl border
-                                border-rose-400/40
-                                bg-rose-500/10 p-4
-                                text-sm text-rose-200
-                            "
+                            className="ink-ai-game__notice ink-ai-game__notice--error"
                         >
-                            {toApiError(resignMutation.error).message}
-                        </div>
+                            {toApiError(
+                                resignMutation.error
+                            ).message}
+                        </p>
                     )}
 
-                    <div className="flex flex-wrap justify-center gap-3">
-                        <span className="text-xs text-slate-300">
-                            {match.lastMoveNumber} moves played
+                    <div className="ink-ai-game__board-footer">
+                        <span>
+                            {match.lastMoveNumber}
+                            {' '}moves played
                         </span>
 
-                        {!isActive && (
+                        {/* {!isActive && (
                             <Link
                                 to="/play"
-                                className="
-                                    inline-flex items-center gap-1
-                                    text-xs font-semibold
-                                    text-cyan-200 hover:text-white
-                                "
+                                className="ink-ai-game__back"
                             >
-                                <RotateCcw size={14} />
+                                <RotateCcw
+                                    size={14}
+                                    aria-hidden="true"
+                                />
+
                                 New AI Match
                             </Link>
-                        )}
+                        )} */}
                     </div>
                 </section>
 
-                {/* Right: history */}
-                <aside className="min-w-0 space-y-4">
-                    <Panel title="Move History">
+                {/* Left: match information and actions */}
+                <aside
+                    className="ink-ai-game__sheet ink-ai-game__left"
+                    data-ink-theme="light"
+                    aria-label="AI match details and actions"
+                >
+                    {/* Top left: Match Details */}
+                    <section className="ink-ai-game__section">
+                        <InkSectionTitle>
+                            Match Details
+                        </InkSectionTitle>
+
+                        <dl className="ink-ai-game__details">
+                            <div>
+                                <dt>Match ID</dt>
+                                <dd>{match.id.slice(0, 8)}</dd>
+                            </div>
+
+                            <div>
+                                <dt>Board</dt>
+                                <dd>15×15</dd>
+                            </div>
+
+                            <div>
+                                <dt>Difficulty</dt>
+                                <dd>{getDifficultyName(match.difficulty)}</dd>
+                            </div>
+
+                            <div>
+                                <dt>Total Moves</dt>
+                                <dd>{match.lastMoveNumber}</dd>
+                            </div>
+
+                            <div>
+                                <dt>Started</dt>
+                                <dd>
+                                    {new Date(
+                                        match.startedAt
+                                    ).toLocaleString()}
+                                </dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    {/* Bottom left: Game Actions */}
+                    <section
+                        className="
+                            ink-ai-game__section
+                            ink-ai-game__section--bottom
+                        "
+                    >
+                        <InkSectionTitle>
+                            Game Actions
+                        </InkSectionTitle>
+
+                        {isActive ? (
+                            !confirmResign ? (
+                                <Button
+                                    variant="danger"
+                                    size="sm"
+                                    fullWidth
+                                    disabled={isThinking}
+                                    onClick={() => {
+                                        setConfirmResign(true);
+                                    }}
+                                >
+                                    <Flag
+                                        size={16}
+                                        aria-hidden="true"
+                                    />
+
+                                    Resign
+                                </Button>
+                            ) : (
+                                <div className="ink-ai-game__resign-confirm">
+                                    <p>
+                                        Are you sure you want to resign?
+                                        This match will end.
+                                    </p>
+
+                                    <div className="ink-ai-game__action-buttons">
+                                        <Button
+                                            variant="danger"
+                                            size="sm"
+                                            isLoading={
+                                                resignMutation.isPending
+                                            }
+                                            disabled={isThinking}
+                                            onClick={() => {
+                                                resignMutation.mutate(
+                                                    undefined,
+                                                    {
+                                                        onSuccess: () => {
+                                                            setConfirmResign(
+                                                                false
+                                                            );
+                                                        },
+                                                    }
+                                                );
+                                            }}
+                                        >
+                                            Confirm Resign
+                                        </Button>
+
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            disabled={isThinking}
+                                            onClick={() => {
+                                                setConfirmResign(false);
+                                            }}
+                                        >
+                                            Cancel
+                                        </Button>
+                                    </div>
+                                </div>
+                            )
+                        ) : (
+                            <div className="ink-ai-game__finished-actions">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    fullWidth
+                                    onClick={() => {
+                                        setDismissedResultId(null);
+                                    }}
+                                >
+                                    <Trophy
+                                        size={16}
+                                        aria-hidden="true"
+                                    />
+
+                                    View Result
+                                </Button>
+
+                                <Link
+                                    to="/play"
+                                    className="ink-ai-game__action-link"
+                                >
+                                    <RotateCcw
+                                        size={16}
+                                        aria-hidden="true"
+                                    />
+
+                                    New AI Match
+                                </Link>
+                            </div>
+                        )}
+                    </section>
+                </aside>
+
+
+                {/* Right: ink move records */}
+
+                <aside
+                    className="ink-ai-game__sheet ink-ai-game__right"
+                    data-ink-theme="light"
+                    aria-label="AI match players and history"
+                >
+                    {/* Top right: Players */}
+                    <section className="ink-ai-game__section">
+                        <InkSectionTitle>
+                            Players
+                        </InkSectionTitle>
+
+                        <div className="ink-ai-game__player-row">
+                            <span className="ink-ai-game__human-avatar">
+                                <UserRound
+                                    size={25}
+                                    aria-hidden="true"
+                                />
+                            </span>
+
+                            <span className="ink-ai-game__player-details">
+                                <strong>You</strong>
+                                <small>Black Stones</small>
+                            </span>
+
+                            <span
+                                className="ink-ai-game__stone"
+                                data-color="black"
+                                aria-label="Black stone"
+                            />
+                        </div>
+
+                        <div
+                            className="ink-ai-game__vs"
+                            aria-hidden="true"
+                        >
+                            VS
+                        </div>
+
+                        <AiOpponentCard
+                            difficulty={match.difficulty}
+                            isThinking={isThinking}
+                        />
+                    </section>
+
+                    {/* Bottom right: Move History */}
+                    <section
+                        className="
+                            ink-ai-game__section
+                            ink-ai-game__section--bottom
+                            ink-ai-game__section--history
+                        "
+                    >
+                        <InkSectionTitle>
+                            Move History
+                        </InkSectionTitle>
+
                         {match.moves.length === 0 ? (
-                            <p className="py-8 text-center text-sm text-slate-400">
+                            <p className="ink-ai-game__empty">
                                 No moves yet. You play first.
                             </p>
                         ) : (
                             <ol
                                 aria-label="AI move history"
-                                className="
-                                    max-h-[440px] space-y-1
-                                    overflow-y-auto pr-1
-                                "
+                                className="ink-ai-game__moves"
                             >
                                 {match.moves.map((move) => (
                                     <li
                                         key={move.id}
-                                        className="
-                                            flex items-center
-                                            justify-between gap-3
-                                            rounded-lg border-b
-                                            border-white/10
-                                            px-2 py-2 text-xs
-                                            text-slate-200
-                                        "
+                                        className="ink-ai-game__move"
                                     >
                                         <span>
                                             {move.moveNumber}.
-                                            {' '}
+                                        </span>
+
+                                        <span>
                                             {getAiMoveLabel(move)}
                                         </span>
 
-                                        <span className="font-bold">
+                                        <strong>
                                             {toBoardLabel(
                                                 move.row,
                                                 move.column
                                             )}
-                                        </span>
+                                        </strong>
 
                                         <span
+                                            className="
+                                                ink-ai-game__stone
+                                                ink-ai-game__stone--small
+                                            "
+                                            data-color={
+                                                move.isBot
+                                                    ? 'white'
+                                                    : 'black'
+                                            }
                                             aria-label={
                                                 move.isBot
                                                     ? 'White stone'
                                                     : 'Black stone'
                                             }
-                                            className={`
-                                                h-3 w-3 rounded-full
-                                                ${
-                                                    move.isBot
-                                                        ? 'bg-white'
-                                                        : 'bg-slate-950'
-                                                }
-                                            `}
                                         />
                                     </li>
                                 ))}
                             </ol>
                         )}
-                    </Panel>
-
-                    <Panel title="AI Practice">
-                        <p className="text-sm leading-6 text-slate-300">
-                            CloudBoard AI uses your selected
-                            difficulty to choose its responses.
-                            Matches are saved automatically and
-                            do not affect multiplayer Elo.
-                        </p>
-                    </Panel>
+                    </section>
                 </aside>
+
             </div>
 
-            {/* Finished AI result */}
             {!isActive && (
                 <AiResultModal
                     open={isResultOpen}

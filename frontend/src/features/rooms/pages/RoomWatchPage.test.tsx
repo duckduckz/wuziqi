@@ -64,6 +64,7 @@ const testRoom: RoomDetails = {
     finishedAt: null,
     closedAt: null,
     spectatorCount: 0,
+    isQuickMatch: false,
 };
 
 function GameRouteProbe() {

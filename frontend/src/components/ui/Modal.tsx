@@ -1,6 +1,13 @@
-import {useEffect, useId, useRef, type MouseEvent, type ReactNode} from 'react';
+import {
+    useEffect,
+    useId,
+    useRef,
+    type MouseEvent,
+    type ReactNode,
+    type SyntheticEvent,
+} from 'react';
+
 import { X } from 'lucide-react';
-import { IconButton } from './IconButton';
 
 interface ModalProps {
     open: boolean;
@@ -23,12 +30,12 @@ export function Modal({
     closeOnBackdrop = true,
     size = 'default',
 }: ModalProps) {
-    const dialogRef = useRef<HTMLDialogElement>(null);
+    const dialogRef =
+        useRef<HTMLDialogElement>(null);
 
     const titleId = useId();
     const descriptionId = useId();
 
-    // Synchronize the native dialog with React state.
     useEffect(() => {
         const dialog = dialogRef.current;
 
@@ -51,15 +58,25 @@ export function Modal({
         };
     }, [open]);
 
-  // close the modal when clicking its backdrop.
     function handleBackdropClick(
         event: MouseEvent<HTMLDialogElement>
-    ) {
+    ): void {
         if (
             closeOnBackdrop &&
             event.target === event.currentTarget
         ) {
-            event.currentTarget.close();
+            onClose();
+        }
+    }
+
+    function handleCancel(
+        event: SyntheticEvent<HTMLDialogElement>
+    ): void {
+
+        event.preventDefault();
+
+        if (closeOnBackdrop) {
+            onClose();
         }
     }
 
@@ -68,45 +85,60 @@ export function Modal({
             ref={dialogRef}
             className={
                 size === 'wide'
-                    ? 'arena-dialog arena-dialog--wide'
-                    : 'arena-dialog'
+                    ? 'arena-dialog arena-dialog--wide ink-dialog'
+                    : 'arena-dialog ink-dialog'
             }
+            data-ink-theme="light"
             aria-labelledby={titleId}
-            aria-describedby={description ? descriptionId : undefined}
-            onClose={onClose}
+            aria-describedby={
+                description
+                    ? descriptionId
+                    : undefined
+            }
+            onCancel={handleCancel}
             onClick={handleBackdropClick}
         >
-            <div className="p-5 sm:p-6">
-                {/* modal header */}
-                <div className="mb-5 flex items-start justify-between gap-3">
-                    <div>
-                        <h2 id={titleId} className="text-xl font-bold text-white">
+            <div className="ink-dialog__inner">
+                <header className="ink-dialog__header">
+                    <div className="ink-dialog__heading">
+                        <h2
+                            id={titleId}
+                            className="ink-dialog__title"
+                        >
                             {title}
                         </h2>
 
                         {description && (
-                            <p id={descriptionId} className="mt-2 text-sm text-slate-400">
+                            <p
+                                id={descriptionId}
+                                className="ink-dialog__description"
+                            >
                                 {description}
                             </p>
                         )}
                     </div>
 
-                    <IconButton
-                        autoFocus
-                        icon={<X size={20} />}
-                        label="Close dialog"
-                        onClick={() => dialogRef.current?.close()}
-                    />
+                    <button
+                        type="button"
+                        className="ink-dialog__close"
+                        aria-label="Close dialog"
+                        onClick={onClose}
+                    >
+                        <X
+                            size={19}
+                            aria-hidden="true"
+                        />
+                    </button>
+                </header>
+
+                <div className="ink-dialog__body">
+                    {children}
                 </div>
 
-                {/* Modal content */}
-                <div>{children}</div>
-
-                {/* Optional footer */}
                 {footer && (
-                    <div className="mt-6 flex justify-end gap-3 border-t border-white/10 pt-4">
+                    <footer className="ink-dialog__footer">
                         {footer}
-                    </div>
+                    </footer>
                 )}
             </div>
         </dialog>

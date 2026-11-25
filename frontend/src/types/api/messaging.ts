@@ -22,6 +22,7 @@ export interface PrivateMessage extends LobbyMessage {
     readAt: IsoDateTime | null;
 }
 
+
 export interface Conversation {
     conversationId: Guid;
     otherUserId: Guid;
@@ -33,7 +34,9 @@ export interface Conversation {
     unreadCount: number;
     lastMessagePreview: string;
     lastMessageSenderUserId: Guid | null;
+    isBlocked: boolean;
 }
+
 
 export interface MessageHistoryQuery {
     before?: IsoDateTime;

@@ -82,4 +82,14 @@ export const authApi = {
             request
         );
     },
+
+
+    async createGuestSession(): Promise<AuthResponse> {
+        const response = await httpClient.post<AuthResponse>(
+            '/auth/guest'
+        );
+
+        return response.data;
+    },
+
 };

@@ -39,6 +39,12 @@ public interface IMessagingService
             PageRequest page,
             CancellationToken ct = default);
 
+
+    Task<ConversationReadModel> GetConversationDetailsAsync(
+        Guid conversationId,
+        CancellationToken ct = default);
+
+
     Task<IReadOnlyList<PrivateMessageReadModel>>
         GetPrivateMessagesAsync(
             Guid conversationId,

@@ -30,19 +30,32 @@ export async function restoreAuthSession(): Promise<void> {
         }
 }
 
-export function useAuth() {
-    const status = useAuthStore(
-        (state) => state.status
-    );
 
-    const user = useAuthStore(
-        (state) => state.user
-    );
+export function useAuth() {
+    const status = useAuthStore((state) => state.status);
+
+    const user = useAuthStore((state) => state.user);
+
+    const hasSession = status === 'authenticated';
+
+    const isGuest =
+        hasSession &&
+        user?.roles.includes('Guest') === true;
+
+    const isRegistered =
+        hasSession &&
+        user?.roles.some(
+            (role) =>
+                role === 'Player' ||
+                role === 'Admin'
+        ) === true;
 
     return {
         status,
         user,
-        isAuthenticated: status === 'authenticated',
+        isAuthenticated: hasSession,
+        isRegistered,
+        isGuest,
         isChecking: status === 'checking',
     };
 }

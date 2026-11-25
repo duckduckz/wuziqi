@@ -21,15 +21,22 @@ export function FriendCard({
     lastSeenAt,
 }: FriendCardProps) {
     const navigate = useNavigate();
-    const queryClient = useQueryClient();
+
+    const queryClient =
+        useQueryClient();
 
     const conversation = useMutation({
         mutationFn: () =>
-            lobbyApi.createConversation(friend.userId),
+            lobbyApi.createConversation(
+                friend.userId
+            ),
 
         onSuccess: (result) => {
             void queryClient.invalidateQueries({
-                queryKey: ['messages', 'conversations'],
+                queryKey: [
+                    'messages',
+                    'conversations',
+                ],
             });
 
             navigate(
@@ -39,13 +46,7 @@ export function FriendCard({
     });
 
     return (
-        <li
-            className="
-                flex flex-wrap items-center gap-3
-                border-b border-white/10
-                py-3 last:border-b-0
-            "
-        >
+        <li className="ink-social__friend-row">
             <Avatar
                 name={friend.displayName}
                 src={friend.avatarUrl}
@@ -53,18 +54,16 @@ export function FriendCard({
                 online={presenceStatus !== 0}
             />
 
-            <div className="min-w-0 flex-1">
+            <div className="ink-social__friend-details">
                 <Link
                     to={`/players/${friend.userId}`}
-                    className="
-                        block truncate font-semibold text-white
-                        hover:text-cyan-300
-                    "
+                    className="ink-social__friend-name"
                 >
-                    {friend.displayName || friend.username}
+                    {friend.displayName ||
+                        friend.username}
                 </Link>
 
-                <p className="truncate text-xs text-slate-400">
+                <p className="ink-social__friend-handle">
                     @{friend.username}
                 </p>
 
@@ -74,7 +73,7 @@ export function FriendCard({
                 />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="ink-social__friend-actions">
                 <Button
                     variant="outline"
                     size="sm"
@@ -84,19 +83,27 @@ export function FriendCard({
                         conversation.mutate();
                     }}
                 >
-                    <MessageCircle size={15} />
+                    <MessageCircle
+                        size={15}
+                        aria-hidden="true"
+                    />
+
                     Message
                 </Button>
 
-                <FriendActionsMenu friend={friend} />
+                <FriendActionsMenu
+                    friend={friend}
+                />
             </div>
 
             {conversation.isError && (
                 <p
                     role="alert"
-                    className="w-full text-xs text-rose-300"
+                    className="ink-social__error ink-social__friend-error"
                 >
-                    {toApiError(conversation.error).message}
+                    {toApiError(
+                        conversation.error
+                    ).message}
                 </p>
             )}
         </li>
