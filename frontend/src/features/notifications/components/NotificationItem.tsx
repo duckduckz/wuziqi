@@ -1,4 +1,3 @@
-
 import {
     ArrowRight,
     Bell,
@@ -22,32 +21,29 @@ import {
     type Notification,
 } from '@/types/api';
 
-import type { NotificationAction } from '../hooks/useNotificationActions';
+import type {
+    NotificationAction,
+} from '../hooks/useNotificationActions';
 
-import { formatNotificationTime, getNotificationCategory, getNotificationDestination } from '../utils/notificationUtils';
+import {
+    formatNotificationTime,
+    getNotificationCategory,
+    getNotificationDestination,
+} from '../utils/notificationUtils';
 
 interface NotificationItemProps {
     notification: Notification;
-
     friendRequest?: FriendRequest;
-
     gameInvite?: GameInvite;
-
     requestsAvailable: boolean;
-
     invitesAvailable: boolean;
-
     currentRoomId?: Guid | null;
-
     isBusy: boolean;
-
     isProcessing: boolean;
-
     onAction: (
         action: NotificationAction
     ) => void;
 }
-
 
 interface NotificationIconProps {
     type: NotificationType;
@@ -58,7 +54,7 @@ function NotificationIcon({
 }: NotificationIconProps) {
     const iconProps = {
         size: 23,
-        strokeWidth: 1.6,
+        strokeWidth: 1.5,
         'aria-hidden': true,
     } as const;
 
@@ -83,7 +79,6 @@ function NotificationIcon({
     }
 }
 
-
 function getFriendRequestStatusLabel(
     request?: FriendRequest
 ): string {
@@ -105,7 +100,6 @@ function getFriendRequestStatusLabel(
             return 'Friend request unavailable.';
     }
 }
-
 
 export function NotificationItem({
     notification,
@@ -150,7 +144,6 @@ export function NotificationItem({
         gameInvite?.status ===
             GameInviteStatus.Pending;
 
-
     return (
         <li
             className="ink-notifications__item"
@@ -158,10 +151,7 @@ export function NotificationItem({
             data-category={category}
             aria-busy={isProcessing}
         >
-            {/* Notification type icon */}
-
-
-            {/* Notification type icon */}
+            {/* Column 1 — notification icon */}
 
             <div
                 className="ink-notifications__item-icon"
@@ -172,46 +162,27 @@ export function NotificationItem({
                 />
             </div>
 
-
-            {/* Notification content */}
+            {/* Column 2 — notification content */}
 
             <div className="ink-notifications__item-content">
-                <div className="ink-notifications__item-heading">
-                    <div className="ink-notifications__item-title">
-                        <h3>
-                            {notification.title}
-                        </h3>
+                <div className="ink-notifications__item-title">
+                    <h3>
+                        {notification.title}
+                    </h3>
 
-                        {isUnread && (
-                            <span
-                                className="ink-notifications__unread-dot"
-                                aria-label="Unread notification"
-                            />
-                        )}
-                    </div>
-
-                    <time
-                        className="ink-notifications__item-time"
-                        dateTime={
-                            notification.createdAt
-                        }
-                        title={
-                            new Date(
-                                notification.createdAt
-                            ).toLocaleString()
-                        }
-                    >
-                        {formatNotificationTime(
-                            notification.createdAt
-                        )}
-                    </time>
+                    {isUnread && (
+                        <span
+                            className="ink-notifications__unread-dot"
+                            aria-label="Unread notification"
+                        />
+                    )}
                 </div>
 
                 <p className="ink-notifications__item-message">
                     {notification.message}
                 </p>
 
-                {/* Friend request actions */}
+                {/* Friend request status */}
 
                 {isFriendRequest && (
                     <div className="ink-notifications__request">
@@ -219,70 +190,17 @@ export function NotificationItem({
                             <p className="ink-notifications__muted">
                                 Checking friend request status...
                             </p>
-                        ) : canRespondToFriend &&
-                            friendRequest ? (
-                            <div className="ink-notifications__actions">
-                                <button
-                                    type="button"
-                                    className="
-                                        ink-notifications__button
-                                        ink-notifications__button--primary
-                                    "
-                                    disabled={isBusy}
-                                    onClick={() => {
-                                        onAction({
-                                            kind: 'friend',
-                                            notification,
-                                            requestId:
-                                                friendRequest.requestId,
-                                            response: 'accept',
-                                        });
-                                    }}
-                                >
-                                    <Check
-                                        size={16}
-                                        aria-hidden="true"
-                                    />
-
-                                    Accept
-                                </button>
-
-                                <button
-                                    type="button"
-                                    className="
-                                        ink-notifications__button
-                                        ink-notifications__button--danger
-                                    "
-                                    disabled={isBusy}
-                                    onClick={() => {
-                                        onAction({
-                                            kind: 'friend',
-                                            notification,
-                                            requestId:
-                                                friendRequest.requestId,
-                                            response: 'decline',
-                                        });
-                                    }}
-                                >
-                                    <X
-                                        size={16}
-                                        aria-hidden="true"
-                                    />
-
-                                    Decline
-                                </button>
-                            </div>
-                        ) : (
+                        ) : !canRespondToFriend ? (
                             <p className="ink-notifications__resolved">
                                 {getFriendRequestStatusLabel(
                                     friendRequest
                                 )}
                             </p>
-                        )}
+                        ) : null}
                     </div>
                 )}
 
-                {/* Game invitation actions */}
+                {/* Game invitation status */}
 
                 {isGameInvite && (
                     <div className="ink-notifications__request">
@@ -290,144 +208,220 @@ export function NotificationItem({
                             <p className="ink-notifications__muted">
                                 Checking invitation status...
                             </p>
-                        ) : canRespondToInvite &&
-                            gameInvite ? (
-                            <>
-                                {gameInvite.expiresAt && (
-                                    <p className="ink-notifications__expiry">
-                                        Expires at{' '}
-                                        {formatNotificationTime(
-                                            gameInvite.expiresAt
-                                        )}
-                                    </p>
-                                )}
-
-                                <div className="ink-notifications__actions">
-                                    <button
-                                        type="button"
-                                        className="
-                                            ink-notifications__button
-                                            ink-notifications__button--primary
-                                        "
-                                        disabled={isBusy}
-                                        onClick={() => {
-                                            onAction({
-                                                kind: 'invite',
-                                                notification,
-                                                inviteId:
-                                                    gameInvite.id,
-                                                response: 'accept',
-                                            });
-                                        }}
-                                    >
-                                        <Swords
-                                            size={16}
-                                            aria-hidden="true"
-                                        />
-
-                                        Join Room
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        className="
-                                            ink-notifications__button
-                                            ink-notifications__button--danger
-                                        "
-                                        disabled={isBusy}
-                                        onClick={() => {
-                                            onAction({
-                                                kind: 'invite',
-                                                notification,
-                                                inviteId:
-                                                    gameInvite.id,
-                                                response: 'decline',
-                                            });
-                                        }}
-                                    >
-                                        <X
-                                            size={16}
-                                            aria-hidden="true"
-                                        />
-
-                                        Decline
-                                    </button>
-                                </div>
-                            </>
-                        ) : (
+                        ) : !canRespondToInvite ? (
                             <p className="ink-notifications__resolved">
                                 This invitation is no longer available.
                             </p>
-                        )}
+                        ) : gameInvite?.expiresAt ? (
+                            <p className="ink-notifications__expiry">
+                                Expires at{' '}
+
+                                {formatNotificationTime(
+                                    gameInvite.expiresAt
+                                )}
+                            </p>
+                        ) : null}
                     </div>
                 )}
+            </div>
 
-                {/* Navigation and read actions */}
+            {/* Column 3 — notification actions */}
 
-                <div className="ink-notifications__actions">
-                    {destination && !canRespondToFriend && (
+            <div className="ink-notifications__item-actions">
+
+                {/* Friend request response */}
+
+                {canRespondToFriend && friendRequest && (
+                    <div className="ink-notifications__actions">
                         <button
                             type="button"
                             className="
                                 ink-notifications__button
-                                ink-notifications__button--outline
+                                ink-notifications__button--primary
                             "
                             disabled={isBusy}
                             onClick={() => {
                                 onAction({
-                                    kind: 'open',
+                                    kind: 'friend',
                                     notification,
-                                    destination:
-                                        destination.to,
-                                });
-                            }}
-                        >
-                            {destination.label}
-
-                            <ArrowRight
-                                size={15}
-                                aria-hidden="true"
-                            />
-                        </button>
-                    )}
-
-                    {isUnread && (
-                        <button
-                            type="button"
-                            className="ink-notifications__read-action"
-                            disabled={isBusy}
-                            onClick={() => {
-                                onAction({
-                                    kind: 'read',
-                                    notification,
+                                    requestId:
+                                        friendRequest.requestId,
+                                    response: 'accept',
                                 });
                             }}
                         >
                             <Check
-                                size={15}
+                                size={16}
                                 aria-hidden="true"
                             />
 
-                            Mark as read
+                            Accept
                         </button>
-                    )}
 
-                    {isProcessing && (
-                        <span
-                            role="status"
-                            className="ink-notifications__processing"
+                        <button
+                            type="button"
+                            className="
+                                ink-notifications__button
+                                ink-notifications__button--danger
+                            "
+                            disabled={isBusy}
+                            onClick={() => {
+                                onAction({
+                                    kind: 'friend',
+                                    notification,
+                                    requestId:
+                                        friendRequest.requestId,
+                                    response: 'decline',
+                                });
+                            }}
                         >
-                            <LoaderCircle
-                                size={15}
-                                className="animate-spin"
+                            <X
+                                size={16}
                                 aria-hidden="true"
                             />
 
-                            Processing...
-                        </span>
-                    )}
-                </div>
+                            Decline
+                        </button>
+                    </div>
+                )}
+
+                {/* Game invitation response */}
+
+                {canRespondToInvite && gameInvite && (
+                    <div className="ink-notifications__actions">
+                        <button
+                            type="button"
+                            className="
+                                ink-notifications__button
+                                ink-notifications__button--primary
+                            "
+                            disabled={isBusy}
+                            onClick={() => {
+                                onAction({
+                                    kind: 'invite',
+                                    notification,
+                                    inviteId: gameInvite.id,
+                                    response: 'accept',
+                                });
+                            }}
+                        >
+                            <Swords
+                                size={16}
+                                aria-hidden="true"
+                            />
+
+                            Join Room
+                        </button>
+
+                        <button
+                            type="button"
+                            className="
+                                ink-notifications__button
+                                ink-notifications__button--danger
+                            "
+                            disabled={isBusy}
+                            onClick={() => {
+                                onAction({
+                                    kind: 'invite',
+                                    notification,
+                                    inviteId: gameInvite.id,
+                                    response: 'decline',
+                                });
+                            }}
+                        >
+                            <X
+                                size={16}
+                                aria-hidden="true"
+                            />
+
+                            Decline
+                        </button>
+                    </div>
+                )}
+
+                {/* Navigation */}
+
+                {destination && !canRespondToFriend && (
+                    <button
+                        type="button"
+                        className="
+                            ink-notifications__button
+                            ink-notifications__button--outline
+                            ink-notifications__destination
+                        "
+                        disabled={isBusy}
+                        onClick={() => {
+                            onAction({
+                                kind: 'open',
+                                notification,
+                                destination: destination.to,
+                            });
+                        }}
+                    >
+                        {destination.label}
+
+                        <ArrowRight
+                            size={16}
+                            strokeWidth={1.5}
+                            aria-hidden="true"
+                        />
+                    </button>
+                )}
+
+                {/* Read state */}
+
+                {isUnread && (
+                    <button
+                        type="button"
+                        className="ink-notifications__read-action"
+                        disabled={isBusy}
+                        onClick={() => {
+                            onAction({
+                                kind: 'read',
+                                notification,
+                            });
+                        }}
+                    >
+                        <Check
+                            size={15}
+                            aria-hidden="true"
+                        />
+
+                        Mark as read
+                    </button>
+                )}
+
+                {isProcessing && (
+                    <span
+                        role="status"
+                        className="ink-notifications__processing"
+                    >
+                        <LoaderCircle
+                            size={15}
+                            className="animate-spin"
+                            aria-hidden="true"
+                        />
+
+                        Processing...
+                    </span>
+                )}
             </div>
+
+            {/* Column 4 — notification timestamp */}
+
+            <time
+                className="ink-notifications__item-time"
+                dateTime={notification.createdAt}
+                title={
+                    new Date(
+                        notification.createdAt
+                    ).toLocaleString()
+                }
+            >
+                {formatNotificationTime(
+                    notification.createdAt
+                )}
+            </time>
         </li>
     );
 }

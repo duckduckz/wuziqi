@@ -22,7 +22,7 @@ export function NotificationsBanner() {
                     className="ink-notifications__seal"
                     aria-hidden="true"
                 >
-                    傳訊
+                    通知
                 </span>
             </div>
         </header>

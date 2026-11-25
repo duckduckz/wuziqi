@@ -1,4 +1,8 @@
-import { Bell, Swords, UserRoundPlus } from 'lucide-react';
+import {
+    Bell,
+    Swords,
+    UserRoundPlus,
+} from 'lucide-react';
 
 interface NotificationsSummaryProps {
     unreadCount?: number;
@@ -12,74 +16,74 @@ export function NotificationsSummary({
     pendingGameInvites,
 }: NotificationsSummaryProps) {
     return (
-        <section
+        <ul
             className="ink-notifications__summary"
             aria-label="Notification summary"
         >
-            <article className="ink-notifications__summary-card">
-                <div className="ink-notifications__summary-icon">
+            <li className="ink-notifications__summary-item">
+                <span
+                    className="ink-notifications__summary-icon"
+                    aria-hidden="true"
+                >
                     <Bell
-                        size={23}
+                        size={25}
                         strokeWidth={1.5}
-                        aria-hidden="true"
                     />
-                </div>
+                </span>
 
-                <div>
-                    <p
-                        className="ink-notifications__summary-value"
-                        data-unread={
-                            (unreadCount ?? 0) > 0
-                        }
-                    >
-                        {unreadCount ?? '—'}
-                    </p>
+                <span
+                    className="ink-notifications__summary-value"
+                    data-unread={
+                        (unreadCount ?? 0) > 0
+                    }
+                >
+                    {unreadCount ?? '—'}
+                </span>
 
-                    <h2>
-                        Unread Notifications
-                    </h2>
-                </div>
-            </article>
+                <span className="ink-notifications__summary-label">
+                    Unread Notifications
+                </span>
+            </li>
 
-            <article className="ink-notifications__summary-card">
-                <div className="ink-notifications__summary-icon">
+            <li className="ink-notifications__summary-item">
+                <span
+                    className="ink-notifications__summary-icon"
+                    aria-hidden="true"
+                >
                     <UserRoundPlus
-                        size={23}
+                        size={25}
                         strokeWidth={1.5}
-                        aria-hidden="true"
                     />
-                </div>
+                </span>
 
-                <div>
-                    <p className="ink-notifications__summary-value">
-                        {pendingFriendRequests ?? '—'}
-                    </p>
+                <span className="ink-notifications__summary-value">
+                    {pendingFriendRequests ?? '—'}
+                </span>
 
-                    <h2>
-                        Pending Friend Requests
-                    </h2>
-                </div>
-            </article>
+                <span className="ink-notifications__summary-label">
+                    Pending Friend Requests
+                </span>
+            </li>
 
-            <article className="ink-notifications__summary-card">
-                <div className="ink-notifications__summary-icon">
+            <li className="ink-notifications__summary-item">
+                <span
+                    className="ink-notifications__summary-icon"
+                    aria-hidden="true"
+                >
                     <Swords
-                        size={23}
+                        size={25}
                         strokeWidth={1.5}
-                        aria-hidden="true"
                     />
-                </div>
+                </span>
 
-                <div>
-                    <p className="ink-notifications__summary-value">
-                        {pendingGameInvites ?? '—'}
-                    </p>
+                <span className="ink-notifications__summary-value">
+                    {pendingGameInvites ?? '—'}
+                </span>
 
-                    <h2>
-                        Pending Game Invitations
-                    </h2>
-                </div>
-            </article>
-        </section>
+                <span className="ink-notifications__summary-label">
+                    Pending Game Invitations
+                </span>
+            </li>
+        </ul>
     );
 }
