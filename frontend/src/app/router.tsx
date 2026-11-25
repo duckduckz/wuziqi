@@ -38,6 +38,7 @@ import { InkComponentsPreview } from '@/features/design-preview/InkComponentsPre
 import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
 // Messaging
 import { MessagesPage } from '@/features/messaging/pages/MessagesPage';
+import { NotificationsPage } from '@/features/notifications/pages/NotificationsPage';
 
 
 import { ParticipantRoute } from './routes/ParticipantRoute';
@@ -172,17 +173,13 @@ export function AppRouter() {
                     />
 
 
+
                     {/* Notifications */}
                     <Route
                         path="/notifications"
-                        element={
-                            <FeaturePlaceHolderPage
-                                title="Notifications"
-                                description="Review game invitations, friend requests, and updates."
-                                plannedPhase="Notification center"
-                            />
-                        }
+                        element={<NotificationsPage />}
                     />
+
 
                     {/* My Profile */}
                     <Route

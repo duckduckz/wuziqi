@@ -9,7 +9,7 @@ import {
     UsersRound,
 } from 'lucide-react';
 
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { FriendRequestStatus } from '@/types/api';
 
@@ -42,12 +42,51 @@ type FriendsTab =
     | 'requests'
     | 'blocked';
 
-export function FriendsPage() {
-    const [activeTab, setActiveTab] =
-        useState<FriendsTab>('friends');
 
-    const [addFriendOpen, setAddFriendOpen] =
-        useState(false);
+function getFriendsTab(
+    value: string | null
+): FriendsTab {
+    switch (value) {
+        case 'requests':
+            return 'requests';
+
+        case 'blocked':
+            return 'blocked';
+
+        default:
+            return 'friends';
+    }
+}
+
+
+
+export function FriendsPage() {
+    const [searchParams, setSearchParams] =
+        useSearchParams();
+
+    const activeTab = getFriendsTab(
+        searchParams.get('tab')
+    );
+
+    const [addFriendOpen, setAddFriendOpen] = useState(false);
+
+    function setActiveTab(
+        tab: FriendsTab
+    ): void {
+        setSearchParams(previous => {
+            const next =
+                new URLSearchParams(previous);
+
+            if (tab === 'friends') {
+                next.delete('tab');
+            } else {
+                next.set('tab', tab);
+            }
+
+            return next;
+        });
+    }
+
 
     const friendsQuery = useFriends();
 
