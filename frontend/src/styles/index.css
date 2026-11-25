@@ -17,6 +17,7 @@
 @import "../features/messaging/styles/ink-messages.css";
 @import "../features/notifications/styles/ink-notifications.css";
 @import "../features/notifications/styles/ink-notification-dropdown.css";
+@import "../features/rooms/styles/ink-invitation.css";
 
 
 /* basic styling */
