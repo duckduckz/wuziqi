@@ -10,7 +10,7 @@ interface PlayShellProps {
 }
 
 const modes = [
-    { to: '/play', label: 'Play vs AI', Icon: Bot, end: true },
+    { to: '/play', label: 'Solo Play', Icon: Bot, end: true },
     { to: '/play/find-opponent', label: 'Find Opponent', Icon: UsersRound, end: false },
 ] as const;
 
@@ -28,7 +28,7 @@ export function PlayShell({ mode, children }: PlayShellProps) {
             <header className="ink-play__header">
                 <div className="ink-play__heading">
                     <h1 className="ink-play__title">
-                        {mode === 'ai' ? 'Play vs AI' : 'Find Opponent'}
+                        Play
                     </h1>
                     <span className="ink-play__seal" aria-hidden="true">智</span>
                 </div>
