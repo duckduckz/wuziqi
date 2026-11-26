@@ -48,6 +48,8 @@ import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiag
 
 import { LeaderboardPage } from '@/features/leaderboard/pages/LeaderboardPage';
 
+import { SettingsPage } from '@/features/settings/pages/SettingsPage';
+
 
 export function AppRouter() {
     return (
@@ -183,13 +185,7 @@ export function AppRouter() {
                     {/* settings */}
                     <Route
                         path="/settings"
-                        element={
-                            <FeaturePlaceHolderPage
-                                title="Settings"
-                                description="Manage your account and game preferences."
-                                plannedPhase="Settings"
-                            />
-                        }
+                        element={<SettingsPage />}
                     />
 
                     {/* administration */}
