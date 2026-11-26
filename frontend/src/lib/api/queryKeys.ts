@@ -75,9 +75,29 @@ export const queryKeys = {
     leaderboard: {
         all: ['leaderboard'] as const,
 
-        list: (filters: LeaderboardQuery = {}) => ['leaderboard', 'list', filters] as const,
+        list: (
+            filters: LeaderboardQuery = {},
+            viewerId: Guid = 'anonymous'
+        ) => [
+            'leaderboard',
+            'list',
+            viewerId,
+            filters,
+        ] as const,
 
-        period: (filters: PeriodLeaderboardQuery) => ['leaderboard', 'period', filters] as const,
+        myRank: (userId: Guid) => [
+            'leaderboard',
+            'my-rank',
+            userId,
+        ] as const,
+
+        period: (
+            filters: PeriodLeaderboardQuery
+        ) => [
+            'leaderboard',
+            'period',
+            filters,
+        ] as const,
     },
 
     social: {
