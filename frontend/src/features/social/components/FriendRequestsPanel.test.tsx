@@ -128,6 +128,12 @@ describe('FriendRequestsPanel', () => {
         ).not.toBeInTheDocument();
 
         expect(
+            screen.queryByRole('button', {
+                name: 'Decline',
+            })
+        ).not.toBeInTheDocument();
+
+        expect(
             screen.getByText('No pending friend requests.')
         ).toBeInTheDocument();
     });

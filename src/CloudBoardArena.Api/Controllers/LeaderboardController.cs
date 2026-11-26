@@ -50,4 +50,45 @@ public sealed class LeaderboardController : ControllerBase
 
         return Ok(result);
     }
+
+    [AllowAnonymous]
+    [HttpGet("rankings")]
+    public async Task<ActionResult<
+        PagedResult<RankedLeaderboardPlayerResult>>>
+        GetRankings(
+            [FromQuery] PageQuery query,
+            [FromQuery] string? q,
+            [FromQuery] bool friendsOnly,
+            [FromQuery] DateOnly? date,
+            CancellationToken cancellationToken)
+    {
+        var result = await _playerService
+            .GetRankingsAsync(
+                query.ToPageRequest(),
+                q ?? string.Empty,
+                friendsOnly,
+                date,
+                cancellationToken);
+
+        return Ok(result);
+    }
+
+
+    [Authorize(Roles = "Player,Admin")]
+    [HttpGet("my-rank")]
+    public async Task<ActionResult<
+        RankedLeaderboardPlayerResult>>
+        GetMyRank(
+            CancellationToken cancellationToken)
+    {
+        var result = await _playerService
+            .GetMyRankAsync(cancellationToken);
+
+        if (result is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(result);
+    }
 }

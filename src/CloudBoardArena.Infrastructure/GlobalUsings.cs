@@ -28,7 +28,6 @@ global using CloudBoardArena.Domain.Operations;
 global using CloudBoardArena.Domain.Player;
 global using CloudBoardArena.Domain.Social;
 global using CloudBoardArena.Domain.Matchmaking;
-global using CloudBoardArena.Domain.Matchmaking;
 
 
 global using CloudBoardArena.Infrastructure.Identity;
@@ -48,6 +47,8 @@ global using CloudBoardArena.Application.Rooms.Abstractions;
 global using CloudBoardArena.Application.Common.Errors;
 global using CloudBoardArena.Application.Matchmaking;
 global using CloudBoardArena.Application.Authentication;
+global using CloudBoardArena.Application.Common.Pagination;
+global using CloudBoardArena.Application.Players.Models;
 
 
 

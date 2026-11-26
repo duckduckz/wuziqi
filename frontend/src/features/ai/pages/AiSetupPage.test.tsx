@@ -48,14 +48,7 @@ describe('AiSetupPage ink theme', () => {
         expect(
             screen.getByRole('heading', {
                 level: 1,
-                name: 'Play vs AI',
-            })
-        ).toBeInTheDocument();
-
-
-        expect(
-            screen.getByRole('heading', {
-                name: 'Play vs AI',
+                name: 'Play',
             })
         ).toBeInTheDocument();
 
@@ -67,13 +60,30 @@ describe('AiSetupPage ink theme', () => {
 
         expect(
             screen.getByRole('link', {
+                name: 'Solo Play',
+            })
+        ).toHaveAttribute(
+            'href',
+            '/play'
+        );
+
+        expect(
+            screen.getByRole('link', {
+                name: 'Solo Play',
+            })
+        ).toHaveAttribute(
+            'aria-current',
+            'page'
+        );
+
+        expect(
+            screen.getByRole('link', {
                 name: 'Find Opponent',
             })
         ).toHaveAttribute(
             'href',
             '/play/find-opponent'
         );
-
 
         expect(
             container.querySelector(

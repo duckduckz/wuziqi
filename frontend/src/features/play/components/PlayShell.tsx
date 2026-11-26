@@ -10,14 +10,14 @@ interface PlayShellProps {
 }
 
 const modes = [
-    { to: '/play', label: 'Play vs AI', Icon: Bot, end: true },
+    { to: '/play', label: 'Solo Play', Icon: Bot, end: true },
     { to: '/play/find-opponent', label: 'Find Opponent', Icon: UsersRound, end: false },
 ] as const;
 
 export function PlayShell({ mode, children }: PlayShellProps) {
     return (
         <div className="ink-ui ink-play" data-ink-theme="light" data-play-mode={mode}>
-            {/* Decorative ONLY: the lobby scene remains the actual page background. */}
+
             <img
                 className="ink-play__mountain"
                 src="/assets/ink/decorations/mountain-silhouette.webp"
@@ -28,14 +28,14 @@ export function PlayShell({ mode, children }: PlayShellProps) {
             <header className="ink-play__header">
                 <div className="ink-play__heading">
                     <h1 className="ink-play__title">
-                        {mode === 'ai' ? 'Play vs AI' : 'Find Opponent'}
+                        Play
                     </h1>
                     <span className="ink-play__seal" aria-hidden="true">智</span>
                 </div>
 
                 <div className="ink-play__title-stroke" aria-hidden="true" />
 
-                {/* Original constellation-orbit motif from the ink Play design. */}
+
                 <svg
                     className="ink-play__orbit"
                     viewBox="0 0 320 110"

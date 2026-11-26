@@ -293,7 +293,7 @@ export function ProfileActions({
                 !isFriend &&
                 !isBlocked && (
                     <p className="ink-profile__muted">
-                        Add this player as a friend to invite them.
+                        
                     </p>
                 )}
 

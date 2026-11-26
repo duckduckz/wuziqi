@@ -15,10 +15,12 @@ interface RankedPerformanceProps {
 
 interface RatingChartProps {
     history: RatingHistoryPoint[];
+    compact?: boolean;
 }
 
-function RatingChart({
+export function RatingChart({
     history,
+    compact = false,
 }: RatingChartProps) {
     const gradientId = useId();
 
@@ -46,13 +48,13 @@ function RatingChart({
     const maxRating =
         Math.ceil(Math.max(...values) / 50) * 50 + 50;
 
-    const width = 760;
-    const height = 170;
+    const width = compact ? 360 : 760;
+    const height = compact ? 140 : 170;
 
-    const left = 48;
-    const right = 28;
+    const left = compact ? 38 : 48;
+    const right = compact ? 12 : 28;
     const top = 12;
-    const bottom = 30;
+    const bottom = compact ? 12 : 30;
 
     const plotWidth = width - left - right;
     const plotHeight = height - top - bottom;
@@ -93,14 +95,16 @@ function RatingChart({
             )
     );
 
-    const dateIndices = Array.from(
-        new Set([
-            0,
-            Math.floor((values.length - 1) / 3),
-            Math.floor((values.length - 1) * 2 / 3),
-            values.length - 1,
-        ])
-    );
+    const dateIndices = compact
+        ? []
+        : Array.from(
+            new Set([
+                0,
+                Math.floor((values.length - 1) / 3),
+                Math.floor((values.length - 1) * 2 / 3),
+                values.length - 1,
+            ])
+        );
 
     return (
         <svg

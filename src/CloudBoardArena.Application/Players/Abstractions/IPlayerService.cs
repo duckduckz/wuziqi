@@ -64,4 +64,16 @@ public interface IPlayerService
         GetAchievementsAsync(
             Guid userId,
             CancellationToken cancellationToken = default);
+
+    Task<PagedResult<RankedLeaderboardPlayerResult>>
+        GetRankingsAsync(
+            PageRequest page,
+            string search,
+            bool friendsOnly,
+            DateOnly? date,
+            CancellationToken cancellationToken = default);
+
+    Task<RankedLeaderboardPlayerResult>
+        GetMyRankAsync(
+            CancellationToken cancellationToken = default);
 }

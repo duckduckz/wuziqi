@@ -59,4 +59,28 @@ public sealed record PeriodLeaderboardPlayerResult(
     int GamesPlayed,
     int Wins,
     int Losses,
-    int Draws);
+    int Draws)
+{
+    public PresenceStatus? PresenceStatus { get; init; }
+}
+
+public sealed record RankedLeaderboardPlayerResult(
+    int Position,
+    Guid UserId,
+    string Username,
+    string DisplayName,
+    string AvatarUrl,
+    int Rating,
+    int GamesPlayed,
+    int Wins,
+    int Losses,
+    int Draws,
+    int RatingChange)
+{
+    public double WinRatePercent =>
+        GamesPlayed == 0
+            ? 0
+            : 100.0 * Wins / GamesPlayed;
+
+    public PresenceStatus? PresenceStatus { get; init; }
+}
