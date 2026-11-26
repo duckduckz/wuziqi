@@ -71,6 +71,8 @@ public sealed class PlayerService : IPlayerService
 
         EnsurePlayerDataExists(profile, stats, rating);
 
+        var isOwner = IsProfileOwner(userId);
+
         var activities =
             await _playerRepository.GetPlayerActivitiesAsync(
                 new[] { userId },
@@ -91,13 +93,19 @@ public sealed class PlayerService : IPlayerService
             user.UserName,
             profile.DisplayName,
             profile.AvatarUrl,
-            profile.Bio,
+            isOwner || profile.ShowBio
+                ? profile.Bio
+                : null,
             MapStats(userId, stats, rating),
-            profile.CreatedAt,
+            isOwner || profile.ShowJoinedDate
+                ? profile.CreatedAt
+                : null,
             profile.UpdatedAt)
         {
             IsInRoom = activity is not null,
-            IsPlaying = activity?.ActiveGameId.HasValue == true,
+
+            IsPlaying =
+                activity?.ActiveGameId.HasValue == true,
 
             CurrentRoomId = canExposeIds
                 ? activity.RoomId
@@ -111,7 +119,13 @@ public sealed class PlayerService : IPlayerService
                 ? activity.RoomStatus
                 : null,
 
-            PresenceStatus = presence.Status
+            PresenceStatus = presence.Status,
+
+            CanViewMatchHistory =
+                isOwner || profile.ShowMatchHistory,
+
+            CanViewRatingHistory =
+                isOwner || profile.ShowRatingHistory
         };
     }
 
@@ -250,6 +264,11 @@ public sealed class PlayerService : IPlayerService
 
         await EnsureRegisteredPlayerAsync(
             userId,
+            cancellationToken);
+
+        await EnsureHistoryVisibleAsync(
+            userId,
+            false,
             cancellationToken);
 
         // normalize timestamps for postgresql.
@@ -576,6 +595,15 @@ public sealed class PlayerService : IPlayerService
     {
         await FindRequiredUserAsync(userId, cancellationToken);
 
+        await EnsureRegisteredPlayerAsync(
+            userId,
+            cancellationToken);
+
+        await EnsureHistoryVisibleAsync(
+            userId,
+            true,
+            cancellationToken);
+
         if (take < 1 || take > 100)
         {
             throw AppException.BadRequest(
@@ -856,5 +884,43 @@ public sealed class PlayerService : IPlayerService
                 cancellationToken);
 
         return result.Items.FirstOrDefault();
+    }
+
+    private async Task EnsureHistoryVisibleAsync(
+        Guid userId,
+        bool ratingHistory,
+        CancellationToken ct)
+    {
+        if (IsProfileOwner(userId))
+        {
+            return;
+        }
+
+        var profile = await _playerRepository
+            .GetProfileAsync(userId, ct);
+
+        if (profile is null)
+        {
+            throw AppException.NotFound(
+                ErrorCodes.UserNotFound,
+                "Player profile was not found.");
+        }
+
+        var visible = ratingHistory
+            ? profile.ShowRatingHistory
+            : profile.ShowMatchHistory;
+
+        if (!visible)
+        {
+            throw AppException.Forbidden(
+                ErrorCodes.Forbidden,
+                "This player's history is private.");
+        }
+    }
+
+    private bool IsProfileOwner(Guid userId)
+    {
+        return _currentUser.IsAuthenticated
+            && _currentUser.UserId == userId;
     }
 }

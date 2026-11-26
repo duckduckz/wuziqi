@@ -32,5 +32,21 @@ public sealed class PlayerProfileConfiguration
             .WithOne()
             .HasForeignKey<PlayerProfile>(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(x => x.ShowBio)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(x => x.ShowJoinedDate)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(x => x.ShowMatchHistory)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(x => x.ShowRatingHistory)
+            .IsRequired()
+            .HasDefaultValue(true);
     }
 }

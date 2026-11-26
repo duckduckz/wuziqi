@@ -67,7 +67,9 @@ public static class DependencyInjection
             IPasswordRecoveryService,
             PasswordRecoveryService>();
 
-
+        services.AddScoped<
+            IProfilePrivacyService,
+            ProfilePrivacyService>();
 
 
         return services;

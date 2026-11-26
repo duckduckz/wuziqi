@@ -1,5 +1,6 @@
 global using System.Security.Claims;
 global using Microsoft.AspNetCore.Identity;
+global using System.ComponentModel.DataAnnotations;
 
 global using CloudBoardArena.Infrastructure;
 global using CloudBoardArena.Infrastructure.Persistence;
@@ -25,6 +26,8 @@ global using CloudBoardArena.Application.Authentication.Invitations.Models;
 global using CloudBoardArena.Application.Moderation.Abstractions;
 global using CloudBoardArena.Application.Common.Realtime.Events;
 global using CloudBoardArena.Application.Matchmaking;
+global using CloudBoardArena.Application.Settings.Abstractions;
+global using CloudBoardArena.Application.Settings.Models;
 
 global using CloudBoardArena.Domain.Player;
 global using CloudBoardArena.Domain.Lobby;

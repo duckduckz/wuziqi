@@ -12,6 +12,10 @@ public sealed class PlayerProfile
     public string Bio { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? UpdatedAt { get; private set; }
+    public bool ShowBio { get; private set; } = true;
+    public bool ShowJoinedDate { get; private set; } = true;
+    public bool ShowMatchHistory { get; private set; } = true;
+    public bool ShowRatingHistory { get; private set; } = true;
 
     private PlayerProfile()
     {
@@ -105,5 +109,20 @@ public sealed class PlayerProfile
                 nameof(avatarUrl)
             );
         }
+    }
+
+    public void UpdatePrivacy(
+        bool showBio,
+        bool showJoinedDate,
+        bool showMatchHistory,
+        bool showRatingHistory,
+        DateTimeOffset now)
+    {
+        ShowBio = showBio;
+        ShowJoinedDate = showJoinedDate;
+        ShowMatchHistory = showMatchHistory;
+        ShowRatingHistory = showRatingHistory;
+
+        UpdatedAt = now;
     }
 }

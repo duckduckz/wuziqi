@@ -23,7 +23,7 @@ public sealed record PlayerProfileResult(
     string AvatarUrl,
     string Bio,
     PlayerStatisticsResult Stats,
-    DateTimeOffset CreatedAt,
+    DateTimeOffset? CreatedAt,
     DateTimeOffset? UpdatedAt)
 {
     public bool IsInRoom { get; init; }
@@ -33,6 +33,9 @@ public sealed record PlayerProfileResult(
     public RoomStatus? CurrentRoomStatus { get; init; }
 
     public PresenceStatus PresenceStatus { get; init; }
+    public bool CanViewMatchHistory { get; init; } = true;
+
+    public bool CanViewRatingHistory { get; init; } = true;
 }
 
 

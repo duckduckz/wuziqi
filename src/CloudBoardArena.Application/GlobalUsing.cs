@@ -29,6 +29,9 @@ global using CloudBoardArena.Application.Invitations.Services;
 global using CloudBoardArena.Application.Moderation.Abstractions;
 global using CloudBoardArena.Application.Moderation.Services;
 global using CloudBoardArena.Application.Authentication;
+global using CloudBoardArena.Application.Settings.Abstractions;
+global using CloudBoardArena.Application.Settings.Models;
+global using CloudBoardArena.Application.Settings.Services;
 
 global using CloudBoardArena.Domain.Lobby;
 global using CloudBoardArena.Domain.Games;
