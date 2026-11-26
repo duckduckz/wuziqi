@@ -183,6 +183,12 @@ export const queryKeys = {
             'privacy',
             userId,
         ] as const,
+
+        deletionAvailability: (userId: Guid) => [
+            'settings',
+            'deletion-availability',
+            userId,
+        ] as const,
     },
 
 };

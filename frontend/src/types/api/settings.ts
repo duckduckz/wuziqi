@@ -25,3 +25,7 @@ export interface DeleteAccountRequest {
     currentPassword: string;
     confirmation: string;
 }
+
+export interface AccountDeletionAvailability {
+    enabled: boolean;
+}

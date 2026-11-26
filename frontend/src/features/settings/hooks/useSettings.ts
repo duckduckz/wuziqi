@@ -148,4 +148,23 @@ export function useDeleteAccount() {
             await endSession();
         },
     });
+
+}
+
+export function useAccountDeletionAvailability(
+    userId: Guid
+) {
+    return useQuery({
+        queryKey:
+            queryKeys.settings.deletionAvailability(
+                userId
+            ),
+
+        queryFn: ({ signal }) =>
+            settingsApi.getDeletionAvailability(
+                signal
+            ),
+
+        staleTime: 30_000,
+    });
 }

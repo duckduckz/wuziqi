@@ -4,6 +4,7 @@ import type {
     RequestEmailChangeRequest,
     ConfirmEmailChangeRequest,
     DeleteAccountRequest,
+    AccountDeletionAvailability,
 } from '@/types/api';
 
 import { httpClient } from './httpClient';
@@ -69,5 +70,18 @@ export const settingsApi = {
             '/auth/account/delete',
             request
         );
+    },
+
+    async getDeletionAvailability(
+        signal?: AbortSignal
+    ): Promise<AccountDeletionAvailability> {
+        const response = await httpClient.get<
+            AccountDeletionAvailability
+        >(
+            '/auth/account/deletion-availability',
+            { signal }
+        );
+
+        return response.data;
     },
 };

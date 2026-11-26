@@ -75,4 +75,19 @@ public sealed class AccountSettingsController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpGet("deletion-availability")]
+    public IActionResult GetDeletionAvailability(
+        [FromServices] IConfiguration configuration)
+    {
+        var enabled =
+            configuration.GetValue<bool>(
+                "AccountDeletion:Enabled")
+            && !User.IsInRole("Admin");
+
+        return Ok(new
+        {
+            enabled
+        });
+    }
 }
