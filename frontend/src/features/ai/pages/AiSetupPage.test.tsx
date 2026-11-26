@@ -35,7 +35,7 @@ beforeEach(() => {
 
 function renderPage() {
     return render(
-        <MemoryRouter>
+        <MemoryRouter initialEntries={['/play']}>
             <AiSetupPage />
         </MemoryRouter>
     );
