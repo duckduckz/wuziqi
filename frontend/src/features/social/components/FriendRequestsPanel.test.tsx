@@ -137,4 +137,52 @@ describe('FriendRequestsPanel', () => {
             screen.getByText('No pending friend requests.')
         ).toBeInTheDocument();
     });
+
+    it('shows the default message for an empty request list', () => {
+        render(
+            <FriendRequestsPanel
+                requests={[]}
+            />
+        );
+
+        expect(
+            screen.getByText('No pending friend requests.')
+        ).toBeInTheDocument();
+
+        expect(
+            screen.queryByRole('button', {
+                name: 'Accept',
+            })
+        ).not.toBeInTheDocument();
+
+        expect(
+            screen.queryByRole('button', {
+                name: 'Decline',
+            })
+        ).not.toBeInTheDocument();
+    });
+
+    it('does not trigger mutations for handled requests', () => {
+        render(
+            <FriendRequestsPanel
+                requests={[
+                    {
+                        ...pendingRequest,
+                        status: FriendRequestStatus.Accepted,
+                        respondedAt: '2026-11-19T13:00:00Z',
+                    },
+                ]}
+            />
+        );
+
+        expect(mutate).not.toHaveBeenCalled();
+
+        expect(
+            screen.queryByText('Friend Two')
+        ).not.toBeInTheDocument();
+
+        expect(
+            screen.getByText('No pending friend requests.')
+        ).toBeInTheDocument();
+    });
 });
