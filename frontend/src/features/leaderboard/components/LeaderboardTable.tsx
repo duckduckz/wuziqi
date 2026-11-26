@@ -14,11 +14,13 @@ import { RatingChange } from './RatingChange';
 interface LeaderboardTableProps {
     players: RankedLeaderboardPlayer[];
     currentUserId?: string;
+    showTrend?: boolean;
 }
 
 export function LeaderboardTable({
     players,
     currentUserId,
+    showTrend = true,
 }: LeaderboardTableProps) {
     return (
         <div className="ink-leaderboard__table-scroll">
@@ -38,7 +40,11 @@ export function LeaderboardTable({
                                 Rating
 
                                 <span
-                                    title="Elo rating at the selected date"
+                                    title={
+                                        showTrend
+                                            ? 'Elo rating at the selected date'
+                                            : 'Current Elo rating'
+                                    }
                                     tabIndex={0}
                                 >
                                     <Info size={13} />
@@ -51,19 +57,20 @@ export function LeaderboardTable({
                         <th scope="col">Total Games</th>
 
                         <th scope="col">Wins</th>
+                        {showTrend && (
+                            <th scope="col">
+                                <span className="ink-leaderboard__column-label">
+                                    Trend
 
-                        <th scope="col">
-                            <span className="ink-leaderboard__column-label">
-                                Trend
-
-                                <span
-                                    title="Rating change over the preceding 30 days"
-                                    tabIndex={0}
-                                >
-                                    <Info size={13} />
+                                    <span
+                                        title="Rating change over the preceding 30 days"
+                                        tabIndex={0}
+                                    >
+                                        <Info size={13} />
+                                    </span>
                                 </span>
-                            </span>
-                        </th>
+                            </th>
+                        )}
                     </tr>
                 </thead>
 
@@ -133,13 +140,13 @@ export function LeaderboardTable({
                                     {player.wins.toLocaleString()}
                                 </td>
 
-                                <td>
-                                    <RatingChange
-                                        change={
-                                            player.ratingChange
-                                        }
-                                    />
-                                </td>
+                                {showTrend && (
+                                    <td>
+                                        <RatingChange
+                                            change={player.ratingChange}
+                                        />
+                                    </td>
+                                )}
                             </tr>
                         );
                     })}
@@ -147,7 +154,7 @@ export function LeaderboardTable({
                     {players.length === 0 && (
                         <tr>
                             <td
-                                colSpan={7}
+                                colSpan={showTrend ? 7 : 6}
                                 className="ink-leaderboard__empty"
                             >
                                 No matching players found.
