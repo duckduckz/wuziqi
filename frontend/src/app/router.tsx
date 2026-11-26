@@ -46,6 +46,8 @@ import { DesignSystemPreview } from '@/features/design-preview/DesignSystemPrevi
 import { InkComponentsPreview } from '@/features/design-preview/InkComponentsPreview';
 import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
 
+import { LeaderboardPage } from '@/features/leaderboard/pages/LeaderboardPage';
+
 
 export function AppRouter() {
     return (
@@ -106,13 +108,7 @@ export function AppRouter() {
 
                 <Route
                     path="/leaderboard"
-                    element={
-                        <FeaturePlaceHolderPage
-                            title="Leaderboard"
-                            description="Discover top players and rankings."
-                            plannedPhase="Leaderboard implementation"
-                        />
-                    }
+                    element={<LeaderboardPage />}
                 />
 
                 <Route

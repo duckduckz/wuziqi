@@ -81,7 +81,7 @@ export function TopPlayersPanel() {
             </div>
 
             <p className="ink-leaderboard__period-note">
-                Ranked by wins · UTC
+               
             </p>
 
             {rankings.isPending && (

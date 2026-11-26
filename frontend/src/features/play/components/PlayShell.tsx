@@ -17,7 +17,7 @@ const modes = [
 export function PlayShell({ mode, children }: PlayShellProps) {
     return (
         <div className="ink-ui ink-play" data-ink-theme="light" data-play-mode={mode}>
-            {/* Decorative ONLY: the lobby scene remains the actual page background. */}
+
             <img
                 className="ink-play__mountain"
                 src="/assets/ink/decorations/mountain-silhouette.webp"
@@ -35,7 +35,7 @@ export function PlayShell({ mode, children }: PlayShellProps) {
 
                 <div className="ink-play__title-stroke" aria-hidden="true" />
 
-                {/* Original constellation-orbit motif from the ink Play design. */}
+
                 <svg
                     className="ink-play__orbit"
                     viewBox="0 0 320 110"

@@ -43,7 +43,7 @@ export function TopPlayersModal({
             open
             size="wide"
             title={`Top Players — ${periodLabels[period]}`}
-            description="Ranked by wins during the selected period."
+            description=""
             onClose={onClose}
         >
             <div className="ink-leaderboard__period-modal">
