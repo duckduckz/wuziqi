@@ -1,0 +1,427 @@
+.ink-invitation {
+    width: 100%;
+    min-width: 0;
+
+    padding-bottom: 40px;
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-body);
+    color-scheme: light;
+}
+
+.ink-invitation__back {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 18px;
+
+    color: var(--ink-jade);
+
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.ink-invitation__back:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Chinese ink landscape banner */
+
+.ink-invitation__banner {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+
+    min-height: 132px;
+
+    margin-bottom: 28px;
+    padding: 24px 30px;
+
+    overflow: hidden;
+
+    border-top: 1px solid #cbb79c;
+    border-bottom: 1px solid #cbb79c;
+
+    background-image:
+        linear-gradient(90deg,
+            rgba(250, 247, 243, 0.95),
+            rgba(250, 247, 243, 0.3)),
+        url('/assets/ink/decorations/mountain-silhouette.webp');
+
+    background-position:
+        center,
+        right bottom;
+
+    background-repeat: no-repeat;
+
+    background-size:
+        cover,
+        auto 100%;
+}
+
+.ink-invitation__seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 6px 7px;
+
+    border: 1px solid #9b3830;
+    border-radius: 3px;
+
+    background: var(--ink-seal-red);
+
+    color: #fff8ed;
+
+    font-family: var(--ink-font-heading);
+
+    font-size: 0.95rem;
+
+    writing-mode: vertical-rl;
+
+    transform: rotate(-3deg);
+}
+
+/* Traditional invitation card */
+
+.ink-invitation__card {
+    position: relative;
+
+    isolation: isolate;
+
+    width: min(100%, 650px);
+
+    margin-inline: auto;
+
+    padding: 42px 30px;
+
+    overflow: hidden;
+
+    border: 1px solid #bda68a;
+    border-radius: 10px;
+
+    background: #faf4e9;
+
+    box-shadow: var(--ink-shadow-floating);
+}
+
+.ink-invitation__card::before {
+    position: absolute;
+
+    z-index: -1;
+
+    inset: 6px;
+
+    border: 1px solid rgba(189, 166, 138, 0.45);
+
+    border-radius: 6px;
+
+    pointer-events: none;
+
+    content: '';
+}
+
+.ink-invitation__card::after {
+    position: absolute;
+
+    z-index: -2;
+
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    height: 145px;
+
+    background-image:
+        url('/assets/ink/decorations/mountain-silhouette.webp');
+
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-size: 100% auto;
+
+    opacity: 0.35;
+
+    pointer-events: none;
+
+    content: '';
+}
+
+/* Invitation content */
+
+.ink-invitation__content,
+.ink-invitation__state {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 18px;
+
+    min-height: 300px;
+
+    text-align: center;
+}
+
+.ink-invitation__symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 78px;
+    height: 78px;
+
+    border: 1px solid rgba(159, 113, 52, 0.18);
+
+    border-radius: 50%;
+
+    background: #f3e1c3;
+
+    color: #805c32;
+}
+
+.ink-invitation__content h2,
+.ink-invitation__state h2 {
+    margin: 0;
+
+    color: var(--ink-black);
+
+    font-family: var(--ink-font-heading);
+
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.ink-invitation__state>svg {
+    color: var(--ink-jade);
+}
+
+.ink-invitation__state p {
+    max-width: 380px;
+
+    margin: 0;
+
+    color: var(--ink-muted-color);
+
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* Inviting player */
+
+.ink-invitation__player {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    max-width: 100%;
+
+    text-align: left;
+}
+
+.ink-invitation__player-info {
+    min-width: 0;
+}
+
+.ink-invitation__player-info a {
+    display: block;
+
+    color: var(--ink-jade);
+
+    font-family: var(--ink-font-heading);
+
+    font-size: 1.05rem;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+.ink-invitation__player-info a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ink-invitation__player-info p {
+    margin: 4px 0 0;
+
+    color: var(--ink-muted-color);
+
+    font-size: 0.85rem;
+}
+
+.ink-invitation__divider {
+    width: min(100%, 340px);
+    height: 1px;
+
+    background:
+        linear-gradient(90deg,
+            transparent,
+            #cbb79c,
+            transparent);
+}
+
+.ink-invitation__mode {
+    margin: 0;
+
+    color: var(--ink-black);
+
+    font-size: 0.9rem;
+}
+
+.ink-invitation__expiry {
+    margin: 0;
+
+    color: #805c32;
+
+    font-size: 0.8rem;
+}
+
+/* Invitation actions */
+
+.ink-invitation__actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-top: 8px;
+}
+
+.ink-invitation__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 42px;
+
+    padding: 10px 20px;
+
+    border: 1px solid #cbb79c;
+    border-radius: 5px;
+
+    background: #faf4e9;
+
+    color: var(--ink-jade);
+
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease;
+}
+
+.ink-invitation__button:hover:not(:disabled) {
+    border-color: var(--ink-jade);
+
+    background: #ede8de;
+}
+
+.ink-invitation__button--primary {
+    border-color: var(--ink-jade);
+
+    background: var(--ink-jade);
+
+    color: #fffaf2;
+}
+
+.ink-invitation__button--primary:hover:not(:disabled) {
+    background: #28474b;
+}
+
+.ink-invitation__button--danger {
+    border-color:
+        rgba(163, 64, 56, 0.35);
+
+    color: var(--ink-seal-red);
+}
+
+.ink-invitation__button--danger:hover:not(:disabled) {
+    border-color: var(--ink-seal-red);
+
+    background: var(--ink-soft-red);
+}
+
+.ink-invitation__button:disabled {
+    opacity: 0.5;
+
+    cursor: not-allowed;
+}
+
+.ink-invitation__error {
+    position: relative;
+
+    margin: 22px 0 0;
+
+    padding: 12px 15px;
+
+    border: 1px solid rgba(163, 64, 56, 0.2);
+
+    border-radius: 5px;
+
+    background: #f9e8e0;
+
+    color: var(--ink-seal-red);
+
+    font-size: 0.85rem;
+
+    text-align: center;
+}
+
+.ink-invitation a:focus-visible,
+.ink-invitation button:focus-visible {
+    outline: 2px solid var(--ink-jade);
+    outline-offset: 3px;
+}
+
+/* Responsive design */
+
+@media (max-width: 639px) {
+    .ink-invitation__banner {
+        min-height: 105px;
+
+        padding: 20px 16px;
+    }
+
+    .ink-invitation__card {
+        padding: 30px 18px;
+    }
+
+    .ink-invitation__content h2,
+    .ink-invitation__state h2 {
+        font-size: 1.35rem;
+    }
+
+    .ink-invitation__actions {
+        width: 100%;
+    }
+
+    .ink-invitation__button {
+        padding: 9px 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ink-invitation__button {
+        transition: none;
+    }
+
+    .ink-invitation .animate-spin {
+        animation: none;
+    }
+}

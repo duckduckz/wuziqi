@@ -30,6 +30,7 @@ import {
 
 import { queryKeys } from '@/lib/api/queryKeys';
 import { toast } from 'sonner';
+import { toApiError } from '@/lib/api/apiError';
 
 export type NotificationAction =
     | {
@@ -63,7 +64,13 @@ interface NotificationActionResult {
     readFailed?: boolean;
 }
 
-export function useNotificationActions() {
+interface NotificationActionOptions {
+    feedback?: 'inline' | 'toast';
+}
+
+export function useNotificationActions(
+    options: NotificationActionOptions = {}
+) {
     const queryClient = useQueryClient();
     const navigate = useNavigate();
 
@@ -324,14 +331,20 @@ export function useNotificationActions() {
         },
 
 
-        onError: async (_error, input) => {
+
+        onError: async (error, input) => {
             if (!sessionStillCurrent()) {
                 return;
             }
 
-            // The request or invitation may have
-            // changed since the page was loaded.
+            if (options.feedback === 'toast') {
+                toast.error(
+                    toApiError(error).message
+                );
+            }
+
             await refreshRelatedData(input);
         },
+
     });
 }

@@ -42,6 +42,7 @@ import { NotificationsPage } from '@/features/notifications/pages/NotificationsP
 
 
 import { ParticipantRoute } from './routes/ParticipantRoute';
+import { GameInvitationPage } from '@/features/rooms/pages/GameInvitationPage';
 
 
 export function AppRouter() {
@@ -159,6 +160,18 @@ export function AppRouter() {
                         path="/friends"
                         element={<FriendsPage />}
                     />
+
+                    {/* Notifications */}
+                    <Route
+                        path="/notifications"
+                        element={<NotificationsPage />}
+                    />
+
+                    {/* Game invitation details */}
+                    <Route
+                        path="/invites/:inviteId"
+                        element={<GameInvitationPage />}
+                    />                    
 
 
                     {/* Private messaging */}

@@ -1,4 +1,3 @@
-
 import {
     CheckCheck,
     RefreshCw,
@@ -37,34 +36,9 @@ export function NotificationToolbar({
 }: NotificationToolbarProps) {
     return (
         <header className="ink-notifications__toolbar">
-            <div className="ink-notifications__toolbar-top">
-                <h2 className="ink-notifications__section-title">
-                    All Notifications
-                </h2>
-
-                <button
-                    type="button"
-                    className="
-                        ink-notifications__button
-                        ink-notifications__button--outline
-                    "
-                    disabled={
-                        isBusy ||
-                        unreadCount === undefined ||
-                        unreadCount === 0
-                    }
-                    onClick={onMarkAllRead}
-                >
-                    <CheckCheck
-                        size={17}
-                        aria-hidden="true"
-                    />
-
-                    {isMarkingAll
-                        ? 'Marking...'
-                        : 'Mark all as read'}
-                </button>
-            </div>
+            <h2 className="ink-notifications__section-title">
+                All Notifications
+            </h2>
 
             <div className="ink-notifications__toolbar-bottom">
                 <div
@@ -102,6 +76,32 @@ export function NotificationToolbar({
                 </div>
 
                 <div className="ink-notifications__toolbar-actions">
+                    <button
+                        type="button"
+                        className="ink-notifications__toolbar-action"
+                        disabled={
+                            isBusy ||
+                            unreadCount === undefined ||
+                            unreadCount === 0
+                        }
+                        onClick={onMarkAllRead}
+                    >
+                        <CheckCheck
+                            size={19}
+                            strokeWidth={1.5}
+                            aria-hidden="true"
+                        />
+
+                        {isMarkingAll
+                            ? 'Marking...'
+                            : 'Mark all as read'}
+                    </button>
+
+                    <span
+                        className="ink-notifications__toolbar-separator"
+                        aria-hidden="true"
+                    />
+
                     <span
                         className="ink-notifications__connection"
                         data-connected={isRealtimeConnected}
@@ -113,12 +113,14 @@ export function NotificationToolbar({
                     >
                         {isRealtimeConnected ? (
                             <Wifi
-                                size={14}
+                                size={18}
+                                strokeWidth={1.5}
                                 aria-hidden="true"
                             />
                         ) : (
                             <WifiOff
-                                size={14}
+                                size={18}
+                                strokeWidth={1.5}
                                 aria-hidden="true"
                             />
                         )}
@@ -128,9 +130,17 @@ export function NotificationToolbar({
                             : 'Periodic updates'}
                     </span>
 
+                    <span
+                        className="ink-notifications__toolbar-separator"
+                        aria-hidden="true"
+                    />
+
                     <button
                         type="button"
-                        className="ink-notifications__refresh"
+                        className="
+                            ink-notifications__toolbar-action
+                            ink-notifications__refresh
+                        "
                         aria-label="Refresh notifications"
                         disabled={
                             isRefreshing ||
@@ -139,7 +149,8 @@ export function NotificationToolbar({
                         onClick={onRefresh}
                     >
                         <RefreshCw
-                            size={16}
+                            size={18}
+                            strokeWidth={1.5}
                             aria-hidden="true"
                             className={
                                 isRefreshing

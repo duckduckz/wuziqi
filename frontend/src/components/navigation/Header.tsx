@@ -55,15 +55,15 @@ export function Header({
                         <>
                             <GlobalSearch />
 
-                            <div
-                                className="
-                                    hidden items-center gap-1
-                                    sm:flex
-                                "
-                            >
-                                <MessageIndicator />
+
+                            <div className="flex items-center gap-1">
+                                <div className="hidden sm:flex">
+                                    <MessageIndicator />
+                                </div>
+
                                 <NotificationIndicator />
                             </div>
+
                         </>
                     )}
 
