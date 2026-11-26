@@ -243,4 +243,71 @@ public sealed class ProfilePrivacyTests
             HttpStatusCode.OK,
             response.StatusCode);
     }
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task Privacy_RejectsMissingPreferences()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var player = await TestApi.RegisterAsync(
+            client);
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Put,
+            "/api/settings/privacy");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer",
+                player.AccessToken);
+
+        request.Content = JsonContent.Create(
+            new
+            {
+                showBio = false
+            });
+
+        using var response = await client.SendAsync(
+            request);
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+    }
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task Privacy_RejectsNullPreferences()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var player = await TestApi.RegisterAsync(
+            client);
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Put,
+            "/api/settings/privacy");
+
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue(
+                "Bearer",
+                player.AccessToken);
+
+        request.Content = JsonContent.Create(
+            new
+            {
+                showBio = (bool?)null,
+                showJoinedDate = true,
+                showMatchHistory = true,
+                showRatingHistory = true
+            });
+
+        using var response = await client.SendAsync(
+            request);
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+    }
 }

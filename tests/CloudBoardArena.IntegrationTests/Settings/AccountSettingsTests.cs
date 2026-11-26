@@ -212,4 +212,82 @@ public sealed class AccountSettingsTests
             HttpStatusCode.Unauthorized,
             response.StatusCode);
     }
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task ChangePassword_RejectsShortPassword()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var player = await TestApi.RegisterAsync(
+            client);
+
+        using var response =
+            await TestApi.PostAuthorizedAsync(
+                client,
+                "/api/auth/account/change-password",
+                player.AccessToken,
+                new
+                {
+                    currentPassword = "Integration123!",
+                    newPassword = "short"
+                });
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+    }
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task ChangeEmail_RejectsInvalidEmailAddress()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var player = await TestApi.RegisterAsync(
+            client);
+
+        using var response =
+            await TestApi.PostAuthorizedAsync(
+                client,
+                "/api/auth/account/change-email/request",
+                player.AccessToken,
+                new
+                {
+                    currentPassword = "Integration123!",
+                    newEmail = "invalid-email"
+                });
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+    }
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task ChangeEmail_RejectsMissingVerificationToken()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var player = await TestApi.RegisterAsync(
+            client);
+
+        var newEmail =
+            $"{Guid.NewGuid():N}@example.test";
+
+        using var response =
+            await TestApi.PostAuthorizedAsync(
+                client,
+                "/api/auth/account/change-email/confirm",
+                player.AccessToken,
+                new
+                {
+                    currentPassword = "Integration123!",
+                    newEmail
+                });
+
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+    }
 }

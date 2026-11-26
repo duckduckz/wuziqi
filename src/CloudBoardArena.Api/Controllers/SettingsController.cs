@@ -1,10 +1,10 @@
 namespace CloudBoardArena.Api.Controllers;
 
 public sealed record UpdatePrivacyRequest(
-    [property: Required] bool? ShowBio,
-    [property: Required] bool? ShowJoinedDate,
-    [property: Required] bool? ShowMatchHistory,
-    [property: Required] bool? ShowRatingHistory);
+    [Required] bool? ShowBio,
+    [Required] bool? ShowJoinedDate,
+    [Required] bool? ShowMatchHistory,
+    [Required] bool? ShowRatingHistory);
 
 [ApiController]
 [Authorize(Roles = "Player,Admin")]
