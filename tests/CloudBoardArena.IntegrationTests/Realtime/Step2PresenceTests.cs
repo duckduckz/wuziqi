@@ -31,6 +31,46 @@ public sealed class Step2PresenceTests
             .Build();
     }
 
+    private async Task WaitForOnlinePlayersAsync(
+        params Guid[] userIds)
+    {
+        var registry = _factory.Services
+            .GetRequiredService<ConnectionRegistry>();
+
+        var stopwatch = System.Diagnostics.Stopwatch
+            .StartNew();
+
+        var timeout = TimeSpan.FromSeconds(10);
+
+        while (stopwatch.Elapsed < timeout)
+        {
+            var onlineUserIds = await registry
+                .GetOnlineUserIdsAsync();
+
+            if (userIds.All(
+                userId => onlineUserIds.Contains(userId)))
+            {
+                return;
+            }
+
+            // wait for server-side presence registration.
+            await Task.Delay(50);
+        }
+
+        var registeredUserIds = await registry
+            .GetOnlineUserIdsAsync();
+
+        var missingUserIds = userIds
+            .Where(userId =>
+                !registeredUserIds.Contains(userId))
+            .ToArray();
+
+        Assert.True(
+            missingUserIds.Length == 0,
+            $"Players were not registered online: " +
+            $"{string.Join(", ", missingUserIds)}");
+    }
+
     [Fact]
     [Trait("Category", "Database")]
     public async Task FriendsOnly_ReturnsConnectedFriends()
@@ -38,15 +78,20 @@ public sealed class Step2PresenceTests
         using var client = _factory.CreateApiClient();
 
         var alice = await TestApi.RegisterAsync(client);
+
         var bob = await TestApi.RegisterAsync(client);
+
         var charlie = await TestApi.RegisterAsync(client);
 
-
+        // send a friend request from alice to bob.
         using var request = await TestApi.PostAuthorizedAsync(
             client,
             "/api/social/friend-requests",
             alice.AccessToken,
-            new { receiverUserId = bob.UserId });
+            new
+            {
+                receiverUserId = bob.UserId
+            });
 
         Assert.Equal(
             HttpStatusCode.Created,
@@ -58,6 +103,7 @@ public sealed class Step2PresenceTests
             .GetProperty("requestId")
             .GetGuid();
 
+        // accept the friend request.
         using var accept = await TestApi.PostAuthorizedAsync(
             client,
             $"/api/social/friend-requests/{requestId}/accept",
@@ -67,7 +113,7 @@ public sealed class Step2PresenceTests
             HttpStatusCode.OK,
             accept.StatusCode);
 
-
+        // connect both players to the presence hub.
         await using var bobHub = CreateConnection(
             "/hubs/presence",
             bob.AccessToken);
@@ -77,8 +123,15 @@ public sealed class Step2PresenceTests
             charlie.AccessToken);
 
         await bobHub.StartAsync();
+
         await charlieHub.StartAsync();
 
+        // wait for server-side presence registration.
+        await WaitForOnlinePlayersAsync(
+            bob.UserId,
+            charlie.UserId);
+
+        // retrieve alice's online friends.
         using var response = await TestApi.GetAuthorizedAsync(
             client,
             "/api/players/online?friendsOnly=true",
@@ -97,13 +150,24 @@ public sealed class Step2PresenceTests
                 item.GetProperty("userId").GetGuid())
             .ToArray();
 
-        Assert.Contains(bob.UserId, players);
-        Assert.DoesNotContain(charlie.UserId, players);
+        // bob is a friend, but charlie is not.
+        Assert.Contains(
+            bob.UserId,
+            players);
 
+        Assert.DoesNotContain(
+            charlie.UserId,
+            players);
+
+        // verify bob's presence in the friends list.
         using var friends = await TestApi.GetAuthorizedAsync(
             client,
             "/api/social/friends",
             alice.AccessToken);
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            friends.StatusCode);
 
         var friendJson = await ReadJsonAsync(friends);
 
@@ -115,9 +179,13 @@ public sealed class Step2PresenceTests
 
         Assert.Equal(
             1,
-            bobFriend.GetProperty("presenceStatus").GetInt32());
+            bobFriend
+                .GetProperty("presenceStatus")
+                .GetInt32());
 
+        // disconnect both players.
         await bobHub.StopAsync();
+
         await charlieHub.StopAsync();
     }
 

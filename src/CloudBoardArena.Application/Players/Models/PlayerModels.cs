@@ -59,7 +59,10 @@ public sealed record PeriodLeaderboardPlayerResult(
     int GamesPlayed,
     int Wins,
     int Losses,
-    int Draws);
+    int Draws)
+{
+    public PresenceStatus? PresenceStatus { get; init; }
+}
 
 public sealed record RankedLeaderboardPlayerResult(
     int Position,

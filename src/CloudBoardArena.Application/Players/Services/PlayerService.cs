@@ -644,10 +644,26 @@ public sealed class PlayerService : IPlayerService
                     break;
                 }
 
+            case "year":
+                {
+                    from = new DateTimeOffset(
+                        today.Year,
+                        1,
+                        1,
+                        0,
+                        0,
+                        0,
+                        TimeSpan.Zero);
+
+                    to = from.AddYears(1);
+
+                    break;
+                }
+
             default:
                 throw AppException.BadRequest(
                     ErrorCodes.ValidationFailed,
-                    "Period must be 'week' or 'month'.");
+                    "Period must be 'week', 'month' or 'year'.");
         }
 
         var count =
@@ -664,6 +680,11 @@ public sealed class PlayerService : IPlayerService
                 page.Take,
                 ct);
 
+        var statuses = await _presenceReader
+            .GetStatusesAsync(
+                entries.Select(entry => entry.UserId),
+                ct);
+
         var results = entries.Select((entry, index) =>
             new PeriodLeaderboardPlayerResult(
                 page.Skip + index + 1,
@@ -675,7 +696,14 @@ public sealed class PlayerService : IPlayerService
                 entry.GamesPlayed,
                 entry.Wins,
                 entry.Losses,
-                entry.Draws))
+                entry.Draws)
+            {
+                PresenceStatus = statuses.TryGetValue(
+                    entry.UserId,
+                    out var presence)
+                    ? presence.Status
+                    : PresenceStatus.Offline
+            })
             .ToArray();
 
         return new PagedResult<PeriodLeaderboardPlayerResult>(

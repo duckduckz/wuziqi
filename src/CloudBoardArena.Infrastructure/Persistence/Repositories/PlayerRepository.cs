@@ -512,7 +512,8 @@ public sealed class PlayerRepository : IPlayerRepository
         var finished = _dbContext.Games
             .AsNoTracking()
             .Where(game =>
-                game.FinishedAt >= from
+                !game.IsCasual
+                && game.FinishedAt >= from
                 && game.FinishedAt < to);
 
         // One row per black player's completed match.
@@ -602,18 +603,24 @@ public sealed class PlayerRepository : IPlayerRepository
         var finished = _dbContext.Games
             .AsNoTracking()
             .Where(game =>
-                game.FinishedAt >= from
+                !game.IsCasual
+                && game.FinishedAt >= from
                 && game.FinishedAt < to);
 
-        var black = finished.Select(game =>
-            game.BlackPlayerId);
+        var black = finished.Select(
+            game => game.BlackPlayerId);
 
-        var white = finished.Select(game =>
-            game.WhitePlayerId);
+        var white = finished.Select(
+            game => game.WhitePlayerId);
 
         return await black
             .Concat(white)
             .Distinct()
+            .Where(userId =>
+                _dbContext.PlayerRatings.Any(
+                    rating => rating.UserId == userId)
+                && _dbContext.Users.Any(
+                    user => user.Id == userId))
             .LongCountAsync(ct);
     }
 
