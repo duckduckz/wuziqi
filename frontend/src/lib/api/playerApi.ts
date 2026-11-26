@@ -1,12 +1,13 @@
 import type {
     Guid,
     GameHistoryItem,
-    PageQuery,
     PagedResult,
     PlayerProfile,
     PlayerSearchQuery,
     RatingHistoryPoint,
     UserSearchResult,
+    GameHistoryQuery,
+    UpdatePlayerProfileRequest,
 } from '@/types/api';
 import { httpClient } from "./httpClient";
 
@@ -15,6 +16,17 @@ export const playersApi = {
         const response = await httpClient.get<PlayerProfile>(
             '/players/me',
             { signal }
+        );
+
+        return response.data;
+    },
+
+    async updateMe(
+        request: UpdatePlayerProfileRequest
+    ): Promise<PlayerProfile> {
+        const response = await httpClient.patch<PlayerProfile>(
+            '/players/me',
+            request
         );
 
         return response.data;
@@ -61,7 +73,7 @@ export const playersApi = {
 
     async getHistory(
         userId: Guid,
-        query: PageQuery = {},
+        query: GameHistoryQuery = {},
         signal?: AbortSignal
     ): Promise<PagedResult<GameHistoryItem>> {
         const response = await httpClient.get<
@@ -80,7 +92,7 @@ export const playersApi = {
 
     async getGameHistory(
         userId: Guid,
-        query: PageQuery = {},
+        query: GameHistoryQuery = {},
         signal?: AbortSignal
     ): Promise<PagedResult<GameHistoryItem>> {
         const response = await httpClient.get<

@@ -26,6 +26,7 @@ export interface PlayerProfile {
     currentRoomId: Guid | null;
     currentGameId: Guid | null;
     currentRoomStatus: RoomStatus | null;
+    presenceStatus?: PresenceStatus;
 }
 
 export interface UpdatePlayerProfileRequest {
@@ -76,6 +77,8 @@ export interface GameHistoryItem {
     moveCount: number;
     startedAt: IsoDateTime;
     finishedAt: IsoDateTime | null;
+    opponentAvatarUrl?: string | null;
+    isPublicReplay?: boolean;
 }
 
 export interface RatingHistoryPoint {
@@ -84,4 +87,9 @@ export interface RatingHistoryPoint {
     newRating: number;
     change: number;
     changedAt: IsoDateTime;
+}
+
+export interface GameHistoryQuery extends PageQuery {
+    from?: IsoDateTime;
+    to?: IsoDateTime;
 }

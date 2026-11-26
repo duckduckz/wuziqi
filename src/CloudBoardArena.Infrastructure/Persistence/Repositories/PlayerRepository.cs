@@ -129,32 +129,30 @@ public sealed class PlayerRepository : IPlayerRepository
             Guid userId,
             int skip,
             int take,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            DateTimeOffset? from = null,
+            DateTimeOffset? to = null)
     {
-        var games =
-            _dbContext.Games
-                .AsNoTracking()
-                .Where(game =>
-                    (
-                        game.BlackPlayerId == userId || game.WhitePlayerId == userId
-                    ) && game.FinishedAt != null
-                      && !game.IsCasual)
-                .Select(game => new
-                {
-                    game.Id,
-                    game.RoomId,
-                    game.BlackPlayerId,
-                    game.Result,
-                    game.WinnerUserId,
-                    game.LastMoveNumber,
-                    game.StartedAt,
-                    game.FinishedAt,
+        var games = BuildGameHistoryQuery(
+                userId,
+                from,
+                to)
+            .Select(game => new
+            {
+                game.Id,
+                game.RoomId,
+                game.BlackPlayerId,
+                game.Result,
+                game.WinnerUserId,
+                game.LastMoveNumber,
+                game.StartedAt,
+                game.FinishedAt,
 
-                    OpponentUserId =
-                        game.BlackPlayerId == userId
-                            ? game.WhitePlayerId
-                            : game.BlackPlayerId
-                });
+                OpponentUserId =
+                    game.BlackPlayerId == userId
+                        ? game.WhitePlayerId
+                        : game.BlackPlayerId
+            });
 
         var query =
             from game in games
@@ -168,7 +166,8 @@ public sealed class PlayerRepository : IPlayerRepository
 
             from profile in profileJoin.DefaultIfEmpty()
 
-            orderby game.StartedAt descending
+            orderby game.FinishedAt descending,
+                game.Id descending
 
             select new GameHistoryItemReadModel(
                 game.Id,
@@ -181,7 +180,18 @@ public sealed class PlayerRepository : IPlayerRepository
                 game.WinnerUserId,
                 game.LastMoveNumber,
                 game.StartedAt,
-                game.FinishedAt);
+                game.FinishedAt)
+            {
+                OpponentAvatarUrl =
+                    profile == null
+                        ? null
+                        : profile.AvatarUrl,
+
+                IsPublicReplay = _dbContext.Rooms.Any(room =>
+                    room.Id == game.RoomId
+                    && room.Visibility == RoomVisibility.Public
+                    && room.AllowSpectators)
+            };
 
         return await query
             .Skip(skip)
@@ -192,22 +202,15 @@ public sealed class PlayerRepository : IPlayerRepository
 
     public async Task<long> CountGameHistoryAsync(
         Guid userId,
-        CancellationToken cancellationToken = default
-    )
+        CancellationToken cancellationToken = default,
+        DateTimeOffset? from = null,
+        DateTimeOffset? to = null)
     {
-
-        return await _dbContext.Games
-            .AsNoTracking()
-            .LongCountAsync(
-                game =>
-                    (
-                        game.BlackPlayerId == userId ||
-                        game.WhitePlayerId == userId
-                    )
-                    && game.FinishedAt != null
-                    && !game.IsCasual,
-                cancellationToken);
-
+        return await BuildGameHistoryQuery(
+                userId,
+                from,
+                to)
+            .LongCountAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<LeaderboardEntryReadModel>>
@@ -634,5 +637,37 @@ public sealed class PlayerRepository : IPlayerRepository
             achievement,
             ct);
     }
+
+    private IQueryable<Game> BuildGameHistoryQuery(
+        Guid userId,
+        DateTimeOffset? from,
+        DateTimeOffset? to)
+    {
+        var query = _dbContext.Games
+            .AsNoTracking()
+            .Where(game =>
+                (
+                    game.BlackPlayerId == userId ||
+                    game.WhitePlayerId == userId
+                )
+                && game.FinishedAt != null
+                && !game.IsCasual);
+
+        if (from.HasValue)
+        {
+            query = query.Where(game =>
+                game.FinishedAt >= from.Value);
+        }
+
+        if (to.HasValue)
+        {
+            query = query.Where(game =>
+                game.FinishedAt < to.Value);
+        }
+
+        return query;
+    }
+
+
 
 }

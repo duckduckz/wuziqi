@@ -31,6 +31,8 @@ public sealed record PlayerProfileResult(
     public Guid? CurrentRoomId { get; init; }
     public Guid? CurrentGameId { get; init; }
     public RoomStatus? CurrentRoomStatus { get; init; }
+
+    public PresenceStatus PresenceStatus { get; init; }
 }
 
 
