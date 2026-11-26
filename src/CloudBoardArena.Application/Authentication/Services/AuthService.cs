@@ -160,15 +160,18 @@ public sealed class AuthService : IAuthService
                     transactionCancellationToken);
 
 
-                var session =
-                    await CreateSessionAsync(
-                        new IdentityUserInfo(
-                            userId,
-                            userName,
-                            email),
-                        sessionContext,
-                        now,
-                        transactionCancellationToken);
+                var registeredUser =
+                    await _identityService.FindByIdAsync(
+                        userId,
+                        transactionCancellationToken)
+                    ?? throw new InvalidOperationException(
+                        "Registered account was not found.");
+
+                var session = await CreateSessionAsync(
+                    registeredUser,
+                    sessionContext,
+                    now,
+                    transactionCancellationToken);
 
 
                 await _unitOfWork.SaveChangesAsync(
@@ -322,6 +325,19 @@ public sealed class AuthService : IAuthService
                         existingToken.UserId,
                         transactionCancellationToken);
 
+                if (user.IsDeleted
+                    || string.IsNullOrWhiteSpace(
+                        existingToken.SessionVersion)
+                    || !string.Equals(
+                        existingToken.SessionVersion,
+                        user.SessionVersion,
+                        StringComparison.Ordinal))
+                {
+                    throw AppException.Unauthorized(
+                        ErrorCodes.RefreshTokenRevoked,
+                        "This session is no longer valid.");
+                }
+
 
                 if (user is null)
                 {
@@ -343,7 +359,8 @@ public sealed class AuthService : IAuthService
                         user.UserName,
                         user.Email,
                         roles,
-                        now);
+                        now,
+                        user.SessionVersion);
 
 
                 var replacementToken =
@@ -371,7 +388,8 @@ public sealed class AuthService : IAuthService
                             MaxDeviceInfoLength),
                         NormalizeOptional(
                             sessionContext.IpAddress,
-                            MaxIpAddressLength)),
+                            MaxIpAddressLength),
+                        user.SessionVersion),
                     transactionCancellationToken);
 
 
@@ -454,6 +472,15 @@ public sealed class AuthService : IAuthService
         await _unitOfWork.ExecuteInTransactionAsync(
             async ct =>
             {
+                var result = await _identityService
+                    .RotateSessionVersionAsync(userId, ct);
+
+                if (!result.Succeeded)
+                {
+                    throw AppException.Conflict(
+                        ErrorCodes.ResourceConflict,
+                        "Unable to revoke all account sessions.");
+                }
                 var activeTokens =
                     await _refreshTokenRepository
                         .GetActiveByUserAsync(userId, now, ct);
@@ -516,20 +543,18 @@ public sealed class AuthService : IAuthService
                 user.UserId,
                 cancellationToken);
 
-
         var accessToken =
             _tokenService.CreateAccessToken(
                 user.UserId,
                 user.UserName,
                 user.Email,
                 roles,
-                now);
-
+                now,
+                user.SessionVersion);
 
         var refreshToken =
             _tokenService.CreateRefreshToken(
                 now);
-
 
         await _refreshTokenRepository.AddAsync(
             new RefreshToken(
@@ -543,9 +568,9 @@ public sealed class AuthService : IAuthService
                     MaxDeviceInfoLength),
                 NormalizeOptional(
                     sessionContext.IpAddress,
-                    MaxIpAddressLength)),
+                    MaxIpAddressLength),
+                user.SessionVersion),
             cancellationToken);
-
 
         return new AuthSessionResult(
             new AuthUserResult(

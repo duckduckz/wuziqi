@@ -39,9 +39,14 @@ public sealed class AuthApiTests
         using var firstRefresh = await RefreshWithCookieAsync(
             cookieA);
 
-        Assert.Equal(
-            HttpStatusCode.OK,
-            firstRefresh.StatusCode);
+        var firstRefreshBody =
+            await firstRefresh.Content.ReadAsStringAsync();
+
+        Assert.True(
+            firstRefresh.StatusCode == HttpStatusCode.OK,
+            $"First refresh failed: " +
+            $"{firstRefresh.StatusCode}. " +
+            $"Response: {firstRefreshBody}");
 
         var cookieB = ExtractRefreshCookie(firstRefresh);
 

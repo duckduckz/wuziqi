@@ -1,3 +1,5 @@
+using CloudBoardArena.Infrastructure.Authentication;
+
 namespace CloudBoardArena.Api.Controllers;
 
 [ApiController]
@@ -69,13 +71,17 @@ public sealed class GuestAuthController : ControllerBase
         }
 
         var roles = new[] { AppRoles.Guest };
+        
+        var sessionVersion = AccountSessionVersion.From(
+            user.SecurityStamp);
 
         var access = _tokens.CreateAccessToken(
             userId,
             username,
             email,
             roles,
-            now);
+            now,
+            sessionVersion);
 
         var refresh = _tokens.CreateRefreshToken(now);
 
@@ -88,7 +94,8 @@ public sealed class GuestAuthController : ControllerBase
                 now,
                 "Anonymous browser session",
                 HttpContext.Connection.RemoteIpAddress?
-                    .ToString()));
+                    .ToString(),
+                sessionVersion));
 
         await _db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);

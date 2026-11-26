@@ -56,7 +56,7 @@ public sealed class IdentityService : IIdentityService
             await _userManager.FindByEmailAsync(
                 email.Trim());
 
-        return user is null
+        return user is null || user.DeletedAt.HasValue
             ? null
             : MapUser(user);
     }
@@ -78,7 +78,7 @@ public sealed class IdentityService : IIdentityService
             await _userManager.FindByNameAsync(
                 userName.Trim());
 
-        return user is null
+        return user is null || user.DeletedAt.HasValue
             ? null
             : MapUser(user);
     }
@@ -149,7 +149,7 @@ public sealed class IdentityService : IIdentityService
             await _userManager.FindByIdAsync(
                 userId.ToString());
 
-        if (user is null)
+        if (user is null || user.DeletedAt.HasValue)
         {
             return new PasswordCheckResult(
                 false,
@@ -311,7 +311,39 @@ public sealed class IdentityService : IIdentityService
         return new IdentityUserInfo(
             user.Id,
             user.UserName ?? string.Empty,
-            user.Email ?? string.Empty);
+            user.Email ?? string.Empty)
+        {
+            SessionVersion = AccountSessionVersion.From(
+                user.SecurityStamp),
+
+            IsDeleted = user.DeletedAt.HasValue
+        };
+    }
+
+    public async Task<IdentityOperationResult>
+        RotateSessionVersionAsync(
+            Guid userId,
+            CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var user = await _userManager.FindByIdAsync(
+            userId.ToString());
+
+        if (user is null || user.DeletedAt.HasValue)
+        {
+            return IdentityOperationResult.Failure(
+                [
+                    new IdentityOperationError(
+                    "UserNotFound",
+                    "Account was not found.")
+                ]);
+        }
+
+        var result = await _userManager
+            .UpdateSecurityStampAsync(user);
+
+        return MapResult(result);
     }
 
 

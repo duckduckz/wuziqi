@@ -90,6 +90,7 @@ builder.Services.AddSignalR(options =>
 {
     options.MaximumReceiveMessageSize = 32 * 1024;
     options.EnableDetailedErrors = builder.Environment.IsDevelopment();
+    options.AddFilter<AccountSessionHubFilter>();
 });
 
 builder.Services.AddSingleton<ConnectionRegistry>();
@@ -221,10 +222,25 @@ app.UseRateLimiter();
 app.UseAuthorization();
 
 
-app.MapHub<PresenceHub>("/hubs/presence");
-app.MapHub<LobbyHub>("/hubs/lobby");
-app.MapHub<GameHub>("/hubs/game");
-app.MapHub<UserHub>("/hubs/user");
+app.MapHub<PresenceHub>(
+    "/hubs/presence",
+    options =>
+        options.CloseOnAuthenticationExpiration = true);
+
+app.MapHub<LobbyHub>(
+    "/hubs/lobby",
+    options =>
+        options.CloseOnAuthenticationExpiration = true);
+
+app.MapHub<GameHub>(
+    "/hubs/game",
+    options =>
+        options.CloseOnAuthenticationExpiration = true);
+
+app.MapHub<UserHub>(
+    "/hubs/user",
+    options =>
+        options.CloseOnAuthenticationExpiration = true);
 app.MapControllers();
 app.MapApiHealthChecks();
 

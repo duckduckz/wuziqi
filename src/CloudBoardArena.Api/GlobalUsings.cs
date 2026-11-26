@@ -5,6 +5,7 @@ global using System.ComponentModel.DataAnnotations;
 global using CloudBoardArena.Infrastructure;
 global using CloudBoardArena.Infrastructure.Persistence;
 global using CloudBoardArena.Infrastructure.Identity;
+global using CloudBoardArena.Infrastructure.Authentication;
 
 global using CloudBoardArena.Application.Common.Abstractions;
 global using CloudBoardArena.Application.Authentication;

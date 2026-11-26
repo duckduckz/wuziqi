@@ -19,6 +19,7 @@ public sealed class RefreshToken
     public string DeviceInfo { get; private set; }
 
     public string IpAddress { get; private set; }
+    public string SessionVersion { get; private set; }
 
     private RefreshToken()
     {
@@ -31,40 +32,36 @@ public sealed class RefreshToken
         string tokenHash,
         DateTimeOffset expiresAt,
         DateTimeOffset createdAt,
-        string? deviceInfo = null,
-        string? ipAddress = null
-
-    )
+        string deviceInfo = null,
+        string ipAddress = null,
+        string sessionVersion = null)
     {
         if (id == Guid.Empty)
         {
             throw new ArgumentException(
                 "refresh token id cannot be empty",
-                nameof(id)
-            );
+                nameof(id));
         }
+
         if (userId == Guid.Empty)
         {
             throw new ArgumentException(
                 "user id cannot be empty",
-                nameof(userId)
-            );
+                nameof(userId));
         }
 
         if (string.IsNullOrWhiteSpace(tokenHash))
         {
             throw new ArgumentException(
                 "token hash cannot be empty",
-                nameof(tokenHash)
-            );
-
+                nameof(tokenHash));
         }
+
         if (expiresAt <= createdAt)
         {
             throw new ArgumentException(
                 "refresh token expiration must be after its creation time",
-                nameof(expiresAt)
-            );
+                nameof(expiresAt));
         }
 
         Id = id;
@@ -74,6 +71,7 @@ public sealed class RefreshToken
         CreatedAt = createdAt;
         DeviceInfo = deviceInfo;
         IpAddress = ipAddress;
+        SessionVersion = sessionVersion;
     }
 
     public bool IsExpired(DateTimeOffset now)

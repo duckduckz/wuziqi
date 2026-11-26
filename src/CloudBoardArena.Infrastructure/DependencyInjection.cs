@@ -231,6 +231,25 @@ public static class DependencyInjection
                             }
 
                             return Task.CompletedTask;
+                        },
+
+                        OnTokenValidated = async context =>
+                        {
+                            var db = context.HttpContext
+                                .RequestServices
+                                .GetRequiredService<ApplicationDbContext>();
+
+                            var valid = await AccountSessionVersion
+                                .IsValidAsync(
+                                    db,
+                                    context.Principal,
+                                    context.HttpContext.RequestAborted);
+
+                            if (!valid)
+                            {
+                                context.Fail(
+                                    "Account session is no longer valid.");
+                            }
                         }
                     };
 

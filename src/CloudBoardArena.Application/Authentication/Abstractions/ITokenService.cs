@@ -7,8 +7,8 @@ public interface ITokenService
         string userName,
         string email,
         IReadOnlyCollection<string> roles,
-        DateTimeOffset now
-    );
+        DateTimeOffset now,
+        string sessionVersion);
 
     RefreshTokenResult CreateRefreshToken(DateTimeOffset now);
 

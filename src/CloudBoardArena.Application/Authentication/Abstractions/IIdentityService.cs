@@ -56,4 +56,8 @@ public interface IIdentityService
         string token,
         string newPassword,
         CancellationToken cancellationToken = default);
+
+    Task<IdentityOperationResult> RotateSessionVersionAsync(
+        Guid userId,
+        CancellationToken ct = default);
 }

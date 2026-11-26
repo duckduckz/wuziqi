@@ -35,7 +35,8 @@ public sealed class JwtTokenService : ITokenService
         string userName,
         string email,
         IReadOnlyCollection<string> roles,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        string sessionVersion)
     {
         if (userId == Guid.Empty)
         {
@@ -56,6 +57,13 @@ public sealed class JwtTokenService : ITokenService
             throw new ArgumentException(
                 "Email cannot be empty.",
                 nameof(email));
+        }
+
+        if (string.IsNullOrWhiteSpace(sessionVersion))
+        {
+            throw new ArgumentException(
+                "Session version is required.",
+                nameof(sessionVersion));
         }
 
         ArgumentNullException.ThrowIfNull(roles);
@@ -83,7 +91,13 @@ public sealed class JwtTokenService : ITokenService
 
                 new(
                     JwtRegisteredClaimNames.Jti,
-                    Guid.NewGuid().ToString())
+                    Guid.NewGuid().ToString()),
+
+                new(
+                    AccountSessionVersion.ClaimName,
+                    sessionVersion),
+
+
             };
 
 
@@ -122,7 +136,6 @@ public sealed class JwtTokenService : ITokenService
             accessToken,
             expiresAt);
     }
-
 
     public RefreshTokenResult CreateRefreshToken(
         DateTimeOffset now)
