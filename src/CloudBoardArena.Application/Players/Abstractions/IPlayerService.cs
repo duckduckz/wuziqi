@@ -23,7 +23,9 @@ public interface IPlayerService
         GetGameHistoryAsync(
             Guid userId,
             PageRequest page,
-            CancellationToken cancellationToken = default);
+            CancellationToken cancellationToken = default,
+            DateTimeOffset? from = null,
+            DateTimeOffset? to = null);
 
 
     Task<PagedResult<LeaderboardPlayerResult>>

@@ -82,6 +82,10 @@ public sealed class PlayerService : IPlayerService
             activity is not null
             && CanExposeActivityIds(activity, userId);
 
+        var presence = await _presenceReader.GetStatusAsync(
+            userId,
+            cancellationToken);
+
         return new PlayerProfileResult(
             userId,
             user.UserName,
@@ -105,7 +109,9 @@ public sealed class PlayerService : IPlayerService
 
             CurrentRoomStatus = canExposeIds
                 ? activity.RoomStatus
-                : null
+                : null,
+
+            PresenceStatus = presence.Status
         };
     }
 
@@ -223,33 +229,48 @@ public sealed class PlayerService : IPlayerService
         GetGameHistoryAsync(
             Guid userId,
             PageRequest page,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            DateTimeOffset? from = null,
+            DateTimeOffset? to = null)
     {
         ArgumentNullException.ThrowIfNull(page);
+
+        if (from.HasValue &&
+            to.HasValue &&
+            from.Value >= to.Value)
+        {
+            throw AppException.BadRequest(
+                ErrorCodes.ValidationFailed,
+                "From must be earlier than To.");
+        }
 
         await FindRequiredUserAsync(
             userId,
             cancellationToken);
 
-
         await EnsureRegisteredPlayerAsync(
             userId,
             cancellationToken);
 
-
+        // normalize timestamps for postgresql.
+        var fromUtc = from?.ToUniversalTime();
+        var toUtc = to?.ToUniversalTime();
 
         var totalCount =
             await _playerRepository.CountGameHistoryAsync(
                 userId,
-                cancellationToken);
+                cancellationToken,
+                fromUtc,
+                toUtc);
 
         var items =
             await _playerRepository.GetGameHistoryAsync(
                 userId,
                 page.Skip,
                 page.Take,
-                cancellationToken);
-
+                cancellationToken,
+                fromUtc,
+                toUtc);
 
         return new PagedResult<GameHistoryItemReadModel>(
             items,

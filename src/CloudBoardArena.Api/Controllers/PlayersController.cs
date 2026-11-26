@@ -124,13 +124,17 @@ public sealed class PlayersController : ControllerBase
         GetHistory(
             Guid userId,
             [FromQuery] PageQuery query,
+            [FromQuery] DateTimeOffset? from,
+            [FromQuery] DateTimeOffset? to,
             CancellationToken cancellationToken)
     {
         var result =
             await _playerService.GetGameHistoryAsync(
                 userId,
                 query.ToPageRequest(),
-                cancellationToken);
+                cancellationToken,
+                from,
+                to);
 
         return Ok(result);
     }

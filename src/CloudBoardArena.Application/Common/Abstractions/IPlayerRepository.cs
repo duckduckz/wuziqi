@@ -33,11 +33,15 @@ public interface IPlayerRepository
             Guid userId,
             int skip,
             int take,
-            CancellationToken cancellationToken = default);
+            CancellationToken cancellationToken = default,
+            DateTimeOffset? from = null,
+            DateTimeOffset? to = null);
 
     Task<long> CountGameHistoryAsync(
         Guid userId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        DateTimeOffset? from = null,
+        DateTimeOffset? to = null);
 
 
     Task<IReadOnlyList<LeaderboardEntryReadModel>>

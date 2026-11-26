@@ -23,7 +23,12 @@ public sealed record GameHistoryItemReadModel(
     Guid? WinnerUserId,
     int MoveCount,
     DateTimeOffset StartedAt,
-    DateTimeOffset? FinishedAt);
+    DateTimeOffset? FinishedAt)
+{
+    public string OpponentAvatarUrl { get; init; }
+
+    public bool IsPublicReplay { get; init; }
+}
 
 
 public sealed record UserSearchReadModel(
