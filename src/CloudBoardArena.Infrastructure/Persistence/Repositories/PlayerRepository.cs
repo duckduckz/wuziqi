@@ -668,6 +668,275 @@ public sealed class PlayerRepository : IPlayerRepository
         return query;
     }
 
+    public async Task<PagedResult<RankedLeaderboardPlayerResult>>
+        GetRankingsAsync(
+            PageRequest page,
+            DateTimeOffset cutoff,
+            bool historical,
+            string search,
+            Guid viewerId,
+            bool friendsOnly,
+            bool mineOnly,
+            CancellationToken cancellationToken = default)
+    {
+        var trendFrom = cutoff.AddDays(-30);
+
+        var rows = await _dbContext.Database
+            .SqlQuery<LeaderboardQueryRow>(
+                $"""
+            WITH completed_games AS (
+                SELECT
+                    g."BlackPlayerId",
+                    g."WhitePlayerId",
+                    g."WinnerUserId",
+                    g."Result"
+                FROM "Games" g
+                WHERE {historical}
+                    AND g."IsCasual" = FALSE
+                    AND g."FinishedAt" < {cutoff}
+                    AND g."Result" IS NOT NULL
+            ),
+            player_games AS (
+                SELECT
+                    "BlackPlayerId" AS "UserId",
+                    "WinnerUserId",
+                    "Result"
+                FROM completed_games
+
+                UNION ALL
+
+                SELECT
+                    "WhitePlayerId" AS "UserId",
+                    "WinnerUserId",
+                    "Result"
+                FROM completed_games
+            ),
+            historical_stats AS (
+                SELECT
+                    "UserId",
+                    COUNT(*)::integer AS "GamesPlayed",
+                    (
+                        COUNT(*) FILTER (
+                            WHERE "WinnerUserId" = "UserId"
+                        )
+                    )::integer AS "Wins",
+                    (
+                        COUNT(*) FILTER (
+                            WHERE "WinnerUserId" IS NOT NULL
+                                AND "WinnerUserId" <> "UserId"
+                        )
+                    )::integer AS "Losses",
+                    (
+                        COUNT(*) FILTER (
+                            WHERE "Result" = {(int)GameResult.Draw}
+                        )
+                    )::integer AS "Draws"
+                FROM player_games
+                GROUP BY "UserId"
+            ),
+            rating_trends AS (
+                SELECT
+                    h."UserId",
+                    SUM(
+                        h."NewRating" - h."OldRating"
+                    )::integer AS "RatingChange"
+                FROM "PlayerRatingHistories" h
+                WHERE h."ChangedAt" >= {trendFrom}
+                    AND h."ChangedAt" < {cutoff}
+                GROUP BY h."UserId"
+            ),
+            standings AS (
+                SELECT
+                    u."Id" AS "UserId",
+                    COALESCE(u."UserName", '') AS "Username",
+                    COALESCE(
+                        NULLIF(p."DisplayName", ''),
+                        u."UserName",
+                        ''
+                    ) AS "DisplayName",
+                    p."AvatarUrl",
+                    CASE
+                        WHEN {historical}
+                        THEN COALESCE(
+                            previous_rating."NewRating",
+                            next_rating."OldRating",
+                            CASE
+                                WHEN r."UpdatedAt" < {cutoff}
+                                THEN r."Rating"
+                                ELSE {PlayerRating.DefaultInitialRating}
+                            END
+                        )
+                        ELSE r."Rating"
+                    END AS "Rating",
+                    CASE
+                        WHEN {historical}
+                        THEN COALESCE(hs."GamesPlayed", 0)
+                        ELSE s."GamesPlayed"
+                    END AS "GamesPlayed",
+                    CASE
+                        WHEN {historical}
+                        THEN COALESCE(hs."Wins", 0)
+                        ELSE s."Wins"
+                    END AS "Wins",
+                    CASE
+                        WHEN {historical}
+                        THEN COALESCE(hs."Losses", 0)
+                        ELSE s."Losses"
+                    END AS "Losses",
+                    CASE
+                        WHEN {historical}
+                        THEN COALESCE(hs."Draws", 0)
+                        ELSE s."Draws"
+                    END AS "Draws",
+                    COALESCE(
+                        rt."RatingChange",
+                        0
+                    ) AS "RatingChange"
+                FROM "PlayerRatings" r
+
+                INNER JOIN "PlayerStats" s
+                    ON s."UserId" = r."UserId"
+
+                INNER JOIN "AspNetUsers" u
+                    ON u."Id" = r."UserId"
+
+                INNER JOIN "PlayerProfiles" p
+                    ON p."UserId" = r."UserId"
+
+                LEFT JOIN historical_stats hs
+                    ON hs."UserId" = r."UserId"
+
+                LEFT JOIN rating_trends rt
+                    ON rt."UserId" = r."UserId"
+
+                LEFT JOIN LATERAL (
+                    SELECT h."NewRating"
+                    FROM "PlayerRatingHistories" h
+                    WHERE {historical}
+                        AND h."UserId" = r."UserId"
+                        AND h."ChangedAt" < {cutoff}
+                    ORDER BY
+                        h."ChangedAt" DESC,
+                        h."Id" DESC
+                    LIMIT 1
+                ) previous_rating ON TRUE
+
+                LEFT JOIN LATERAL (
+                    SELECT h."OldRating"
+                    FROM "PlayerRatingHistories" h
+                    WHERE {historical}
+                        AND h."UserId" = r."UserId"
+                        AND h."ChangedAt" >= {cutoff}
+                    ORDER BY
+                        h."ChangedAt" ASC,
+                        h."Id" ASC
+                    LIMIT 1
+                ) next_rating ON TRUE
+
+                WHERE p."CreatedAt" < {cutoff}
+            ),
+            ranked AS (
+                SELECT
+                    standings.*,
+                    (
+                        ROW_NUMBER() OVER (
+                            ORDER BY
+                                "Rating" DESC,
+                                "Wins" DESC,
+                                "UserId" ASC
+                        )
+                    )::integer AS "Position"
+                FROM standings
+            ),
+            filtered AS (
+                SELECT ranked.*
+                FROM ranked
+                WHERE (
+                    {search} = ''
+                    OR STRPOS(
+                        LOWER("Username"),
+                        LOWER({search})
+                    ) > 0
+                    OR STRPOS(
+                        LOWER("DisplayName"),
+                        LOWER({search})
+                    ) > 0
+                )
+                AND (
+                    NOT {friendsOnly}
+                    OR EXISTS (
+                        SELECT 1
+                        FROM "Friendships" f
+                        WHERE (
+                            f."UserAId" = {viewerId}
+                            AND f."UserBId" = ranked."UserId"
+                        )
+                        OR (
+                            f."UserBId" = {viewerId}
+                            AND f."UserAId" = ranked."UserId"
+                        )
+                    )
+                )
+                AND (
+                    NOT {mineOnly}
+                    OR ranked."UserId" = {viewerId}
+                )
+            ),
+            page_rows AS (
+                SELECT *
+                FROM filtered
+                ORDER BY "Position"
+                LIMIT {page.Take}
+                OFFSET {page.Skip}
+            ),
+            metadata AS (
+                SELECT COUNT(*) AS "TotalCount"
+                FROM filtered
+            )
+            SELECT
+                page_rows."Position",
+                page_rows."UserId",
+                page_rows."Username",
+                page_rows."DisplayName",
+                page_rows."AvatarUrl",
+                page_rows."Rating",
+                page_rows."GamesPlayed",
+                page_rows."Wins",
+                page_rows."Losses",
+                page_rows."Draws",
+                page_rows."RatingChange",
+                metadata."TotalCount"
+            FROM metadata
+            LEFT JOIN page_rows ON TRUE
+            ORDER BY page_rows."Position"
+            """)
+            .ToListAsync(cancellationToken);
+
+        var totalCount = rows.FirstOrDefault()?.TotalCount ?? 0;
+
+        var items = rows
+            .Where(row => row.UserId.HasValue)
+            .Select(row => new RankedLeaderboardPlayerResult(
+                row.Position.GetValueOrDefault(),
+                row.UserId.GetValueOrDefault(),
+                row.Username ?? string.Empty,
+                row.DisplayName ?? string.Empty,
+                row.AvatarUrl ?? string.Empty,
+                row.Rating.GetValueOrDefault(),
+                row.GamesPlayed.GetValueOrDefault(),
+                row.Wins.GetValueOrDefault(),
+                row.Losses.GetValueOrDefault(),
+                row.Draws.GetValueOrDefault(),
+                row.RatingChange.GetValueOrDefault()))
+            .ToArray();
+
+        return new PagedResult<RankedLeaderboardPlayerResult>(
+            items,
+            page.Page,
+            page.PageSize,
+            totalCount);
+    }
+
 
 
 }

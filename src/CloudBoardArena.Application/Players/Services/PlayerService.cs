@@ -696,4 +696,137 @@ public sealed class PlayerService : IPlayerService
             userId,
             ct);
     }
+
+    private bool IsRegisteredViewer()
+    {
+        return _currentUser.IsAuthenticated
+            && _currentUser.UserId != Guid.Empty
+            && (
+                _currentUser.IsInRole(AppRoles.Player)
+                || _currentUser.IsInRole(AppRoles.Admin)
+            );
+    }
+
+
+    public async Task<PagedResult<RankedLeaderboardPlayerResult>>
+        GetRankingsAsync(
+            PageRequest page,
+            string search,
+            bool friendsOnly,
+            DateOnly? date,
+            CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+
+        search = search?.Trim() ?? string.Empty;
+
+        if (search.Length > 100)
+        {
+            throw AppException.BadRequest(
+                ErrorCodes.ValidationFailed,
+                "Search cannot exceed 100 characters.");
+        }
+
+        var isRegistered = IsRegisteredViewer();
+
+        if (friendsOnly && !isRegistered)
+        {
+            throw AppException.Forbidden(
+                ErrorCodes.Forbidden,
+                "Sign in to view your friends' rankings.");
+        }
+
+        var now = _timeProvider.GetUtcNow();
+
+        var today = DateOnly.FromDateTime(
+            now.UtcDateTime);
+
+        if (date.HasValue && date.Value > today)
+        {
+            throw AppException.BadRequest(
+                ErrorCodes.ValidationFailed,
+                "Ranking date cannot be in the future.");
+        }
+
+        var historical =
+            date.HasValue && date.Value < today;
+
+        var cutoff = historical
+            ? new DateTimeOffset(
+                date.Value
+                    .AddDays(1)
+                    .ToDateTime(TimeOnly.MinValue),
+                TimeSpan.Zero)
+            : now;
+
+        var viewerId = isRegistered
+            ? _currentUser.UserId
+            : Guid.Empty;
+
+        var result = await _playerRepository
+            .GetRankingsAsync(
+                page,
+                cutoff,
+                historical,
+                search,
+                viewerId,
+                friendsOnly,
+                false,
+                cancellationToken);
+
+        if (historical || result.Items.Count == 0)
+        {
+            return result;
+        }
+
+        // load presence for the current page.
+        var statuses = await _presenceReader
+            .GetStatusesAsync(
+                result.Items.Select(item => item.UserId),
+                cancellationToken);
+
+        var items = result.Items
+            .Select(item => item with
+            {
+                PresenceStatus =
+                    statuses.TryGetValue(
+                        item.UserId,
+                        out var presence)
+                        ? presence.Status
+                        : PresenceStatus.Offline
+            })
+            .ToArray();
+
+        return new PagedResult<RankedLeaderboardPlayerResult>(
+            items,
+            result.Page,
+            result.PageSize,
+            result.TotalCount);
+    }
+
+
+    public async Task<RankedLeaderboardPlayerResult>
+        GetMyRankAsync(
+            CancellationToken cancellationToken = default)
+    {
+        if (!IsRegisteredViewer())
+        {
+            throw AppException.Forbidden(
+                ErrorCodes.Forbidden,
+                "A registered player account is required.");
+        }
+
+        var result = await _playerRepository
+            .GetRankingsAsync(
+                new PageRequest(1, 1),
+                _timeProvider.GetUtcNow(),
+                false,
+                string.Empty,
+                _currentUser.UserId,
+                false,
+                true,
+                cancellationToken);
+
+        return result.Items.FirstOrDefault();
+    }
 }

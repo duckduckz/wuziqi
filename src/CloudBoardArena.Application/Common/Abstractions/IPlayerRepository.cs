@@ -118,4 +118,15 @@ public interface IPlayerRepository
     Task AddAchievementAsync(
         PlayerAchievement achievement,
         CancellationToken cancellationToken = default);
+
+    Task<PagedResult<RankedLeaderboardPlayerResult>>
+        GetRankingsAsync(
+            PageRequest page,
+            DateTimeOffset cutoff,
+            bool historical,
+            string search,
+            Guid viewerId,
+            bool friendsOnly,
+            bool mineOnly,
+            CancellationToken cancellationToken = default);
 }
