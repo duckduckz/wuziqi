@@ -17,9 +17,9 @@ export interface PlayerProfile {
     userName: string;
     displayName: string;
     avatarUrl: string;
-    bio: string;
+    bio: string | null;
     stats: PlayerStatistics;
-    createdAt: IsoDateTime;
+    createdAt: IsoDateTime | null;
     updatedAt: IsoDateTime | null;
     isInRoom: boolean;
     isPlaying: boolean;
@@ -27,6 +27,8 @@ export interface PlayerProfile {
     currentGameId: Guid | null;
     currentRoomStatus: RoomStatus | null;
     presenceStatus?: PresenceStatus;
+    canViewMatchHistory?: boolean;
+    canViewRatingHistory?: boolean;
 }
 
 export interface UpdatePlayerProfileRequest {

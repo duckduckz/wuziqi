@@ -10,7 +10,7 @@ import { MatchHistoryModal } from './MatchHistoryModal';
 interface RecentMatchesProps {
     userId: string;
     viewerUserId?: string;
-    createdAt: string;
+    createdAt: string | null;
 }
 
 export function RecentMatches({

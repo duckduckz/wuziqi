@@ -87,16 +87,20 @@ function ProfileContent({
                 stats={profile.stats}
             />
 
-            <RankedPerformance
-                userId={profile.userId}
-                rating={profile.stats.rating}
-            />
+            {profile.canViewRatingHistory !== false && (
+                <RankedPerformance
+                    userId={profile.userId}
+                    rating={profile.stats.rating}
+                />
+            )}
 
-            <RecentMatches
-                userId={profile.userId}
-                viewerUserId={viewerUserId}
-                createdAt={profile.createdAt}
-            />
+            {profile.canViewMatchHistory !== false && (
+                <RecentMatches
+                    userId={profile.userId}
+                    viewerUserId={viewerUserId}
+                    createdAt={profile.createdAt}
+                />
+            )}
 
             {isOwnProfile && editOpen && (
                 <EditProfileModal

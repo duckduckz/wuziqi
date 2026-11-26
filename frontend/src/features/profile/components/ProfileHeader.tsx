@@ -73,25 +73,27 @@ export function ProfileHeader({profile, actions}: ProfileHeaderProps) {
                     </span>
                 </div>
 
-                <div className="ink-profile__joined">
-                    <CalendarDays
-                        size={16}
-                        aria-hidden="true"
-                    />
+                {profile.createdAt && (
+                    <div className="ink-profile__joined">
+                        <CalendarDays
+                            size={16}
+                            aria-hidden="true"
+                        />
 
-                    Joined{' '}
+                        Joined{' '}
 
-                    {new Date(
-                        profile.createdAt
-                    ).toLocaleDateString(
-                        undefined,
-                        {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                        }
-                    )}
-                </div>
+                        {new Date(
+                            profile.createdAt
+                        ).toLocaleDateString(
+                            undefined,
+                            {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                            }
+                        )}
+                    </div>
+                )}
 
                 {profile.bio && (
                     <p className="ink-profile__bio">

@@ -9,7 +9,7 @@ import { MatchHistoryTable } from './MatchHistoryTable';
 interface MatchHistoryModalProps {
     userId: string;
     viewerUserId?: string;
-    createdAt: string;
+    createdAt: string | null;
     onClose: () => void;
 }
 
@@ -50,9 +50,9 @@ export function MatchHistoryModal({
 
     const currentYear = new Date().getFullYear();
 
-    const firstYear = new Date(
-        createdAt
-    ).getFullYear();
+    const firstYear = createdAt
+        ? new Date(createdAt).getFullYear()
+        : 1900;
 
     const years = Array.from(
         {
@@ -161,28 +161,40 @@ export function MatchHistoryModal({
                         <label>
                             Year
 
-                            <select
-                                className="ink-profile__select"
-                                value={dateValue}
-                                onChange={(event) =>
-                                    changeDate(
-                                        event.target.value
-                                    )
-                                }
-                            >
-                                <option value="">
-                                    All Years
-                                </option>
-
-                                {years.map((year) => (
-                                    <option
-                                        key={year}
-                                        value={year}
-                                    >
-                                        {year}
+                            {createdAt ? (
+                                <select
+                                    className="ink-profile__select"
+                                    value={dateValue}
+                                    onChange={(event) =>
+                                        changeDate(event.target.value)
+                                    }
+                                >
+                                    <option value="">
+                                        All Years
                                     </option>
-                                ))}
-                            </select>
+
+                                    {years.map((year) => (
+                                        <option
+                                            key={year}
+                                            value={year}
+                                        >
+                                            {year}
+                                        </option>
+                                    ))}
+                                </select>
+                            ) : (
+                                <input
+                                    type="number"
+                                    min={1900}
+                                    max={currentYear}
+                                    placeholder="YYYY"
+                                    className="ink-profile__input"
+                                    value={dateValue}
+                                    onChange={(event) =>
+                                        changeDate(event.target.value)
+                                    }
+                                />
+                            )}
                         </label>
                     )}
 

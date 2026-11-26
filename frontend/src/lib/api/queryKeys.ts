@@ -175,4 +175,14 @@ export const queryKeys = {
         detail: (matchId: Guid) => ['ai-games', 'detail', matchId] as const,
     },
 
+    settings: {
+        all: ['settings'] as const,
+
+        privacy: (userId: Guid) => [
+            'settings',
+            'privacy',
+            userId,
+        ] as const,
+    },
+
 };

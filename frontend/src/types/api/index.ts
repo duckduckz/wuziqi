@@ -12,3 +12,5 @@ export type * from './ai';
 
 export type * from './matchmaking';
 
+export * from './settings';
+
