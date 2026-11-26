@@ -1,4 +1,5 @@
 import type {
+    GameHistoryQuery,
     Guid,
     LeaderboardQuery,
     MessageHistoryQuery,
@@ -46,11 +47,11 @@ export const queryKeys = {
 
         stats: (userId: Guid) => ['players', 'stats', userId] as const,
 
-        history: (userId: Guid, pagination: PageQuery = {}) => [
+        history: ( userId: Guid, filters: GameHistoryQuery = {} ) => [
             'players',
             'history',
             userId,
-            pagination,
+            filters,
         ] as const,
 
         search: (filters: PlayerSearchQuery) => ['players', 'search', filters] as const,
@@ -61,6 +62,13 @@ export const queryKeys = {
             'rating-history',
             userId,
             gameId
+        ] as const,
+
+        ratingHistory: (userId: Guid, days: number) => [
+            'players',
+            'rating-history',
+            userId,
+            { days },
         ] as const,
     },
 
