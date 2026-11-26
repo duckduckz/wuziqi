@@ -5,50 +5,51 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { GuestOnlyRoute } from './routes/GuestOnlyRoute';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { AdminRoute } from './routes/AdminRoute';
+import { ParticipantRoute } from './routes/ParticipantRoute';
 
-// Authentication
+// authentication
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 
-// Lobby
+// lobby
 import { LobbyPage } from '@/features/lobby/pages/LobbyPage';
 
-// Play and AI
+// play and ai
 import { AiSetupPage } from '@/features/ai/pages/AiSetupPage';
 import { AiGamePage } from '@/features/ai/pages/AiGamePage';
 import { FindOpponentPage } from '@/features/play/pages/FindOpponentPage';
 
-// Rooms and Games
+// rooms and games
 import { RoomWaitingPage } from '@/features/rooms/pages/RoomWaitingPage';
 import { RoomWatchPage } from '@/features/rooms/pages/RoomWatchPage';
 import { GamePage } from '@/features/game/pages/GamePage';
+import { GameInvitationPage } from '@/features/rooms/pages/GameInvitationPage';
 
-// Social
+// social
 import { FriendsPage } from '@/features/social/pages/FriendsPage';
 
-// Shared pages
-import { FeaturePlaceHolderPage } from '@/features/navigation/pages/FeaturePlaceholderPage';
-import { NotFoundPage } from '@/features/navigation/pages/NotFoundPage';
+// profile
+import { ProfilePage } from '@/features/profile/pages/ProfilePage';
 
-// Development tools
-import { DesignSystemPreview } from '@/features/design-preview/DesignSystemPreview';
-import { InkComponentsPreview } from '@/features/design-preview/InkComponentsPreview';
-import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
-// Messaging
+// messaging and notifications
 import { MessagesPage } from '@/features/messaging/pages/MessagesPage';
 import { NotificationsPage } from '@/features/notifications/pages/NotificationsPage';
 
+// shared pages
+import { FeaturePlaceHolderPage } from '@/features/navigation/pages/FeaturePlaceholderPage';
+import { NotFoundPage } from '@/features/navigation/pages/NotFoundPage';
 
-import { ParticipantRoute } from './routes/ParticipantRoute';
-import { GameInvitationPage } from '@/features/rooms/pages/GameInvitationPage';
+// development tools
+import { DesignSystemPreview } from '@/features/design-preview/DesignSystemPreview';
+import { InkComponentsPreview } from '@/features/design-preview/InkComponentsPreview';
+import { RealtimeDiagnostics } from '@/features/realtime/components/RealtimeDiagnostics';
 
 
 export function AppRouter() {
     return (
         <Routes>
-
             <Route
                 path="/"
                 element={
@@ -59,6 +60,7 @@ export function AppRouter() {
                 }
             />
 
+            {/* authentication */}
             <Route element={<GuestOnlyRoute />}>
                 <Route
                     path="/login"
@@ -71,6 +73,7 @@ export function AppRouter() {
                 />
             </Route>
 
+            {/* password recovery */}
             <Route
                 path="/forgot-password"
                 element={<ForgotPasswordPage />}
@@ -80,6 +83,8 @@ export function AppRouter() {
                 path="/reset-password"
                 element={<ResetPasswordPage />}
             />
+
+            {/* design previews */}
             <Route
                 path="/design-preview"
                 element={<DesignSystemPreview />}
@@ -92,15 +97,13 @@ export function AppRouter() {
                 />
             )}
 
-
+            {/* public pages */}
             <Route element={<AppLayout />}>
-                {/* Public Lobby */}
                 <Route
                     path="/lobby"
                     element={<LobbyPage />}
                 />
 
-                {/* Public Leaderboard */}
                 <Route
                     path="/leaderboard"
                     element={
@@ -112,23 +115,15 @@ export function AppRouter() {
                     }
                 />
 
-                {/* Public Player Profile */}
                 <Route
                     path="/players/:userId"
-                    element={
-                        <FeaturePlaceHolderPage
-                            title="Player Profile"
-                            description="View another player's public profile, statistics, and history."
-                            plannedPhase="Public player profiles"
-                        />
-                    }
+                    element={<ProfilePage />}
                 />
             </Route>
 
-
+            {/* registered players */}
             <Route element={<ProtectedRoute />}>
                 <Route element={<AppLayout />}>
-                    {/* Realtime diagnostics */}
                     {import.meta.env.DEV && (
                         <Route
                             path="/dev/realtime"
@@ -136,45 +131,43 @@ export function AppRouter() {
                         />
                     )}
 
-                    {/* Play vs AI */}
+                    {/* play vs ai */}
                     <Route
                         path="/play"
                         element={<AiSetupPage />}
                     />
 
-                    {/* Find online opponent */}
+                    {/* online matchmaking */}
                     <Route
                         path="/play/find-opponent"
                         element={<FindOpponentPage />}
                     />
 
-
-                    {/* AI Game */}
+                    {/* ai game */}
                     <Route
                         path="/ai/:matchId"
                         element={<AiGamePage />}
                     />
 
-                    {/* Friends */}
+                    {/* friends */}
                     <Route
                         path="/friends"
                         element={<FriendsPage />}
                     />
 
-                    {/* Notifications */}
+                    {/* notifications */}
                     <Route
                         path="/notifications"
                         element={<NotificationsPage />}
                     />
 
-                    {/* Game invitation details */}
+                    {/* game invitations */}
                     <Route
                         path="/invites/:inviteId"
                         element={<GameInvitationPage />}
-                    />                    
+                    />
 
-
-                    {/* Private messaging */}
+                    {/* private messaging */}
                     <Route
                         path="/messages"
                         element={<MessagesPage />}
@@ -185,28 +178,13 @@ export function AppRouter() {
                         element={<MessagesPage />}
                     />
 
-
-
-                    {/* Notifications */}
-                    <Route
-                        path="/notifications"
-                        element={<NotificationsPage />}
-                    />
-
-
-                    {/* My Profile */}
+                    {/* my profile */}
                     <Route
                         path="/profile"
-                        element={
-                            <FeaturePlaceHolderPage
-                                title="My Profile"
-                                description="Manage your profile and view your game statistics."
-                                plannedPhase="Player profile"
-                            />
-                        }
+                        element={<ProfilePage />}
                     />
 
-                    {/* Settings */}
+                    {/* settings */}
                     <Route
                         path="/settings"
                         element={
@@ -218,7 +196,7 @@ export function AppRouter() {
                         }
                     />
 
-
+                    {/* administration */}
                     <Route element={<AdminRoute />}>
                         <Route
                             path="/admin/reports"
@@ -233,7 +211,6 @@ export function AppRouter() {
                     </Route>
                 </Route>
             </Route>
-
 
             {/* players and guests */}
             <Route element={<ParticipantRoute />}>
@@ -255,8 +232,7 @@ export function AppRouter() {
                 </Route>
             </Route>
 
-
-
+            {/* unknown routes */}
             <Route element={<AppLayout />}>
                 <Route
                     path="*"

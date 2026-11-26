@@ -570,4 +570,103 @@ public sealed class RatingHistoryTests
             JsonValueKind.Null,
             point.GetProperty("changedAt").ValueKind);
     }
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task MatchHistory_FiltersCompletedGamesByDate()
+    {
+        using var client = _factory.CreateApiClient();
+
+        var match = await CreateMatchAsync(client);
+
+        var moves = new (TestPlayer Player, int Row, int Col)[]
+        {
+        (match.Black, 7, 0),
+        (match.White, 8, 0),
+        (match.Black, 7, 1),
+        (match.White, 8, 1),
+        (match.Black, 7, 2),
+        (match.White, 8, 2),
+        (match.Black, 7, 3),
+        (match.White, 8, 3),
+        (match.Black, 7, 4)
+        };
+
+        foreach (var (player, row, col) in moves)
+        {
+            await PlaceMoveAsync(
+                client,
+                match.GameId,
+                player,
+                row,
+                col);
+        }
+
+        using var scope = _factory.Services.CreateScope();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        var finishedAt = await db.Games
+            .Where(game => game.Id == match.GameId)
+            .Select(game => game.FinishedAt)
+            .SingleAsync();
+
+        Assert.NotNull(finishedAt);
+
+        var from = Uri.EscapeDataString(
+            finishedAt.Value.AddMinutes(-1)
+                .ToUniversalTime()
+                .ToString("O"));
+
+        var to = Uri.EscapeDataString(
+            finishedAt.Value.AddMinutes(1)
+                .ToUniversalTime()
+                .ToString("O"));
+
+        var response = await client.GetAsync(
+            $"/api/players/{match.Black.UserId}/history"
+            + $"?page=1&pageSize=5&from={from}&to={to}");
+
+        response.EnsureSuccessStatusCode();
+
+        using var document =
+            System.Text.Json.JsonDocument.Parse(
+                await response.Content.ReadAsStringAsync());
+
+        var root = document.RootElement;
+
+        Assert.Equal(
+            1,
+            root.GetProperty("totalCount").GetInt32());
+
+        var item = Assert.Single(
+            root.GetProperty("items").EnumerateArray());
+
+        Assert.Equal(
+            match.GameId,
+            item.GetProperty("gameId").GetGuid());
+
+        // exclude the completed game.
+        var futureFrom = Uri.EscapeDataString(
+            finishedAt.Value.AddDays(1)
+                .ToUniversalTime()
+                .ToString("O"));
+
+        var futureResponse = await client.GetAsync(
+            $"/api/players/{match.Black.UserId}/history"
+            + $"?page=1&pageSize=5&from={futureFrom}");
+
+        futureResponse.EnsureSuccessStatusCode();
+
+        using var futureDocument =
+            System.Text.Json.JsonDocument.Parse(
+                await futureResponse.Content.ReadAsStringAsync());
+
+        Assert.Equal(
+            0,
+            futureDocument.RootElement
+                .GetProperty("totalCount")
+                .GetInt32());
+    }
 }
