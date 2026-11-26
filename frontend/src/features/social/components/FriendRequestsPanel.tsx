@@ -9,6 +9,7 @@ import { useFriendRequestActions } from '../hooks/useFriendRequestActions';
 
 interface FriendRequestsPanelProps {
     requests: FriendRequest[];
+    emptyMessage?: string;
 }
 
 export function FriendRequestsPanel({
@@ -36,9 +37,9 @@ export function FriendRequestsPanel({
             <ul className="ink-social__list">
 
                 {pendingRequests.length === 0 && (
-                    <p className="ink-social__muted py-5">
-                        
-                    </p>
+                    <li className="ink-social__muted py-5">
+                        {/* {emptyMessage} */}
+                    </li>
                 )}
 
                 {pendingRequests.map((request) => {
