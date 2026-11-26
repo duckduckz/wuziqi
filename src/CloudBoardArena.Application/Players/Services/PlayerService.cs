@@ -747,6 +747,7 @@ public sealed class PlayerService : IPlayerService
             CancellationToken ct = default)
     {
         await FindRequiredUserAsync(userId, ct);
+        await EnsureRegisteredPlayerAsync(userId, ct);
 
         return await _playerRepository.GetAchievementsAsync(
             userId,

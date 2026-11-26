@@ -16,7 +16,7 @@ public sealed class UserPresenceWriter : IUserPresenceWriter
         CancellationToken cancellationToken = default)
     {
         await _dbContext.Users
-            .Where(user => user.Id == userId)
+            .Where(user => user.Id == userId && user.DeletedAt == null)
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(
                     user => user.LastSeenAt,

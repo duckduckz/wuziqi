@@ -225,7 +225,9 @@ public sealed class PlayerRepository : IPlayerRepository
             join stats in _dbContext.PlayerStats.AsNoTracking()
                 on rating.UserId equals stats.UserId
 
-            join user in _dbContext.Users.AsNoTracking()
+            join user in _dbContext.Users
+                .AsNoTracking()
+                .Where(user => user.DeletedAt == null)
                 on rating.UserId equals user.Id
 
             join profile in _dbContext.PlayerProfiles.AsNoTracking()
@@ -260,7 +262,10 @@ public sealed class PlayerRepository : IPlayerRepository
         var query =
             from rating in _dbContext.PlayerRatings.AsNoTracking()
             join stats in _dbContext.PlayerStats.AsNoTracking() on rating.UserId equals stats.UserId
-            join user in _dbContext.Users.AsNoTracking() on rating.UserId equals user.Id
+            join user in _dbContext.Users
+                .AsNoTracking()
+                .Where(user => user.DeletedAt == null)
+                on rating.UserId equals user.Id
 
             select rating.UserId;
 
@@ -331,6 +336,7 @@ public sealed class PlayerRepository : IPlayerRepository
         {
             return _dbContext.Users
                 .AsNoTracking()
+                .Where(user => user.DeletedAt == null)
                 .Where(user => false);
         }
 
@@ -438,8 +444,8 @@ public sealed class PlayerRepository : IPlayerRepository
         return _dbContext.Users
             .AsNoTracking()
             .LongCountAsync(
-                user => ids.Contains(user.Id),
-                cancellationToken);
+                user => ids.Contains(user.Id)
+                && user.DeletedAt == null);
     }
 
 
@@ -455,7 +461,7 @@ public sealed class PlayerRepository : IPlayerRepository
         var query =
             from user in _dbContext.Users.AsNoTracking()
 
-            where ids.Contains(user.Id)
+            where ids.Contains(user.Id) && user.DeletedAt == null
 
             join profile in
                 _dbContext.PlayerProfiles.AsNoTracking()
@@ -559,7 +565,9 @@ public sealed class PlayerRepository : IPlayerRepository
             join rating in _dbContext.PlayerRatings.AsNoTracking()
                 on total.UserId equals rating.UserId
 
-            join user in _dbContext.Users.AsNoTracking()
+            join user in _dbContext.Users
+                .AsNoTracking()
+                .Where(user => user.DeletedAt == null)
                 on total.UserId equals user.Id
 
             join profile in _dbContext.PlayerProfiles.AsNoTracking()
@@ -619,8 +627,11 @@ public sealed class PlayerRepository : IPlayerRepository
             .Where(userId =>
                 _dbContext.PlayerRatings.Any(
                     rating => rating.UserId == userId)
-                && _dbContext.Users.Any(
-                    user => user.Id == userId))
+                    && _dbContext.Users.Any(
+                        user =>
+                            user.Id == userId
+                            && user.DeletedAt == null)
+                    )
             .LongCountAsync(ct);
     }
 
@@ -841,6 +852,7 @@ public sealed class PlayerRepository : IPlayerRepository
                 ) next_rating ON TRUE
 
                 WHERE p."CreatedAt" < {cutoff}
+                    AND u."DeletedAt" IS NULL
             ),
             ranked AS (
                 SELECT

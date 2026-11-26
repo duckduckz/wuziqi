@@ -18,6 +18,7 @@ global using MailKit.Security;
 global using Microsoft.Extensions.Hosting;
 global using MimeKit;
 global using Microsoft.AspNetCore.Authorization;
+global using System.ComponentModel.DataAnnotations;
 
 global using CloudBoardArena.Domain.Games;
 global using CloudBoardArena.Domain.Identity;
@@ -49,6 +50,6 @@ global using CloudBoardArena.Application.Matchmaking;
 global using CloudBoardArena.Application.Authentication;
 global using CloudBoardArena.Application.Common.Pagination;
 global using CloudBoardArena.Application.Players.Models;
-
+global using CloudBoardArena.Application.Settings.Abstractions;
 
 

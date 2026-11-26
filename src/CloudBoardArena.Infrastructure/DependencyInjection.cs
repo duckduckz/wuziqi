@@ -102,6 +102,14 @@ public static class DependencyInjection
             IMatchmakingService,
             MatchmakingService>();
 
+        services.AddScoped<
+            IAccountSettingsService,
+            AccountSettingsService>();
+
+        services.AddTransient<
+            IEmailChangeSender,
+            SmtpEmailChangeSender>();
+
         return services;
     }
 
