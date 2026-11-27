@@ -290,4 +290,72 @@ public sealed class AccountSettingsTests
             HttpStatusCode.BadRequest,
             response.StatusCode);
     }
+
+
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task AccountDeletion_IsForbiddenWhenDisabled()
+    {
+        using var client =
+            _factory.CreateApiClient();
+
+        var player =
+            await TestApi.RegisterAsync(client);
+
+        using var response =
+            await TestApi.PostAuthorizedAsync(
+                client,
+                "/api/auth/account/delete",
+                player.AccessToken,
+                new
+                {
+                    currentPassword = "Integration123!",
+                    confirmation = "DELETE"
+                });
+
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            response.StatusCode);
+
+        // verify that the account still exists and the session remains valid
+        using var me =
+            await TestApi.GetAuthorizedAsync(
+                client,
+                "/api/auth/me",
+                player.AccessToken);
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            me.StatusCode);
+    }
+
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task DeletionAvailability_ReturnsDisabled()
+    {
+        using var client =
+            _factory.CreateApiClient();
+
+        var player =
+            await TestApi.RegisterAsync(client);
+
+        using var response =
+            await TestApi.GetAuthorizedAsync(
+                client,
+                "/api/auth/account/deletion-availability",
+                player.AccessToken);
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            response.StatusCode);
+
+        var result =
+            await TestApi.ReadJsonAsync(response);
+
+        Assert.False(
+            result.GetProperty("enabled").GetBoolean());
+    }
+
 }

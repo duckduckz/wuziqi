@@ -89,7 +89,8 @@ public class CbaWebFactory
                     ["RateLimits:ChatRequestsPerTenSeconds"] = "10000",
                     ["RateLimits:DirectMessagesPerThirtySeconds"] = "10000",
                     ["RateLimits:SocialRequestsPerMinute"] = "10000",
-                    ["RateLimits:InvitesPerMinute"] = "10000"
+                    ["RateLimits:InvitesPerMinute"] = "10000",
+                    ["AccountDeletion:Enabled"] = "false"
                 });
         });
 

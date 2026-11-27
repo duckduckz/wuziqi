@@ -187,4 +187,46 @@ public sealed class SignalRHubTests
 
         await connection.StopAsync();
     }
+
+
+    [Fact]
+    [Trait("Category", "Database")]
+    public async Task GameHub_RejectsExcessiveInvocations()
+    {
+        using var client =
+            _factory.CreateApiClient();
+
+        var player =
+            await TestApi.RegisterAsync(client);
+
+        await using var connection =
+            CreateGameConnection(
+                player.AccessToken);
+
+        await connection.StartAsync();
+
+        var unusedGameId = Guid.NewGuid();
+
+        // consume the existing eight-call connection budget
+        for (var i = 0; i < 8; i++)
+        {
+            await connection.InvokeAsync(
+                "LeaveGame",
+                unusedGameId);
+        }
+
+        // the ninth invocation should be rejected
+        var exception =
+            await Assert.ThrowsAsync<HubException>(
+                () => connection.InvokeAsync(
+                    "LeaveGame",
+                    unusedGameId));
+
+        Assert.Contains(
+            "Too many realtime subscription calls",
+            exception.Message);
+
+        await connection.StopAsync();
+    }
+
 }

@@ -89,18 +89,19 @@ export function AppRouter() {
             />
 
             {/* design previews */}
-            <Route
-                path="/design-preview"
-                element={<DesignSystemPreview />}
-            />
-
             {import.meta.env.DEV && (
-                <Route
-                    path="/ink-preview"
-                    element={<InkComponentsPreview />}
-                />
-            )}
+                <>
+                    <Route
+                        path="/design-preview"
+                        element={<DesignSystemPreview />}
+                    />
 
+                    <Route
+                        path="/ink-preview"
+                        element={<InkComponentsPreview />}
+                    />
+                </>
+            )}
             {/* public pages */}
             <Route element={<AppLayout />}>
                 <Route
