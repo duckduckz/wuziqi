@@ -1,5 +1,18 @@
 var builder = WebApplication.CreateBuilder(args);
 
+var migrateOnly =
+    builder.Configuration.GetValue<bool>(
+        "Database:MigrateOnly");
+
+// configure production hosting only for the normal api
+if (builder.Environment.IsProduction() && !migrateOnly)
+{
+    builder.Services.AddProductionForwardedHeaders(
+        builder.Configuration);
+
+    builder.Services.AddProductionDataProtection();
+}
+
 var applicationInsightsConnection =
     builder.Configuration[
         "APPLICATIONINSIGHTS_CONNECTION_STRING"];
@@ -137,6 +150,22 @@ builder.Services.AddApiHealthChecks();
 
 var app = builder.Build();
 
+// restore the original client address and request scheme
+if (app.Environment.IsProduction() && !migrateOnly)
+{
+    app.UseForwardedHeaders();
+}
+
+// apply database migrations without starting the api
+if (migrateOnly)
+{
+    await ApplyDatabaseMigrationsAsync(app);
+
+    await app.DisposeAsync();
+
+    return;
+}
+
 
 // Seed the Identity roles before serving requests
 await SeedIdentityRolesAsync(
@@ -246,6 +275,61 @@ app.MapApiHealthChecks();
 
 
 app.Run();
+
+
+static async Task ApplyDatabaseMigrationsAsync(
+    WebApplication app)
+{
+    await using var scope =
+        app.Services.CreateAsyncScope();
+
+    var db = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    // verify that production migrations target the intended database
+    if (app.Environment.IsProduction())
+    {
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            DO $$
+            BEGIN
+                IF current_database() <> 'cloudboardarena'
+                    OR current_user <> 'cba_migrator'
+                THEN
+                    RAISE EXCEPTION
+                        'Unexpected production migration database or role';
+                END IF;
+            END
+            $$;
+            """);
+    }
+
+    var pendingMigrations =
+        (await db.Database.GetPendingMigrationsAsync())
+        .ToArray();
+
+    app.Logger.LogInformation(
+        "Applying {MigrationCount} pending database migrations.",
+        pendingMigrations.Length);
+
+    // apply existing ef core migrations
+    await db.Database.MigrateAsync();
+
+    // protect migration metadata from the runtime account
+    if (app.Environment.IsProduction())
+    {
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            REVOKE ALL PRIVILEGES
+            ON TABLE public."__EFMigrationsHistory"
+            FROM cba_app;
+            """);
+    }
+
+    app.Logger.LogInformation(
+        "Database migrations completed.");
+}
+
 
 
 // existing role-seeding method

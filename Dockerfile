@@ -39,6 +39,14 @@ EXPOSE 8080
 
 COPY --from=build /app/publish .
 
+# prepare persistent data protection storage
+USER root
+
+RUN mkdir -p /app/keys \
+    && chown "$APP_UID" /app/keys \
+    && chmod 700 /app/keys
+
+# run the application as a non-root user
 USER $APP_UID
 
 ENTRYPOINT ["dotnet", "CloudBoardArena.Api.dll"]

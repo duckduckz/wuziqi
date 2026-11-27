@@ -1,6 +1,9 @@
 global using System.Security.Claims;
 global using Microsoft.AspNetCore.Identity;
 global using System.ComponentModel.DataAnnotations;
+global using System.Net;
+global using Microsoft.AspNetCore.DataProtection;
+global using Microsoft.AspNetCore.HttpOverrides;
 
 global using CloudBoardArena.Infrastructure;
 global using CloudBoardArena.Infrastructure.Persistence;
