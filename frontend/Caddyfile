@@ -1,0 +1,35 @@
+
+{$SITE_ADDRESS:localhost} {
+    # compress text-based responses
+    encode zstd gzip
+
+    # add basic browser security headers
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+        X-Frame-Options "DENY"
+        -Server
+    }
+
+    # forward backend requests without changing the path
+    @backend path /api /api/* /hubs /hubs/* /health /health/*
+
+    handle @backend {
+        reverse_proxy api:8080
+    }
+
+    # serve static assets and return 404 for missing files
+    handle /assets/* {
+        root * /srv
+        file_server
+    }
+
+    # serve the react application and support client-side routing
+    handle {
+        root * /srv
+
+        try_files {path} /index.html
+
+        file_server
+    }
+}

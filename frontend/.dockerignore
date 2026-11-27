@@ -1,0 +1,38 @@
+# generated dependencies
+node_modules
+
+# generated build output
+dist
+dist-ssr
+**/*.tsbuildinfo
+
+# generated test output
+coverage
+playwright-report
+test-results
+.vitest
+
+# version control
+.git
+.gitignore
+
+# local editor settings
+.vscode
+.idea
+
+# local environment configuration
+.env
+.env.*
+
+# local certificates
+**/*.pem
+**/*.key
+
+# log files
+*.log
+logs
+npm-debug.log*
+
+# operating system files
+.DS_Store
+Thumbs.db
