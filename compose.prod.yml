@@ -1,0 +1,171 @@
+name: cloudboardarena-prod
+
+# shared configuration for the api and migration job
+x-api-environment: &api-environment
+    ASPNETCORE_ENVIRONMENT: Production
+    ASPNETCORE_HTTP_PORTS: "8080"
+
+    # jwt authentication
+    Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY}
+    Jwt__Issuer: CloudBoardArena
+    Jwt__Audience: CloudBoardArena.Api
+    Jwt__AccessTokenMinutes: "15"
+    Jwt__RefreshTokenDays: "30"
+
+    # public website configuration
+    AllowedHosts: ${SITE_ADDRESS:?Set SITE_ADDRESS}
+    Cors__AllowedOrigins__0: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN}
+
+    # trusted production reverse proxy
+    ReverseProxy__KnownProxy: "172.30.80.10"
+
+    # production email configuration
+    PasswordResetMail__Host: ${SMTP_HOST:?Set SMTP_HOST}
+    PasswordResetMail__Port: ${SMTP_PORT:-587}
+    PasswordResetMail__Username: ${SMTP_USERNAME:-}
+    PasswordResetMail__Password: ${SMTP_PASSWORD:-}
+    PasswordResetMail__FromEmail: ${SMTP_FROM_EMAIL:?Set SMTP_FROM_EMAIL}
+    PasswordResetMail__FrontendBaseUrl: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN}
+    PasswordResetMail__RequireStartTls: "true"
+
+    # disable account deletion until production verification
+    AccountDeletion__Enabled: "false"
+
+
+services:
+    db:
+        image: postgres:17-alpine
+
+        restart: unless-stopped
+
+        environment:
+            POSTGRES_DB: cloudboardarena
+            POSTGRES_USER: cba_migrator
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+            APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+
+            - type: bind
+              source: ./deploy/postgres/01-create-app-role.sh
+              target: /docker-entrypoint-initdb.d/01-create-app-role.sh
+              read_only: true
+              bind:
+                  create_host_path: false
+
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - pg_isready -h 127.0.0.1 -U cba_migrator -d cloudboardarena
+            interval: 5s
+            timeout: 3s
+            retries: 20
+            start_period: 10s
+
+        networks:
+            - backend
+
+
+    api:
+        image: cloudboardarena-api:local
+
+        build:
+            context: .
+            dockerfile: Dockerfile
+
+        restart: unless-stopped
+
+        environment:
+            <<: *api-environment
+
+            # use the restricted application database account
+            ConnectionStrings__DefaultConnection: >-
+                Host=db;Port=5432;Database=cloudboardarena;Username=cba_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+
+        volumes:
+            - data_protection_keys:/app/keys
+
+        depends_on:
+            db:
+                condition: service_healthy
+
+        networks:
+            - backend
+            - proxy
+
+
+    migrate:
+        image: cloudboardarena-api:local
+
+        profiles:
+            - tools
+
+        restart: "no"
+
+        environment:
+            <<: *api-environment
+
+            # execute database migrations and exit
+            Database__MigrateOnly: "true"
+
+            # use the privileged migration account
+            ConnectionStrings__DefaultConnection: >-
+                Host=db;Port=5432;Database=cloudboardarena;Username=cba_migrator;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+
+        depends_on:
+            db:
+                condition: service_healthy
+
+        networks:
+            - backend
+
+
+    frontend:
+        image: cloudboardarena-frontend:local
+
+        build:
+            context: ./frontend
+            dockerfile: Dockerfile
+
+        restart: unless-stopped
+
+        environment:
+            SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS}
+
+        ports:
+            - "${BIND_IP:-127.0.0.1}:80:80"
+            - "${BIND_IP:-127.0.0.1}:443:443"
+
+        volumes:
+            - caddy_data:/data
+            - caddy_config:/config
+
+        depends_on:
+            - api
+
+        networks:
+            proxy:
+                ipv4_address: 172.30.80.10
+
+
+# isolate database and public-facing traffic
+networks:
+    backend:
+        internal: true
+
+    proxy:
+        ipam:
+            config:
+                - subnet: 172.30.80.0/24
+
+
+# persist application data across container recreation
+volumes:
+    postgres_data:
+
+    data_protection_keys:
+
+    caddy_data:
+
+    caddy_config:

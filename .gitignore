@@ -11,6 +11,7 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 **/appsettings.Local.json
 **/appsettings.Secrets.json
@@ -32,3 +33,10 @@ Thumbs.db
 
 *.sql
 tests/test_file_command.md
+
+# deployment artifacts
+/backups/
+*.dump
+
+# application logs
+*.log
