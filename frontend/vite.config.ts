@@ -5,7 +5,16 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 
+const apiProxyTarget =
+    process.env.API_PROXY_TARGET ||
+    'http://127.0.0.1:8080';
+    
+console.info(
+    `[vite] api proxy target: ${apiProxyTarget}`
+);
+
 export default defineConfig({
+
   plugins: [
     react(),
     tailwindcss(),
@@ -24,24 +33,24 @@ export default defineConfig({
     strictPort: true,
 
     proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:8080',
-        changeOrigin: true,
-        secure: false,
-      },
+        '/api': {
+            target: apiProxyTarget,
+            changeOrigin: true,
+            secure: false,
+        },
 
-      '/hubs': {
-        target: 'http://127.0.0.1:8080',
-        changeOrigin: true,
-        secure: false,
-        ws: true,
-      },
+        '/hubs': {
+            target: apiProxyTarget,
+            changeOrigin: true,
+            secure: false,
+            ws: true,
+        },
 
-      '/health': {
-        target: 'http://127.0.0.1:8080',
-        changeOrigin: true,
-        secure: false,
-      },
+        '/health': {
+            target: apiProxyTarget,
+            changeOrigin: true,
+            secure: false,
+        },
     },
   },
 });
