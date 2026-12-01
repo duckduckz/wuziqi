@@ -1,0 +1,72 @@
+name: Frontend CI
+
+on:
+    push:
+        branches:
+            - main
+
+    pull_request:
+        branches:
+            - main
+
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    build-and-test:
+        name: Build, test and frontend Docker
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+
+        defaults:
+            run:
+                working-directory: frontend
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+              with:
+                  persist-credentials: false
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v6
+              with:
+                  node-version: "24"
+                  cache: npm
+                  cache-dependency-path: frontend/package-lock.json
+
+            - name: Verify Node.js and npm versions
+              run: |
+                  node --version
+                  npm --version
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Type check
+              run: npm run typecheck
+
+            - name: Run lint
+              run: npm run lint
+
+            - name: Run frontend tests
+              run: npm test
+
+            - name: Build frontend
+              run: npm run build
+
+            - name: Build production frontend image
+              run: |
+                  docker build \
+                      --file Dockerfile \
+                      --tag cloudboardarena-frontend:ci \
+                      .
+
+            - name: Verify compiled frontend image
+              run: |
+                  docker run --rm \
+                      --entrypoint sh \
+                      cloudboardarena-frontend:ci \
+                      -c "test -f /srv/index.html && echo compiled-frontend-exists"
