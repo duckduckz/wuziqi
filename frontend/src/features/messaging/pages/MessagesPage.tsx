@@ -94,12 +94,6 @@ export function MessagesPage() {
                                 Your Conversations
                             </h2>
 
-                            <p>
-                                Select a conversation
-                                from the list to read
-                                and reply to your messages.
-                            </p>
-
                             <span
                                 className="ink-messages__welcome-divider"
                                 aria-hidden="true"

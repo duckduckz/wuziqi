@@ -38,7 +38,7 @@ public static class DependencyInjection
             IGameService,
             GameService>();
 
-        // Play vs AI
+        // Solo Play
         services.AddScoped<
             IAiGameService,
             AiGameService>();

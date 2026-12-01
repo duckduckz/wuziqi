@@ -53,7 +53,7 @@ public sealed class AiGameApiTests
         Assert.Empty(
             game.GetProperty("moves").EnumerateArray());
 
-        // AI match is also present in the recent list.
+        // Match is also present in the recent list.
         using var listResponse =
             await TestApi.GetAuthorizedAsync(
                 client,
@@ -271,7 +271,7 @@ public sealed class AiGameApiTests
     }
 
     // ---------------------------------------------
-    // 5. One player cannot access another AI match
+    // 5. One player cannot access another Match
     // ---------------------------------------------
 
     [Fact]
@@ -390,7 +390,7 @@ public sealed class AiGameApiTests
     }
 
     // ---------------------------------------------
-    // 7. Finished AI matches reject further moves
+    // 7. Finished Matches reject further moves
     // ---------------------------------------------
 
     [Fact]

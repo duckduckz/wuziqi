@@ -40,3 +40,4 @@ tests/test_file_command.md
 
 # application logs
 *.log
+initial_command_production_test.ps1

@@ -14,7 +14,7 @@ export function useAiGame(matchId: Guid | undefined) {
 
         queryFn: ({ signal }) => {
             if (!matchId) {
-                throw new Error('AI match ID is required.');
+                throw new Error('Match ID is required.');
             }
 
             return aiApi.getAiGame(matchId, signal);

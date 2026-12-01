@@ -22,7 +22,7 @@ public sealed class AiMatchRepository : IAiMatchRepository
                 ct);
     }
 
-    // Lock one AI match for the duration of a transaction.
+    // Lock one Match for the duration of a transaction.
     public async Task<AiMatch?> GetForUpdateAsync(
         Guid id,
         CancellationToken ct = default)
@@ -49,7 +49,7 @@ public sealed class AiMatchRepository : IAiMatchRepository
             .ToListAsync(ct);
     }
 
-    // Create a new AI match.
+    // Create a new Match.
     public async Task AddMatchAsync(
         AiMatch match,
         CancellationToken ct = default)
@@ -67,7 +67,7 @@ public sealed class AiMatchRepository : IAiMatchRepository
             move, ct);
     }
 
-    // Return the current player's recent AI matches.
+    // Return the current player's recent Matches.
     public async Task<IReadOnlyList<AiMatchSummaryReadModel>>
         GetRecentAsync(
             Guid userId,

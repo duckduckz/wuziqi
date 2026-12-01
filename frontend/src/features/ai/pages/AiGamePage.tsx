@@ -59,8 +59,8 @@ export function AiGamePage() {
     if (!matchId) {
         return (
             <ErrorState
-                title="Invalid AI match"
-                message="The AI match ID is missing."
+                title="Invalid Match"
+                message="The Match ID is missing."
             />
         );
     }
@@ -70,7 +70,7 @@ export function AiGamePage() {
             <div className="ink-ai-game__loading">
                 <Spinner
                     size="lg"
-                    label="Loading AI match"
+                    label="Loading Match"
                 />
             </div>
         );
@@ -80,13 +80,13 @@ export function AiGamePage() {
         return (
             <div className="ink-ai-game__load-error">
                 <ErrorState
-                    title="Unable to load AI match"
+                    title="Unable to load Match"
                     message={
                         matchQuery.error
                             ? toApiError(
                                 matchQuery.error
                             ).message
-                            : 'AI match was not found.'
+                            : 'Match was not found.'
                     }
                     onRetry={() => {
                         void matchQuery.refetch();
@@ -97,7 +97,7 @@ export function AiGamePage() {
                     to="/play"
                     className="ink-ai-game__back"
                 >
-                    Return to AI Setup
+                    Return to Game Setup
                 </Link>
             </div>
         );
@@ -158,7 +158,7 @@ export function AiGamePage() {
                             aria-hidden="true"
                         />
 
-                        AI Setup
+                        Game Setup
                     </Link>
 
                     <Link
@@ -189,7 +189,7 @@ export function AiGamePage() {
                 <div className="ink-ai-game__heading">
                     <div>
                         <h1 className="ink-ai-game__title">
-                            AI Match
+                            Match
                         </h1>
 
                     </div>
@@ -200,7 +200,7 @@ export function AiGamePage() {
                             aria-hidden="true"
                         />
 
-                        Play vs AI
+                        Solo AI
                     </span>
                 </div>
             </header>
@@ -288,7 +288,7 @@ export function AiGamePage() {
                                     aria-hidden="true"
                                 />
 
-                                New AI Match
+                                New Match
                             </Link>
                         )} */}
                     </div>
@@ -298,7 +298,7 @@ export function AiGamePage() {
                 <aside
                     className="ink-ai-game__sheet ink-ai-game__left"
                     data-ink-theme="light"
-                    aria-label="AI match details and actions"
+                    aria-label="Match details and actions"
                 >
                     {/* Top left: Match Details */}
                     <section className="ink-ai-game__section">
@@ -438,7 +438,7 @@ export function AiGamePage() {
                                         aria-hidden="true"
                                     />
 
-                                    New AI Match
+                                    New Match
                                 </Link>
                             </div>
                         )}
@@ -451,7 +451,7 @@ export function AiGamePage() {
                 <aside
                     className="ink-ai-game__sheet ink-ai-game__right"
                     data-ink-theme="light"
-                    aria-label="AI match players and history"
+                    aria-label="Match players and history"
                 >
                     {/* Top right: Players */}
                     <section className="ink-ai-game__section">

@@ -31,7 +31,7 @@ public sealed class AiMatch
         if (id == Guid.Empty || userId == Guid.Empty)
         {
             throw new ArgumentException(
-                "AI match identifiers cannot be empty.");
+                "Match identifiers cannot be empty.");
         }
 
         if (!Enum.IsDefined(difficulty))
@@ -52,13 +52,13 @@ public sealed class AiMatch
         if (Status != GameStatus.Active)
         {
             throw new InvalidOperationException(
-                "AI match has already finished.");
+                "Match has already finished.");
         }
 
         if (LastMoveNumber >= Game.BoardCellCount)
         {
             throw new InvalidOperationException(
-                "AI match board is full.");
+                "Match board is full.");
         }
 
         return ++LastMoveNumber;
@@ -71,7 +71,7 @@ public sealed class AiMatch
         if (Status != GameStatus.Active)
         {
             throw new InvalidOperationException(
-                "AI match is already finished.");
+                "Match is already finished.");
         }
 
         if (now < StartedAt)

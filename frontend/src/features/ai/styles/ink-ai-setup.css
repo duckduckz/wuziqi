@@ -422,7 +422,7 @@
 }
 
 
-/* 9. Start AI Match */
+/* 9. Start Match */
 
 .ink-ai-setup__start {
     display: flex;
@@ -516,7 +516,7 @@
 }
 
 
-/* 11. Recent AI matches */
+/* 11. Recent Matches */
 
 .ink-ai-setup__recent {
     position: relative;

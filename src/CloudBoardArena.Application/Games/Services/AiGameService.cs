@@ -24,7 +24,7 @@ public sealed class AiGameService : IAiGameService
     }
 
 
-    // 1. CREATE AI MATCH
+    // 1. CREATE MATCH
     public async Task<AiMatchReadModel> CreateAsync(
         AiDifficulty difficulty,
         CancellationToken ct = default)
@@ -51,7 +51,7 @@ public sealed class AiGameService : IAiGameService
     }
 
 
-    // 2. GET EXISTING AI MATCH
+    // 2. GET EXISTING MATCH
     public async Task<AiMatchReadModel> GetAsync(
         Guid aiMatchId,
         CancellationToken ct = default)
@@ -65,14 +65,14 @@ public sealed class AiGameService : IAiGameService
         {
             throw AppException.NotFound(
                 ErrorCodes.GameNotFound,
-                "AI match was not found.");
+                "Match was not found.");
         }
 
         if (match.UserId != userId)
         {
             throw AppException.Forbidden(
                 ErrorCodes.Forbidden,
-                "You cannot access this AI match.");
+                "You cannot access this Match.");
         }
 
         var moves = await _repository.GetMovesAsync(
@@ -121,21 +121,21 @@ public sealed class AiGameService : IAiGameService
                 {
                     throw AppException.NotFound(
                         ErrorCodes.GameNotFound,
-                        "AI match was not found.");
+                        "Match was not found.");
                 }
 
                 if (match.UserId != userId)
                 {
                     throw AppException.Forbidden(
                         ErrorCodes.Forbidden,
-                        "You cannot play this AI match.");
+                        "You cannot play this Match.");
                 }
 
                 if (match.Status != GameStatus.Active)
                 {
                     throw AppException.Conflict(
                         ErrorCodes.GameAlreadyFinished,
-                        "AI match is already finished.");
+                        "Match is already finished.");
                 }
 
                 if (match.LastMoveNumber != expectedMoveNumber)
@@ -149,7 +149,7 @@ public sealed class AiGameService : IAiGameService
                 if (match.LastMoveNumber % 2 != 0)
                 {
                     throw new InvalidOperationException(
-                        "AI match is not at a human turn.");
+                        "Match is not at a human turn.");
                 }
 
                 var existingMoves =
@@ -159,7 +159,7 @@ public sealed class AiGameService : IAiGameService
                 if (existingMoves.Count != match.LastMoveNumber)
                 {
                     throw new InvalidOperationException(
-                        "AI move history is inconsistent.");
+                        "Move history is inconsistent.");
                 }
 
                 var board = BuildBoard(existingMoves);
@@ -276,7 +276,7 @@ public sealed class AiGameService : IAiGameService
     }
 
 
-    // 4. RESIGN AI MATCH
+    // 4. RESIGN MATCH
 
     public async Task<AiMatchReadModel> ResignAsync(
         Guid aiMatchId,
@@ -296,7 +296,7 @@ public sealed class AiGameService : IAiGameService
                 {
                     throw AppException.NotFound(
                         ErrorCodes.GameNotFound,
-                        "AI match was not found.");
+                        "Match was not found.");
                 }
 
                 if (match.UserId != userId)
@@ -310,7 +310,7 @@ public sealed class AiGameService : IAiGameService
                 {
                     throw AppException.Conflict(
                         ErrorCodes.GameAlreadyFinished,
-                        "AI match is already finished.");
+                        "Match is already finished.");
                 }
 
                 match.Finish(
@@ -326,7 +326,7 @@ public sealed class AiGameService : IAiGameService
     }
 
 
-    // 5. GET RECENT AI MATCHES
+    // 5. GET RECENT MATCHES
 
     public Task<IReadOnlyList<AiMatchSummaryReadModel>>
         GetRecentAsync(

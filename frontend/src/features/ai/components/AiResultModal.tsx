@@ -31,7 +31,7 @@ function getResultPresentation(
             return {
                 title: 'Victory!',
                 message:
-                    'Congratulations! You defeated CloudBoard AI.',
+                    '',
                 kind: 'victory',
             };
 
@@ -39,7 +39,7 @@ function getResultPresentation(
             return {
                 title: 'Defeat',
                 message:
-                    'CloudBoard AI won this match. Try another strategy!',
+                    'CloudBoard won this match. Try another strategy!',
                 kind: 'defeat',
             };
 
@@ -55,7 +55,7 @@ function getResultPresentation(
             return {
                 title: 'Resigned',
                 message:
-                    'You resigned from this AI match.',
+                    'You resigned from this match.',
                 kind: 'defeat',
             };
 
@@ -63,7 +63,7 @@ function getResultPresentation(
             return {
                 title: 'Match Complete',
                 message:
-                    'The AI match has finished.',
+                    'The match has finished.',
                 kind: 'draw',
             };
     }
@@ -123,7 +123,7 @@ export function AiResultModal({
                     </span>
 
                     <div>
-                        <strong>CloudBoard AI</strong>
+                        <strong>CloudBoard</strong>
                         <span>White</span>
                     </div>
                 </div>
@@ -174,10 +174,10 @@ export function AiResultModal({
                     </Button>
                 </div>
 
-                <p className="ink-ai-result__note">
+                {/* <p className="ink-ai-result__note">
                     AI practice matches do not change
                     your multiplayer Elo rating.
-                </p>
+                </p> */}
             </div>
         </Modal>
     );

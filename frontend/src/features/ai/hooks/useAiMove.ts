@@ -15,7 +15,7 @@ export function useAiMove(matchId: Guid | undefined) {
     const moveMutation = useMutation({
         mutationFn: (request: PlaceAiMoveRequest) => {
             if (!matchId) {
-                throw new Error('AI match ID is missing.');
+                throw new Error('Match ID is missing.');
             }
 
             return aiApi.placeAiMove(
@@ -47,7 +47,7 @@ export function useAiMove(matchId: Guid | undefined) {
     const resignMutation = useMutation({
         mutationFn: () => {
             if (!matchId) {
-                throw new Error('AI match ID is missing.');
+                throw new Error('Match ID is missing.');
             }
 
             return aiApi.resignAiGame(matchId);

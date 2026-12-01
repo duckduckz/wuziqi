@@ -579,14 +579,6 @@
 }
 
 
-/* ==================================================
-   5. Create Room — Muted Jade Ink
-
-   Original artwork is preserved.
-   Reduce its saturation instead of changing the
-   whole component opacity.
-   ================================================== */
-
 .ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner[data-kind="create-room"] {
     color: #F4F2ED;
 }
@@ -599,12 +591,6 @@
 }
 
 
-/* ==================================================
-   6. Play vs AI — Pale Neutral Paper
-
-   Remove excessive yellow and pink saturation.
-   Keep the fan and mountain artwork.
-   ================================================== */
 
 .ink-ui.ink-lobby .ink-lobby__action-row .ink-action-banner[data-kind="play-ai"] {
     color: #292D2C;

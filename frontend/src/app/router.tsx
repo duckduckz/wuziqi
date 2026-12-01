@@ -130,7 +130,7 @@ export function AppRouter() {
                         />
                     )}
 
-                    {/* play vs ai */}
+                    {/* Solo Play */}
                     <Route
                         path="/play"
                         element={<AiSetupPage />}

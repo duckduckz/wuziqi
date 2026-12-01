@@ -45,7 +45,7 @@ export function RecentAiMatches() {
                 </div>
             )}
             {matchesQuery.isSuccess && matchesQuery.data.length === 0 && (
-                <p className="ink-play__history-message">No AI matches yet.</p>
+                <p className="ink-play__history-message">No matches yet.</p>
             )}
             {matchesQuery.isSuccess && (
                 <div className="ink-play__history-list">

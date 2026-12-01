@@ -200,10 +200,6 @@ export function ConversationSidebar({
 
                         <h3>No conversations yet</h3>
 
-                        <p>
-                            Start chatting with a player
-                            from the Lobby or Friends page.
-                        </p>
 
                         <Link
                             to="/lobby"

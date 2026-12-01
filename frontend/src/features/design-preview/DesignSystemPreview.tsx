@@ -226,7 +226,7 @@ export function DesignSystemPreview() {
 
                     <div>
                       <h3 className="text-lg font-bold">
-                        Play vs AI
+                        Solo Play
                       </h3>
 
                       <p className="text-sm text-slate-400">

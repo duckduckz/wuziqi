@@ -1,7 +1,7 @@
 export type InkScene = 'lobby' | 'waiting' | 'game';
 
 export function getInkScene(pathname: string): InkScene {
-    //multiplayer and AI matches use the dark ink scene.
+    //multiplayer and Matches use the dark ink scene.
     if (
         pathname.startsWith('/games/') ||
         pathname.startsWith('/ai/')

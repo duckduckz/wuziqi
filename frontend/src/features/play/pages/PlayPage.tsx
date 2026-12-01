@@ -6,7 +6,7 @@ import { FindOpponentPage } from './FindOpponentPage';
 export function PlayPage() {
     const location = useLocation();
     const isOpponent = location.pathname === '/play/opponent';
-    const title = isOpponent ? 'Find Opponent' : 'Play vs AI';
+    const title = isOpponent ? 'Find Opponent' : 'Solo Play';
 
     return (
         <div
@@ -97,7 +97,7 @@ export function PlayPage() {
                         aria-hidden="true"
                     />
 
-                    Play vs AI
+                    Solo Play
                 </NavLink>
 
                 <NavLink

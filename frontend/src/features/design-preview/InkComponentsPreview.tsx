@@ -371,7 +371,7 @@ export function InkComponentsPreview() {
 
                         <InkActionBanner
                             kind="play-ai"
-                            title="Play vs AI"
+                            title="Solo Play"
                             description="Practice against the computer"
                             to="/play"
                         />
