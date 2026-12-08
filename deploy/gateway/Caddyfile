@@ -1,0 +1,24 @@
+cloudboard.yayazhang.be {
+    # compress text-based responses
+    encode zstd gzip
+
+    # add basic browser security headers
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+        X-Frame-Options "DENY"
+        -Server
+    }
+
+    # forward backend and realtime requests
+    @backend path /api /api/* /hubs /hubs/* /health /health/*
+
+    handle @backend {
+        reverse_proxy cba-api:8080
+    }
+
+    # forward frontend requests
+    handle {
+        reverse_proxy cba-web:80
+    }
+}

@@ -1,0 +1,17 @@
+:80 {
+    # serve compiled react assets
+    handle /assets/* {
+        root * /srv
+
+        file_server
+    }
+
+    # support client-side routing
+    handle {
+        root * /srv
+
+        try_files {path} /index.html
+
+        file_server
+    }
+}

@@ -1,0 +1,38 @@
+name: portfolio-gateway
+
+services:
+    gateway:
+        image: caddy:2-alpine
+
+        restart: unless-stopped
+
+        ports:
+            - "0.0.0.0:80:80"
+            - "0.0.0.0:443:443"
+
+        volumes:
+            - type: bind
+              source: ./Caddyfile
+              target: /etc/caddy/Caddyfile
+              read_only: true
+              bind:
+                  create_host_path: false
+
+            - caddy_data:/data
+
+            - caddy_config:/config
+
+        networks:
+            cloudboard_edge:
+                ipv4_address: 172.30.80.10
+
+networks:
+    cloudboard_edge:
+        name: cloudboard-edge
+
+        external: true
+
+volumes:
+    caddy_data:
+
+    caddy_config:

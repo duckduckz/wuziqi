@@ -1,0 +1,37 @@
+services:
+    api:
+        environment:
+            ReverseProxy__KnownProxy: "172.30.80.10"
+
+        networks: !override
+            backend: {}
+
+            proxy:
+                aliases:
+                    - cba-api
+
+    frontend:
+        # remove public ports from the application frontend
+        ports: !reset []
+
+        volumes:
+            - type: bind
+              source: ./deploy/caddy/frontend.Caddyfile
+              target: /etc/caddy/Caddyfile
+              read_only: true
+              bind:
+                  create_host_path: false
+
+        networks: !override
+            proxy:
+                ipv4_address: 172.30.80.11
+
+                aliases:
+                    - cba-web
+
+networks:
+    # use the network shared with the public gateway
+    proxy: !override
+        name: cloudboard-edge
+
+        external: true
