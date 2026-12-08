@@ -81,7 +81,7 @@ services:
 
             # use the restricted application database account
             ConnectionStrings__DefaultConnection: >-
-                Host=db;Port=5432;Database=cloudboardarena;Username=cba_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+                Host=db;Port=5432;Database=cloudboardarena;Username=cba_app;Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD};GSS Encryption Mode=Disable
 
         volumes:
             - data_protection_keys:/app/keys
@@ -111,7 +111,7 @@ services:
 
             # use the privileged migration account
             ConnectionStrings__DefaultConnection: >-
-                Host=db;Port=5432;Database=cloudboardarena;Username=cba_migrator;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+                Host=db;Port=5432;Database=cloudboardarena;Username=cba_migrator;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD};GSS Encryption Mode=Disable
 
         depends_on:
             db:
